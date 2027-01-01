@@ -1,0 +1,3 @@
+records_dwca_random seed 11 : 834 archives, 430 read as they are, 404 stopped, 0 wrong
+records_dwca_random seed 12 : 855 archives, 501 read as they are, 354 stopped, 0 wrong
+records_dwca_random seed 13 : 853 archives, 476 read as they are, 377 stopped, 0 wrong

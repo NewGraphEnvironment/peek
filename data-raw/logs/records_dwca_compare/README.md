@@ -10,3 +10,8 @@ with. They are kept as the record of each comparison, not accumulated by acciden
 
 Naming: `yyyymmdd_i<N>_records_dwca_compare_<dataset>.txt` (`i<N>` on a feature branch), from
 2027-01-01: the date is UTC at the run's start.
+
+`yyyymmdd_i<N>_records_dwca_random.txt` is from `data-raw/records_dwca_random.R`, which draws archives whose drops
+are known, each fact written a random way, and fails on a table that is not the truth. A line a seed: how many were
+read as they are, how many stopped, how many were wrong. To show it can fail, two defects were planted in a copy
+(each record's time set to its event's start, each event's end an hour late): 27 and 328 wrong of 834.

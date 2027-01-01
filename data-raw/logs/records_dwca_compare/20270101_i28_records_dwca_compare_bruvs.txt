@@ -1,5 +1,5 @@
-records_dwca_compare 2027-01-01T03:18:30Z 
-peek at dede4f3 ; xml2 1.6.0 
+records_dwca_compare 2027-01-01T16:56:29Z 
+peek at db775c4 ; xml2 1.6.0 
 aims_meta         sha256 d0f115a9b6fad908333a48513a5870e52baad230d3f9f033b3e3fa0c6d54494f
 aims_occurrence   sha256 d00f16dc91108af93778ec520a99e97e1a1752aad789a39aee7478b7d77437ed
 swc_meta          sha256 1cac67ab7c76159b906e7736b97306b62199739774e3f0ffc590091c6c0d0f73
@@ -12,13 +12,14 @@ swc_images        sha256 5e38835b92b8482fd58e4ab36d3d7b0f995ec54326f7e9b33c19ab0
 
 == 1. aims_bruvs: an archive of occurrences, each record its own instant
 the reader's checks:
-  read_rows              info   33851  no event file / 33,851
+  read_rows              info   33851  33,851 / no event file
   read_extensions        info       0  0
   read_event_time        pass       0  0
   time_no_date           pass       0  0 of 2,922 events
   time_utc_offset        found    351  351 of 2,922 events, 4,839 records
   time_offset_longitude  pass       0  0 of 2,571 events with an offset and a longitude
   rec_event_other_date   pass       0  0
+  rec_event_other_id     pass       0  0
   rec_event_missing      info       0  no event file
   rec_event_empty        found      0  no event file, so an event that found nothing is not in the archive
   rec_event_parent       info       0  0
@@ -26,6 +27,7 @@ the reader's checks:
   rec_no_name            pass       0  0
   rec_repeated_id        pass       0  0
   rec_absent_merged      pass       0  0
+  rec_zero_quantity      pass       0  0
   rec_count_unknown      pass       0  0
   rec_added              info       1  1
   rec_effort             info       0  0 of 2,922 events; 0 with one of the two missing
@@ -38,13 +40,14 @@ times worked out by hand: 4 of 4 are in the table
 
 == 2. sw_corner: an archive of events, its `Z` on a clock 8 hours ahead of UTC
 the reader's checks:
-  read_rows              info   43049  639 / 43,049
+  read_rows              info   43049  43,049 / 639
   read_extensions        info       1  1: extendedmeasurementorfact.txt
   read_event_time        pass       0  0
   time_no_date           pass       0  0 of 711 events
   time_utc_offset        pass       0  0 of 711 events, 0 records
   time_offset_longitude  pass       0  0 of 711 events with an offset and a longitude
   rec_event_other_date   found   3261  3,261
+  rec_event_other_id     pass       0  0
   rec_event_missing      found     74  74 of 567 events with records: 1:2020-11-08T09:18:18Z, 110:2020-11-04T13:03:03Z, 113:2020-11-08T08:21:21Z, 115:2020-11-08T08:31:31Z, 117:2020-11-08T08:11:11Z
   rec_event_empty        found    144  144, read as nothing seen: 109:2021-03-10T08:39:39Z, 113:2021-03-10T15:40:40Z, 141:2021-03-10T11:43:43Z, 145:2021-03-10T08:53:53Z, 152:2020-10-30T08:39:39Z
   rec_event_parent       info       0  0
@@ -52,6 +55,7 @@ the reader's checks:
   rec_no_name            pass       0  0
   rec_repeated_id        pass       0  0
   rec_absent_merged      pass       0  0
+  rec_zero_quantity      pass       0  0
   rec_count_unknown      pass       0  0
   rec_added              info   39047  39,047
   rec_effort             info       0  0 of 711 events; 0 with one of the two missing

@@ -177,6 +177,10 @@ row by row: every drop's place and date, and every drop, taxon, clock time and c
 rows in one archive and 4,002 in the other. The one difference is the 21 empty drops above, which
 those tables lack.
 
+**And against archives drawn with a known answer** (`data-raw/records_dwca_random.R`): in 2,542 whose dates, places,
+ids and offsets were each written a random way, 1,407 were read as they are, 1,135 stopped and none was read wrong.
+Many are drawn to disagree with themselves, so the share that stops says nothing of real archives.
+
 ### Electrofishing passes
 
 Read by `pk_records_fdis()` (#26) from the files knowledge writes from the provincial export

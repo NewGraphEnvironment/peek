@@ -123,18 +123,17 @@ mandate; the merge stays with me.
   minute meets one to the second, a sample size is taken whole, and a quantity of 0 that is no count is counted in a
   check. A test reads every pair of nine spellings of a date, by two keys, with and without an offset. 147 rows: 146
   noticed at `37fb63f`, the last once `26f9be1` checked the pairs that are two drops. The comparison still agrees.
-- Round 3 spawned 2027-01-01 03:57 UTC, as an enumeration, findings to `review-round3.md`.
-
-### What is left, in order
-
-1. Triage round 2, fix, commit as "Code-check round 2 fixes (#28)"; then round 3. Round 1's fixes are where to
-   look for an inside-a-fix defect: once a round finds one, only an enumeration ends the loop.
-2. After the last fix: the mutation rows again (`data-raw/recovery_mutate.R --workers=4 records-readers-missing
-   dwca-...`, about 3 minutes), their log as `data-raw/logs/recovery_run/<yyyymmdd>_i28_recovery_mutate_dwca.txt`;
-   the comparison's log again on the committed code (`records_dwca_compare.R`, 5 s); `bayesian_alignment_check.R`.
-3. The whole suite once, `TESTTHAT_CPUS=4`, with a current knowledge on `R_LIBS` (the shared library's 0.19.0 skips
-   the fish readers' tests; `git archive` of its `main` into a scratch library takes seconds), and `R CMD check`'s
-   examples by `pkgdown::check_pkgdown()` and CI.
-4. `data-raw/public_scan.py --only tree` was run at `fceb677`: nothing new against `main`. Again before the archive.
-5. Tick phase 6, the verdict by `/code-check` step 4b, `/planning-archive`, merge `main` (#27 edits the same lines of
-   `vignettes/peek.Rmd`, `research/`, `DESCRIPTION`, `NEWS.md`, `CLAUDE.md`), `/gh-pr-push`, and check the body says Closes #28.
+- Round 3 (`review-round3.md`, an enumeration of 66 places, 10 findings, four inside round 2's fixes), fixed in
+  `3ec9810`. It named the mechanism: whether two written values are one fact was decided again at each step. The three
+  rules are now one function each (`dwca_date_name()`, `settle()`, `dwca_plain()`), and what could be one event and is
+  not known to be stops the read. A record with two counts, 0 and above 0, stops too: decision 8 let the 0 win.
+- Round 4 (`review-round4.md`, 113 places, 5 findings in the reader and three rows no test noticed), fixed in `aabd2a7` and
+  `22512f1`. `data-raw/records_dwca_random.R` was written here: of the same 1,102 archives it finds 75 wrong at
+  `3ec9810` and none at `aabd2a7`.
+- Round 5 (`review-round5.md`, 3,780 pairs of dates and 12,168 random archives, 4 findings), fixed in `8a161a5` and `4f2f9cc`.
+  One bug, in round 4's rule for an offset given by name. The random script had passed it, since it drew no such offset,
+  and held no time or end to the truth: both are drawn and held now. Its second finding was the owner's to settle, and is
+  decision 19.
+- The loop ends by that enumeration, run again on the fixed code: of the 3,780 pairs, none that could be one event is two
+  (76 before), and 4,563 random archives of the reviewer's script and 2,542 of ours give no wrong table.
+- `main` merged twice (`98b2d21`, `da12ce2`): the PCR readers (#27), the read of richness (#80) and the backlog sweep (#191).
