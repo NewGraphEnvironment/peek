@@ -53,11 +53,14 @@ test_that("a sheet with a species column has an unknown row for a species not as
   x <- read_wide(d, taxon = "fish", species = NULL)
   expect_identical(x$taxon, rep(c("goby", "pike"), 6))
   expect_identical(x$detected, c(0L, 0L, 1L, 0L, 1L, 1L, NA, 0L, NA, 0L, NA, 0L))
-  # species with no PCR in common, and with some
+  # species with no PCR in common, and with some: read, and said
   d$pcr1 <- c("0", "", "0")
   d$pcr2 <- c("", "0", "0")
   d$pcr3 <- c("", "0", "0")
-  expect_error(read_wide(d, taxon = "fish", species = NULL), "share no replicate label", fixed = TRUE)
+  expect_warning(
+    x <- read_wide(d, taxon = "fish", species = NULL), "give them the same labels or columns", fixed = TRUE
+  )
+  expect_identical(x$detected[x$site == "Otter"], c(0L, NA, NA, 0L, NA, 0L))
   d$pcr3 <- "0"
   expect_warning(read_wide(d, taxon = "fish", species = NULL), "In 1 sample a species was run in some", fixed = TRUE)
 })
@@ -87,6 +90,7 @@ test_that("a sheet that does not say what its rows or columns are is refused", {
   expect_error(read_wide(d, result = c("pcr1", "pcr2", "pcr1")), "`result` names a column twice: pcr1", fixed = TRUE)
   expect_error(read_wide(d, result = c("sample", "pcr1")), "`sample` is named as a result and as `visit`", fixed = TRUE)
   expect_error(read_wide(d, result = character()), "`result`", fixed = TRUE)
+  expect_error(read_wide(d, result = c("pcr1", "", "pcr3")), "`result` holds \"\", which names no column", fixed = TRUE)
   expect_error(read_wide(d, result = c("pcr1", NA)), "`result`", fixed = TRUE)
   expect_error(read_wide(d, species = NULL), "neither is given", fixed = TRUE)
   expect_error(read_wide(d, taxon = "pond"), "not both", fixed = TRUE)

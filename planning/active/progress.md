@@ -129,3 +129,7 @@ mandate; the merge stays with me.
   documents and the comments under `R/`. The verdict is then `enumeration`, 3 rounds or more, inside a fix: yes.
 - The mutation rows to run by id: every `pcr-*`, `history-array-*` and `wi-csv-*` row, `wi-fixes-csv`,
   `records-readers-missing`, and the three `start-*` rows `main` brought, which need only still pass.
+- Round 3, the enumeration: 277 members, 6 findings, all fixed. One changes what a file gets: species that
+  share no label are now judged on the labels the file lists, as the gate's words say, not on the PCRs that
+  gave a result, so a file where each species lost a different PCR is read with a warning. A sheet with a
+  column for each PCR lists every label, so the wide reader warns and never refuses there.

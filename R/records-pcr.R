@@ -80,6 +80,7 @@ pcr_cell_text <- function(v) {
 # A PCR file's columns, checked and read: a list of
 #   id       a data frame of `row` (the file's), `survey`, the columns of `id` by their argument's
 #            name, `taxon` and `start`
+#   what     the file, or the sheet, as a message names it
 #   result   an integer matrix of 0, 1 and `NA`, a column for each of `result`
 # `id` is a list of the arguments that name who a row is; each row must have them all.
 pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) {
@@ -101,16 +102,18 @@ pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) 
   }
   cols <- c(unlist(one), stats::setNames(result, rep("result", length(result))))
   unnamed <- names(cols)[!nzchar(cols)]
-  if (length(unnamed)) pcr_abort("`", unnamed[1], "` is empty: give the name of a column.")
+  if (length(unnamed)) pcr_abort("`", unnamed[1], "` holds \"\", which names no column.")
   for (col in intersect(result, unlist(one))) {
     pcr_abort("The column `", col, "` is named as a result and as `", names(one)[match(col, unlist(one))], "`.")
   }
 
   x <- pcr_file_read(path, sheet)
+  what <- if (is.null(sheet)) "The file" else paste0("The sheet \"", sheet, "\" of")
+  what <- paste(what, basename(path))
   lacks <- cols[!cols %in% names(x)]
   if (length(lacks)) {
     pcr_abort(
-      "The file ", basename(path), " has no column ", paste0("`", lacks, "` (`", names(lacks), "`)", collapse = " or "),
+      what, " has no column ", paste0("`", lacks, "` (`", names(lacks), "`)", collapse = " or "),
       ". It has: ", paste(names(x)[nzchar(names(x))], collapse = ", "), "."
     )
   }
@@ -118,7 +121,7 @@ pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) 
   if (is.null(at)) at <- seq_len(nrow(x))
   x[] <- lapply(x, wi_trim)
   row <- which(rowSums(!is.na(x)) > 0)
-  if (!length(row)) pcr_abort("The file ", basename(path), " holds no rows.")
+  if (!length(row)) pcr_abort(what, " holds no rows.")
   x <- x[row, , drop = FALSE]
   row <- at[row]
 
@@ -130,7 +133,7 @@ pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) 
     if (any(none)) {
       pcr_abort(
         pcr_count(sum(none), "row has", "rows have"), " no `", one[[arg]], "` (`", arg, "`), the first ",
-        pcr_at(row[none][1]), ". Every row must say which PCR it is, those with no result too."
+        pcr_at(row[none][1]), ". Every row needs one, a row with no result too."
       )
     }
   }
@@ -139,7 +142,7 @@ pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) 
   out$taxon <- if (is.null(taxon)) species else x[[taxon]]
   out$start <- pcr_date(if (is.null(date)) rep(NA_character_, nrow(x)) else coded(x[[date]]), date, row)
   results <- vapply(result, function(col) pcr_result(coded(x[[col]]), col, row), integer(nrow(x)))
-  list(id = out, result = matrix(results, nrow(x), length(result)))
+  list(what = what, id = out, result = matrix(results, nrow(x), length(result)))
 }
 
 # A date as its midnight in UTC.
@@ -172,12 +175,13 @@ pcr_result <- function(v, col, row) {
 # Stop where two rows of the file say they are one PCR, or one sample: `cols` is what tells a row
 # from another. Asked before the rows with no result are left out, so a PCR listed as not run and
 # again with a result is not quietly read as the second.
-pcr_once <- function(id, cols, what, remedy) {
+pcr_once <- function(x, cols, one, remedy) {
+  id <- x$id
   again <- duplicated(records_key(id, cols))
   if (any(again)) {
     said <- sub("taxon", "species", cols, fixed = TRUE)
     pcr_abort(
-      "The file repeats a ", what, ": ", pcr_count(sum(again), "row has", "rows have"), " the ",
+      x$what, " repeats a ", one, ": ", pcr_count(sum(again), "row has", "rows have"), " the ",
       paste(said[-length(said)], collapse = ", "), " and ", said[length(said)], " of a row before it, the first ",
       pcr_at(id$row[again][1]), ". ", remedy
     )
@@ -186,11 +190,13 @@ pcr_once <- function(id, cols, what, remedy) {
 
 # The table from a data frame with a row for each PCR of each species, in the file's order:
 # `survey`, `site`, `visit`, `replicate`, `start`, `taxon` and `detected`, which is missing where the
-# PCR was not run. Those rows are left out, as a PCR not run has no row in the table, and a site left
-# with none is said.
-pcr_table <- function(d, date) {
+# species was not run in the PCR. Those rows are left out, so a PCR run for no species has no row in
+# the table, and one run for another species gets the row `pcr_records()` adds. A site left with no
+# PCR is said. `what` is the file, or the sheet, as a message names it.
+pcr_table <- function(d, date, what) {
   ran <- !is.na(d$detected)
-  if (!any(ran)) pcr_abort("The file holds no PCR with a result.")
+  if (!any(ran)) pcr_abort(what, " holds no PCR with a result.")
+  pcr_apart(d)
   # a species with no PCR run anywhere is still one the file names
   taxa <- unique(c(d$taxon[ran], d$taxon))
   lost <- unique(d$site[!d$site %in% d$site[ran]])
@@ -205,9 +211,10 @@ pcr_table <- function(d, date) {
 }
 
 # The detection-record table from a row for each PCR run of each species it was run for. Each PCR
-# gets a row for each of `taxa` it has none for, `detected` missing: the species was not assayed
-# there, and without the row the table would read a 0. Columns beyond the table's are kept, and are
-# missing on the rows added. Rows are by PCR, in the order each first stands in `d`.
+# gets a row for each of `taxa` it has none for, `detected` missing: the species was not run there
+# (not assayed in the sample, or its own PCR failed), and without the row the table would read a 0.
+# Columns beyond the table's are kept, and are missing on the rows added. Rows are by PCR, in the
+# order each first stands in `d`.
 pcr_records <- function(d, taxa = unique(d$taxon), date = "start") {
   unit <- records_unit_key(d)
   first <- which(!duplicated(unit))
@@ -216,12 +223,11 @@ pcr_records <- function(d, taxa = unique(d$taxon), date = "start") {
   if (length(two)) {
     pcr_abort(
       pcr_count(length(two), "PCR is", "PCRs are"), " on more than one `", date, "`, or on one and on none, ",
-      "for example ",
-      records_unit_label(d, first[two[1]]), "."
+      "for example ", records_unit_label(d, first[two[1]]), "."
     )
   }
   taxon <- match(d$taxon, taxa)
-  pcr_shared(d, unit, taxon, taxa)
+  pcr_partial_said(d, unit, taxon)
 
   held <- (unit - 1) * length(taxa) + taxon
   gone <- setdiff(seq_len(length(first) * length(taxa)), held)
@@ -239,20 +245,32 @@ pcr_records <- function(d, taxa = unique(d$taxon), date = "start") {
   pk_records_check(x)
 }
 
-# A sample's replicates hold for every species it was assayed for: replicate 2 is one well read for
-# each, or each species' own second. Where two species share no label, each was run in wells of its
-# own, and the rows `pcr_records()` adds would make every negative sample unknown: refused. Where
-# they share some, the same happens in those samples alone: read, and said.
-pcr_shared <- function(d, unit, taxon, taxa) {
+# The samples in which a species has a row for some of the sample's PCRs and not for others: a list of
+# `sample`, each row's, and `part`, the samples, as numbers. `unit` and `taxon` are each row's.
+pcr_partial <- function(d, unit, taxon) {
   sample <- records_key(d, c("survey", "site", "visit"))
   n_unit <- tabulate(sample[!duplicated(unit)], max(sample))
   n_own <- table(sample, taxon)
-  part <- which(rowSums(n_own > 0 & n_own < n_unit) > 0)
-  if (!length(part)) return(invisible())
-  named <- function(s) records_unit_label(d, match(s, sample), c("survey", "site", "visit"))
-  held <- split(seq_along(sample), sample)
-  # a pair of species of one sample with no well between them, or nothing
-  apart <- lapply(part, function(s) {
+  list(sample = sample, part = which(rowSums(n_own > 0 & n_own < n_unit) > 0))
+}
+
+# A sample as a message names it.
+pcr_sample_label <- function(d, sample, s) records_unit_label(d, match(s, sample), c("survey", "site", "visit"))
+
+# A replicate's label stands for one PCR, or each species' own of that number. Where the file gives two
+# species of a sample no label in common, each was run in PCRs of its own, and the rows
+# `pcr_records()` adds would make every negative sample unknown: refused. Asked of every row the file
+# lists, those with no result too: two species that share their labels, and lost a different PCR
+# each, were not run apart. A sheet with a column for each PCR lists every one for every species, so
+# it is never refused here, and `pcr_partial_said()` speaks for it.
+pcr_apart <- function(d) {
+  taxa <- unique(d$taxon)
+  unit <- records_unit_key(d)
+  taxon <- match(d$taxon, taxa)
+  found <- pcr_partial(d, unit, taxon)
+  held <- split(seq_along(unit), found$sample)
+  # a pair of species of one sample with no PCR between them, or nothing
+  apart <- lapply(found$part, function(s) {
     rows <- held[[s]]
     wells <- split(unit[rows], taxon[rows])
     pairs <- utils::combn(length(wells), 2)
@@ -263,15 +281,24 @@ pcr_shared <- function(d, unit, taxon, taxa) {
   if (length(off)) {
     pcr_abort(
       "In ", pcr_count(length(off), "sample"), " two species share no replicate label, for example ",
-      paste0("\"", apart[[off[1]]], "\"", collapse = " and "), " in ", named(part[off[1]]), ". Each was run in PCRs ",
-      "of its own, and every one would leave the other species unknown. Label each species' PCRs from the first ",
-      "within the sample (1, 2, 3 for one and 1, 2, 3 for the other, or the same columns) and read the file again."
+      paste0("\"", apart[[off[1]]], "\"", collapse = " and "), " in ",
+      pcr_sample_label(d, found$sample, found$part[off[1]]), ". Each was run in PCRs of its own, and every one would ",
+      "leave the other species unknown. Label each species' PCRs from the first within the sample (1, 2, 3 for one ",
+      "and 1, 2, 3 for the other) and read the file again."
     )
   }
+}
+
+# Say how many samples a species was run in some of the PCRs of and not in others.
+pcr_partial_said <- function(d, unit, taxon) {
+  found <- pcr_partial(d, unit, taxon)
+  if (!length(found$part)) return(invisible())
   warning(
-    "In ", pcr_count(length(part), "sample"), " a species was run in some of the PCRs and not in others, for example ",
-    named(part[1]), ". The species is unknown in those it was not run in, so a history that reads a sample's PCRs ",
-    "together has such a sample as unknown unless one was positive. With `replicate = TRUE` each PCR is kept apart.",
+    "In ", pcr_count(length(found$part), "sample"), " a species was run in some of the PCRs and not in others, for ",
+    "example ", pcr_sample_label(d, found$sample, found$part[1]), ". The species is unknown in those it was not run ",
+    "in, so a history that reads a sample's PCRs together has such a sample as unknown unless one was positive. With ",
+    "`replicate = TRUE` each PCR is kept apart. If each species was run in PCRs of its own, give them the same labels ",
+    "or columns for each, from the first, and read the file again.",
     call. = FALSE
   )
 }

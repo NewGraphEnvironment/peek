@@ -62,23 +62,24 @@ the second. Give the columns in the order the PCRs were run, and the tenth stays
 whatever the columns are called. A sample of which only the last three of six were run keeps
 replicates 4, 5 and 6.
 
-Each PCR has a row for every species in the file, with \code{detected} 1 or 0. \code{count}, \code{effort} and
-\code{time} are missing: a PCR result has none. The file's other columns are not carried: join them to
-the table by \code{site} and \code{visit}. To change a site's name, change \code{x$site} after the read.
+Each PCR has a row for every species in the file, with \code{detected} 1, 0, or \code{NA} where that species
+was not run in it. \code{count}, \code{effort} and \code{time} are missing: a PCR result has none. The file's
+other columns are not carried: join them to the table by \code{site} and \code{visit}. To change a site's
+name, change \code{x$site} after the read.
 }
 
 \section{A PCR not run, and a species not assayed}{
 
-These are different, and the table keeps them apart.
+\strong{A PCR that was run for no species has no row:} an empty cell among a sample's results is no
+result, not a negative. A sample with no result for any species was not taken, and is not in the
+table. A site left with no PCR is not in it either, and a warning names it.
 
-\strong{A PCR that was not run has no row:} an empty cell among a sample's results is no result, not a
-negative. A row of the file with no result at all is a sample that was not taken, and is not in
-the table. A site left with no PCR is not in it either, and a warning names it.
-
-\strong{A species that was not assayed in a PCR has a row with \code{detected} \code{NA},} since without one the
-table would read as not detected. It gets one for every PCR in the file that was run for another
-species and not for it. Where a sample's species had different PCRs run, the reader warns, and
-where two of them had none in common, it stops: see \code{\link[=pk_records_pcr_long]{pk_records_pcr_long()}}.
+\strong{A species that was not run in a PCR another species was run in has a row there with \code{detected}
+\code{NA},} since without one the table would read as not detected. That holds for a species not
+assayed in the sample at all, and for one whose own PCR failed. Where a sample's species had
+different PCRs run, the reader warns, with the count of samples: one of them is unknown in a
+history that reads a sample's PCRs together, unless a PCR was positive. So if each species was run
+in columns of its own, put each species' results in the same columns first.
 }
 
 \section{What is refused}{

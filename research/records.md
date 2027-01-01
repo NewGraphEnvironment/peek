@@ -180,14 +180,16 @@ refused. `pk_fit_removal()` needs a catch for every pass, so an `NA` is settled 
 Read by `pk_records_pcr_wide()` from a file with a row for each water sample and a column for each
 PCR, and by `pk_records_pcr_long()` from one with a row for each PCR (#27). Both take a CSV or a
 workbook, name the file's columns by argument, and share every rule (`R/records-pcr.R`), so one
-survey in both shapes reads to one table where the long file numbers each sample's PCRs from 1. The two published surveys below are one of each.
+survey in both shapes reads to one table where the long file numbers each sample's PCRs from 1. The two published surveys below are one of
+each.
 
-- **A PCR not run has no row,** listed with an empty result or not listed. As an `NA` row it would
-  turn a sample of two negatives and a failed PCR from a 0 into an `NA` in a history that reads a
-  sample's PCRs together.
-- **A species not assayed has an `NA` row** on every PCR run for another species and not for it. So
-  two species run in wells of their own, numbered 1 to 3 and 4 to 6, would leave every negative
-  sample unknown: refused. Labels shared in part are read, with a warning that counts the samples.
+- **A PCR run for no species has no row,** listed with an empty result or not listed. As an `NA` row it
+  would turn a sample of two negatives and a failed PCR from a 0 into an `NA` in a history that reads
+  a sample's PCRs together.
+- **A species not run in a PCR that another was has an `NA` row there,** not assayed or its own PCR
+  failed, or the table would read a 0. So two species the file labels 1 to 3 and 4 to 6 would leave
+  every negative sample unknown: refused. Other species run in different PCRs of a sample are read,
+  with a warning that counts the samples.
 - **A result is 0, 1 or a code the caller names as missing.** "Undetermined" is refused, since in
   qPCR it can mean a negative.
 - **A PCR listed twice is refused,** and a rerun needs a label of its own. What a rerun was (a retest,

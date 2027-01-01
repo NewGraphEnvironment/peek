@@ -14,21 +14,22 @@
 #' whatever the columns are called. A sample of which only the last three of six were run keeps
 #' replicates 4, 5 and 6.
 #'
-#' Each PCR has a row for every species in the file, with `detected` 1 or 0. `count`, `effort` and
-#' `time` are missing: a PCR result has none. The file's other columns are not carried: join them to
-#' the table by `site` and `visit`. To change a site's name, change `x$site` after the read.
+#' Each PCR has a row for every species in the file, with `detected` 1, 0, or `NA` where that species
+#' was not run in it. `count`, `effort` and `time` are missing: a PCR result has none. The file's
+#' other columns are not carried: join them to the table by `site` and `visit`. To change a site's
+#' name, change `x$site` after the read.
 #'
 #' @section A PCR not run, and a species not assayed:
-#' These are different, and the table keeps them apart.
+#' **A PCR that was run for no species has no row:** an empty cell among a sample's results is no
+#' result, not a negative. A sample with no result for any species was not taken, and is not in the
+#' table. A site left with no PCR is not in it either, and a warning names it.
 #'
-#' **A PCR that was not run has no row:** an empty cell among a sample's results is no result, not a
-#' negative. A row of the file with no result at all is a sample that was not taken, and is not in
-#' the table. A site left with no PCR is not in it either, and a warning names it.
-#'
-#' **A species that was not assayed in a PCR has a row with `detected` `NA`,** since without one the
-#' table would read as not detected. It gets one for every PCR in the file that was run for another
-#' species and not for it. Where a sample's species had different PCRs run, the reader warns, and
-#' where two of them had none in common, it stops: see [pk_records_pcr_long()].
+#' **A species that was not run in a PCR another species was run in has a row there with `detected`
+#' `NA`,** since without one the table would read as not detected. That holds for a species not
+#' assayed in the sample at all, and for one whose own PCR failed. Where a sample's species had
+#' different PCRs run, the reader warns, with the count of samples: one of them is unknown in a
+#' history that reads a sample's PCRs together, unless a PCR was positive. So if each species was run
+#' in columns of its own, put each species' results in the same columns first.
 #'
 #' @section What is refused:
 #' The read stops, naming the first case, on: a result that is not 0, 1 or a code of `na`
@@ -80,12 +81,12 @@ pk_records_pcr_wide <- function(path, survey, site, visit, result, taxon = NULL,
   chk::chk_not_empty(result, x_name = "`result`")
   if (anyDuplicated(result)) pcr_abort("`result` names a column twice: ", result[anyDuplicated(result)], ".")
   x <- pcr_read(path, sheet, survey, list(site = site, visit = visit), result, taxon, species, date, na)
-  pcr_once(x$id, c("site", "visit", "taxon"), "sample",
+  pcr_once(x, c("site", "visit", "taxon"), "sample",
            "A sample's PCRs go on one row for each species; a second sample needs a name of its own.")
   # a row for each PCR, a sample's together and in the order of their columns
   n <- length(result)
   d <- x$id[rep(seq_len(nrow(x$id)), each = n), ]
   d$replicate <- rep(as.character(seq_len(n)), nrow(x$id))
   d$detected <- as.vector(t(x$result))
-  pcr_table(d, date)
+  pcr_table(d, date, x$what)
 }

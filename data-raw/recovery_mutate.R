@@ -9256,6 +9256,24 @@ mutations <- list(
   ),
   # ---- the readers of PCR results (peek#27)
   list(
+    id = "pcr-apart-run", what = "species that share their labels refused where each lost another PCR",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  pcr_apart(d)\n",
+      "  pcr_apart(d[ran, ])\n"
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
+    id = "pcr-sheet-unsaid", what = "a message about one sheet said of the whole workbook",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "what <- if (is.null(sheet)) \"The file\" else paste0(\"The sheet \\\"\", sheet, \"\\\" of\")",
+      "what <- \"The file\""
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
     id = "pcr-column-empty", what = "an argument with no name in it left to an unclear error",
     file = "R/records-pcr.R",
     edits = list(c(
@@ -9313,8 +9331,8 @@ mutations <- list(
     id = "pcr-unit-pasted", what = "PCRs keyed by pasted text, so a site in two spellings is two",
     file = "R/records-pcr.R",
     edits = list(c(
-      "  unit <- records_unit_key(d)\n",
-      "  unit <- paste(d$site, d$visit, d$replicate)\n  unit <- match(unit, unique(unit))\n"
+      "  unit <- records_unit_key(d)\n  first",
+      "  unit <- paste(d$site, d$visit, d$replicate)\n  unit <- match(unit, unique(unit))\n  first"
     )),
     tests = "pk_records_pcr"
   ),
@@ -9391,8 +9409,8 @@ mutations <- list(
     id = "pcr-wells-part-silent", what = "replicate labels shared in part read without a word",
     file = "R/records-pcr.R",
     edits = list(c(
-      "  warning(\n    \"In \", pcr_count(length(part)",
-      "  list(\n    \"In \", pcr_count(length(part)"
+      "  warning(\n    \"In \", pcr_count(length(found$part)",
+      "  list(\n    \"In \", pcr_count(length(found$part)"
     )),
     tests = "pk_records_pcr"
   ),

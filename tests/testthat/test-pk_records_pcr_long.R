@@ -106,6 +106,11 @@ test_that("species in wells of their own are refused, and labels shared in part 
   expect_warning(x <- read_long(d), "In 1 sample a species was run in some of the PCRs and not in others", fixed = TRUE)
   expect_identical(x$detected[x$taxon == "pike"], c(0L, 0L, NA))
   expect_identical(unname(pk_history_build(x, taxon = "pike")[1, 1]), NA_integer_)
+  # labels shared, and a different PCR failed for each: not wells of their own, so read, and said
+  d$well <- c("1", "2", "1", "2")
+  d$pcr <- c("0", "", "", "0")
+  expect_warning(x <- read_long(d), "In 1 sample a species was run in some of the PCRs", fixed = TRUE)
+  expect_identical(x$detected, c(0L, NA, NA, 0L))
   # the same wells for each, and a species not in the sample at all, say nothing
   expect_no_warning(read_long(pcr_long()))
 })
@@ -119,8 +124,8 @@ test_that("a file whose columns or species are not named rightly is refused, say
     "has no column `tube` (`replicate`) or `qpcr` (`result`). It has: pond, day, well, fish, pcr.", fixed = TRUE
   )
   expect_error(read_long(d, date = "when"), "has no column `when` (`date`)", fixed = TRUE)
-  expect_error(read_long(d, visit = ""), "`visit` is empty: give the name of a column", fixed = TRUE)
-  expect_error(read_long(d, result = ""), "`result` is empty: give the name of a column", fixed = TRUE)
+  expect_error(read_long(d, visit = ""), "`visit` holds \"\", which names no column", fixed = TRUE)
+  expect_error(read_long(d, result = ""), "`result` holds \"\", which names no column", fixed = TRUE)
   expect_error(read_long(d, taxon = NULL), "`taxon`, the column that names the species, or `species`", fixed = TRUE)
   expect_error(read_long(d, species = "pike"), "`taxon`, the column that names the species, or `species`", fixed = TRUE)
   expect_error(read_long(d, taxon = NULL, species = " "), "`species`", fixed = TRUE)
@@ -246,6 +251,8 @@ test_that("a workbook reads the same whatever the session's decimal mark, and na
   book <- test_path("fixtures", "pcr.xlsx")
   expect_identical(names(peek:::pcr_file_read(book, "title")), c("Results 2026", "", "", ""))
   expect_error(read_long(book, sheet = "title"), "(`result`). It has: Results 2026.", fixed = TRUE)
+  # of one sheet of several, a message is of the sheet
+  expect_error(read_long(book, sheet = "title"), "The sheet \"title\" of pcr.xlsx has no column", fixed = TRUE)
 })
 
 test_that("an .xls workbook is read, each cell as what it is", {

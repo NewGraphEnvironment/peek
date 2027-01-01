@@ -9,8 +9,8 @@
 #' `site` is the place whose state is asked about, a pond or a sampling station; `visit` is the
 #' water sample; and `replicate` is the PCR, one of the several run on that sample. Each is kept as
 #' the file writes it, trimmed of surrounding spaces, so `007` stays `007`. Each PCR has a row for
-#' every species in the file, with `detected` 1 or 0. `count`, `effort` and `time` are missing: a
-#' PCR result has none.
+#' every species in the file, with `detected` 1, 0, or `NA` where that species was not run in it.
+#' `count`, `effort` and `time` are missing: a PCR result has none.
 #'
 #' Two columns of the table can come from one of the file's: where a station was sampled once a
 #' day and the file has no name for the sample, its date is both the `visit` and the `date`.
@@ -20,28 +20,28 @@
 #' differ by PCR. To change a site's name, change `x$site` after the read: see the examples.
 #'
 #' @section A PCR not run, and a species not assayed:
-#' These are different, and the table keeps them apart.
+#' **A PCR that was run for no species has no row,** whether the file lists it with an empty result or
+#' leaves it out. So in a file of one species, two negatives and a PCR that was not run are a sample
+#' of two negatives. A site left with no PCR is not in the table, and a warning names it.
 #'
-#' **A PCR that was not run has no row,** whether the file lists it with an empty result or leaves it
-#' out. A sample of two negatives and a PCR that was not run is a sample of two negatives. A site
-#' left with no PCR is not in the table, and a warning names it.
+#' **A species that was not run in a PCR another species was run in has a row there with `detected`
+#' `NA`,** since without one the table would read as not detected. That holds for a species not
+#' assayed in the sample at all, and for one whose own PCR failed. So where a species has two
+#' negatives and a third PCR that only another species has a result for, the sample is unknown for it
+#' in a history that reads a sample's PCRs together, and the reader warns, with the count of samples.
 #'
-#' **A species that was not assayed in a PCR has a row with `detected` `NA`,** since without one the
-#' table would read as not detected. It gets one for every PCR in the file that was run for another
-#' species and not for it.
-#'
-#' So `replicate` must name a sample's PCRs the same way for each species. Where a sample's two
-#' species were each run in wells of their own (1 to 3 for one, 4 to 6 for the other), every well
-#' would leave one of them unknown. The reader refuses such a file, and says to number the wells
-#' within each sample and species. Where the labels are shared in part, as when one species had two
-#' PCRs run and another three, it reads the file and warns.
+#' For that, `replicate` must name a sample's PCRs the same way for each species. Where the file gives
+#' a sample's two species no label in common (1 to 3 for one, 4 to 6 for the other), every PCR would
+#' leave one of them unknown. The reader refuses such a file, and says to label each species' PCRs
+#' from the first within the sample.
 #'
 #' @section What is refused:
 #' The read stops, naming the first case, on: a result that is not 0, 1 or a code of `na`; a row with
 #' no site, visit, replicate or species; two rows for one PCR and species, where a rerun needs a
 #' label of its own; a date not written `YYYY-MM-DD`; a PCR with results on two dates, or on a
-#' date and on none; and a CSV that does not give up every one of its rows. "Undetermined" is refused too: in qPCR it can mean a negative
-#' or a PCR that failed, and the file's author knows which.
+#' date and on none; two species of a sample with no replicate label in common; and a CSV that does
+#' not give up every one of its rows. "Undetermined" is refused too: in qPCR it can mean a negative or
+#' a PCR that failed, and the file's author knows which.
 #'
 #' A row with nothing in it is left out. In a workbook each cell is read as what it holds, so a
 #' date cell is a date whatever its display, and a number is written in full. Two kinds of cell read
@@ -108,7 +108,7 @@ pk_records_pcr_long <- function(path, survey, site, visit, replicate, result, ta
   chk::chk_string(result, x_name = "`result`")
   x <- pcr_read(path, sheet, survey, list(site = site, visit = visit, replicate = replicate), result, taxon, species,
                 date, na)
-  pcr_once(x$id, c("site", "visit", "replicate", "taxon"), "PCR", "A rerun needs a replicate label of its own.")
+  pcr_once(x, c("site", "visit", "replicate", "taxon"), "PCR", "A rerun needs a replicate label of its own.")
   x$id$detected <- x$result[, 1]
-  pcr_table(x$id, date)
+  pcr_table(x$id, date, x$what)
 }

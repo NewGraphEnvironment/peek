@@ -11,8 +11,8 @@
 * New `pk_records_pcr_long()` and `pk_records_pcr_wide()` read eDNA results into detection records:
   a file with a row for each PCR, or one with a row for each water sample and a column for each PCR.
   Both read a CSV or an Excel workbook (with readxl installed), with the columns named by argument.
-  A PCR that was not run has no row, and a species that was not assayed is unknown there, never a
-  zero ([#27](https://github.com/NewGraphEnvironment/peek/issues/27)).
+  A PCR run for no species has no row, and a species not run in a PCR that another was is unknown
+  there, never a zero ([#27](https://github.com/NewGraphEnvironment/peek/issues/27)).
 * `pk_records_wi()` reads a bundle whose files open with a byte-order mark before a quoted header,
   which it refused ([#27](https://github.com/NewGraphEnvironment/peek/issues/27)).
 
