@@ -104,14 +104,14 @@ Answered by the owner at the plan gate, 2027-01-01 (the issue's `### Answered at
 - [x] Lint, tests, `pkgdown::check_pkgdown()`, `R CMD check` and the article's render, each against an
       install of the branch in a scratch library, run side by side where they do not depend on each other
 - [x] Read both figures at the width the site shows them
-- [ ] `/code-check branch`, then `/planning-archive` and `/gh-pr-push`
+- [x] `/code-check branch`, then `/planning-archive` and `/gh-pr-push`
 
 ## Validation
 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
