@@ -150,3 +150,100 @@ The review is in `review-plan.md`. What was run here before a finding was folded
   runs; the help of `pk_fit_richness()` has the first two.
 - In `tests/testthat/test-recovery-richness.R` the line holding the `coverage` flag to 0 is at
   lines 43, 72, 148 and 163.
+
+## Phase 1 (2027-01-01 UTC): the denominator, shown red
+
+Resumed on the M4 Max from the parked baseline `c28d306`; `origin/main` had not moved from
+`d7df1aa`, so no plan file changed and the plan stands. The issue's body has no answers
+subsection and the plan no open decision.
+
+### What the last read's lessons change here
+
+From #185's seven, the archive README of the read before this one and its closing list
+(`planning/archive/2026-12-issue-56-overlap-against-the-two-books/`):
+
+1. **A correction is written from the thing.** Each row's sentence about the code is written
+   after a run of the code (Phase 3's second box), each sentence about a book with its page
+   open, and a fix to a finding starts from the line, page or cell again, not from the finding.
+2. **A fact with several copies is corrected at every copy.** Before a count or a page is
+   changed, a grep for it in digits and in words over `research/`, `CLAUDE.md` and the check;
+   the copies of the sentence on species never seen are listed before one is touched.
+3. **A hold on a number covers every copy of it.** The closing list's script counts a number's
+   tokens in the file and needs each inside a named phrase.
+4. **A hold on a number also holds what it is of.** The phrase held carries the size, spread or
+   design with the number.
+5. **A superlative and a count come from one population.** A sentence with "least", "most",
+   "largest" or "furthest" names the rows it was taken over (the eight sizes of one spread, the
+   13 designs), and the count beside it is of the same rows.
+6. **An anchor on a constant's line sits on a row that says something of that line**, and every
+   value line is counted by parsing (decision 10): the anchors are placed while the rows are
+   written, not added after a count.
+7. **A "read by round N" cell is written by round N**, and an issue's sentences are run on
+   their pages before it is filed.
+
+From the archive README's wrong turns: a sentence that says a book has nothing of a thing is
+the kind that was found wider than its search three times, so each such sentence here is
+either written as what the searches found, with the families, or cut; and a comment in the
+code is not evidence for the sentence written from it.
+
+### The state the branch starts from
+
+`Rscript data-raw/bayesian_alignment_check.R <model>`, one model at a time, at `c28d306`, the
+tree as committed: each PASS.
+
+| model | file's md5 | rows | settings | page citations | numbers |
+|---|---|---|---|---|---|
+| occupancy | `44819587f922242d481c6e44f247f94a` | 58 | 24 | 124 | 30 |
+| multiscale | `9f925d1387c4c1b0f8bb37b7dd97860c` | 36 | 30 | 57 | 17 |
+| removal | `63ffb97effd4859e914fe91fb09d80c3` | 36 | 21 | 71 | 11 |
+| overlap | `de34a3ccae6daa3c4c36a7644a9a2831` | 33 | 18 | 58 | 12 |
+
+The pool's shares, measured again (0.189, 0.277, 0.196, 0.280, with 640 and 27 numeric cells
+in the two range files), by this script, run from the package root:
+
+    csvs <- c("recovery.csv", "recovery_flags.csv", "recovery_gof.csv", "recovery_starts.csv", "recovery_states.csv")
+    cells <- function(f, models = NULL) {
+      d <- utils::read.csv(file.path("research", f), stringsAsFactors = FALSE)
+      if (!is.null(models)) d <- d[d$model %in% models, , drop = FALSE]
+      v <- unlist(d[vapply(d, is.numeric, logical(1))], use.names = FALSE)
+      v[is.finite(v)]
+    }
+    grid <- round(seq(0, 1, by = 0.001), 3)
+    share <- function(v) round(mean(grid %in% unique(round(abs(v), 3))), 3)
+    base <- unlist(lapply(csvs, cells, models = c("richness", "occupancy")))
+    range_v <- cells("recovery_range.csv")
+    theirs_v <- cells("recovery_range_theirs.csv")
+    share(base); share(c(base, range_v)); share(c(base, theirs_v)); share(c(base, range_v, theirs_v))
+
+### The planted defects at the baseline
+
+`python3 data-raw/bayesian_alignment_mutate.py` at `c28d306` (started 2027-01-01T01:54:55Z;
+"the working tree is as committed"; the check's md5 `1763004aa98340d017c29405b7aeb37a`, its
+body's `5755a99f79da767616de33750906a065`). Its last lines:
+
+    failures the check can report: 70 (66 `bad()` calls and 4 reasons a quote fails); 68 seen red in a case
+    125 defects, 125 failed as expected; ALL AS EXPECTED
+
+131 runs (lines that begin "as expected"), as read before the run: 131 runs, 125 defects, 68
+of 70.
+
+### The failing test
+
+`"richness"` added last to `models`, with an entry `reviews$richness` that has its `file`,
+`n_quotes` and `n_pages` at 0, a `tiny_fit` and nothing else, and a stub
+`research/bayesian_alignment_richness.md` holding only the three headings the check reads.
+`Rscript data-raw/bayesian_alignment_check.R richness` then ends `FAILED: 23 problems`, the
+23 predicted, and `settings: 17 asked of the package`:
+
+- 17 lines "the code has the setting ... and no row owns it": `pk_diag_boundary(distance)`
+  (0.01), `pk_diag_gof(nsim)` (199), `pk_diag_gof(alpha)` (0.05), `pk_fit_richness(level)`
+  (0.95), `pk_sim_richness(n_visit)` (1), `pk_sim_richness(psi)` (1), `recovery_bar[bias]`
+  (0.02), `recovery_bar[coverage]` (0.9), `recovery_rule_richness[units_low]` (600),
+  `[units_high]` (2000), `[visits]` (1), and the checks `optimiser`, `hessian`,
+  `standard_errors`, `coverage`, `seen_twice`, `gof`
+- "no page of Rethinking is cited" and "no page of BDA3 is cited" (2)
+- "The pages read: 0 lines for Rethinking, not one" and the same for BDA3 (2)
+- "no number to three or more decimals was found" (1)
+- "the pattern's choice aic: 1 lines of this model's own files match /aic/, and its row was
+  written against none of them: R/pk_fit_richness.R: vcov = NULL, loglik = NA_real_, aic =
+  NA_real_," (1)

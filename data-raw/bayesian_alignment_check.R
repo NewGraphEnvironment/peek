@@ -120,7 +120,7 @@ near <- 200L      # characters either side of a page citation in which a quote m
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
 # reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
-models <- c("occupancy", "multiscale", "removal", "overlap")
+models <- c("occupancy", "multiscale", "removal", "overlap", "richness")
 # Each model's settings are one entry of `reviews`, between its two marker lines, written as plain assignments so
 # that a setting reads as it always did. `models` says which entries a run with no argument reads, in order, and
 # the first is the pattern's: the file the others' rows may name a choice of.
@@ -526,6 +526,30 @@ reviews$overlap <- local({
   environment()
 })
 # end entry: overlap
+# entry: richness
+# Richness and sample coverage (#80): research/bayesian_alignment_richness.md.
+reviews$richness <- local({
+  file <- "research/bayesian_alignment_richness.md"
+  n_quotes <- 0L   # the quotes its file checks; change it with the file
+  n_pages <- 0L   # the page citations its file makes; change it with the file
+  numbers_other <- character()
+  pattern <- character()
+  # nolint start: line_length_linter.
+  choices <- list()
+  # nolint end
+  mentions <- list()
+  tiny_fit <- list(
+    richness = function(ns) {
+      set.seed(1)
+      sim <- get("pk_sim_richness", envir = ns)(20, 40, p = c(rep(0.4, 5), rep(0.03, 15)))
+      get("pk_fit_richness", envir = ns)(sim)
+    }
+  )
+  every <- list()
+  owners <- character()
+  environment()
+})
+# end entry: richness
 
 # ---- which models, and which file each is read from
 args <- commandArgs(trailingOnly = TRUE)

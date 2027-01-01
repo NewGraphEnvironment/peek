@@ -103,3 +103,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-01 (UTC), on the M4 Max
+
+- Resumed from the parked baseline: `origin/main` had not moved, the issue holds no answer and
+  the plan no open decision, so the plan stands as parked
+- Phase 1: the four current models PASS at the baseline, the planted defects at the baseline
+  are 131 runs, 125 defects and 68 of 70 seen red, and the check on richness with an empty
+  entry and a stub file fails on the 23 lines predicted, with 17 settings

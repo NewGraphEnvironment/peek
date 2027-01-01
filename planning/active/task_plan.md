@@ -233,23 +233,23 @@ Plan review (`review-plan.md`) changed 2, 3, 6, 10 and 11 and added 12:
 The review changed this part: the state the branch starts from is recorded before the check is
 edited, and the runner's baseline run is from the baseline commit.
 
-- [ ] Read #185's seven lessons, the last read's archive README and its
+- [x] Read #185's seven lessons, the last read's archive README and its
   `review-enumeration.md`, and write in `findings.md` what each changes in how this read is
   written and closed
-- [ ] Record in `findings.md` the md5 and commit of the four current models' PASS, one model
+- [x] Record in `findings.md` the md5 and commit of the four current models' PASS, one model
   at a time, as the state the branch starts from, and the pool's shares measured again by a
   script kept in `findings.md` (0.189, 0.277, 0.196, 0.280)
-- [ ] Run `python3 data-raw/bayesian_alignment_mutate.py` once at the baseline commit, which
+- [x] Run `python3 data-raw/bayesian_alignment_mutate.py` once at the baseline commit, which
   holds the planning files, with nothing uncommitted or untracked (the runner prints whether
   the tree is as committed), and record its last lines in `findings.md`: the counts Phase 4
   starts from (by reading, 131 runs, 125 defects, and 68 of 70 failures seen red)
-- [ ] Add `"richness"`, last, to `models` and an entry `reviews$richness` to
+- [x] Add `"richness"`, last, to `models` and an entry `reviews$richness` to
   `data-raw/bayesian_alignment_check.R`, between `# entry: richness` and
   `# end entry: richness`: `file` on one line, `n_quotes` and `n_pages` at `0L`, empty
   `choices`, `owners`, `pattern`, `mentions` and `every`, `numbers_other`, no `csvs_own` yet,
   and a `tiny_fit` (seed 1; `pk_sim_richness(20, 40, p = c(rep(0.4, 5), rep(0.03, 15)))`,
   fitted with `pk_fit_richness()`, which exploration saw come back with the six checks)
-- [ ] Write a stub `research/bayesian_alignment_richness.md` with the headings the check reads
+- [x] Write a stub `research/bayesian_alignment_richness.md` with the headings the check reads
   (`## The choices` with its header row, `## What should change`, `## The pages read`) and run
   `Rscript data-raw/bayesian_alignment_check.R richness`: record every FAIL line in
   `findings.md`. This is the failing test. By reading, 23 lines: 17 settings no row owns, no
