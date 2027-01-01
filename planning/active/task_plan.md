@@ -107,30 +107,30 @@ is the answer the backlog suggested.
 
 ## Phase 2: the ledger, then the index and the guards
 
-- [ ] Write the ledger `planning/active/recovery-ledger.tsv`, one row for each old prose block:
+- [x] Write the ledger `planning/active/recovery-ledger.tsv`, one row for each old prose block:
       its heading and first words (not a number, which Phase 5's merge would shift), `kept`,
       `condensed` or `cut`, the new file and heading that carry it, and for `cut` where it stands now
       (`path::text` found in the tree) or what overtook it. `recovery_check.py` defines a block (a
       paragraph or a bullet, outside tables) and prints how many it reads
-- [ ] `recovery_check.py` gains the ledger's conditions. It stops unless: every old block has a row;
+- [x] `recovery_check.py` gains the ledger's conditions. It stops unless: every old block has a row;
       each target heading exists; each `cut` row's `path::text` is found; every block that matches
       `not taken|owner|decided|gate`, any case, is `kept` or `condensed`, or is `cut` with a reason
       written for it by hand; every `(owner, <date>` in the old text is in some new file; and every new
       heading is some row's target or listed as new. It prints, for the review, every new block by its
       first words that no old block starts, and every number and backticked name of a `condensed` block
       that its target lacks. Write rows section by section, each before its section is cut
-- [ ] Show `recovery_check.py` red on a copy for each condition (a dropped row, a mistyped heading, a
+- [x] Show `recovery_check.py` red on a copy for each condition (a dropped row, a mistyped heading, a
       typed table's line changed, a marker lost, a table in two files, a `cut` with a text that is not
       there, a "Not taken" cut, an owner's date lost, a heading no row names), then green
-- [ ] List in `findings.md` each fact something outside these notes sends a reader here for, from the
+- [x] List in `findings.md` each fact something outside these notes sends a reader here for, from the
       search in Phase 4, beside the file that must hold it. Those are kept, whatever Phase 3 says of
       the passage round them
-- [ ] `research/recovery.md`: "What was decided" and "How a model is measured" say what holds for all
+- [x] `research/recovery.md`: "What was decided" and "How a model is measured" say what holds for all
       five models (the first now speaks of occupancy alone); a table of the files, one row a model
       with its verdict in a line, the number of standard and hard designs and its article; a table of
       where each old section went, by its old heading; and one sentence saying that `split`, which
       the logged run's message sends its reader here for, is in `research/recovery_occupancy.md`
-- [ ] `research/recovery_guards.md`, written from the last whole run
+- [x] `research/recovery_guards.md`, written from the last whole run
       (`data-raw/logs/recovery_run/20261202_i109_recovery_mutate_table.txt`: 761 of 761 defects
       noticed at `7ff5213`, 566 of 582 tests turned red, 16 under none). It holds:
   - the 16 tests by name, copied from the log, each with its reason, grouped by kind: how a fit
@@ -150,7 +150,7 @@ is the answer the backlog suggested.
     the guard does
   - that six of the detection-record rows go red on a message's wording, the input refused either way
   - the time side by side against one after another, which `CLAUDE.md` cites
-- [ ] Before a run's paragraph is cut, its log is found under `data-raw/logs/recovery_run/` and
+- [x] Before a run's paragraph is cut, its log is found under `data-raw/logs/recovery_run/` and
       described in that folder's `README.md`; where the README lacks it, its line is added there. Not
       described at the plan: `20261117`, `20261118` (occupancy and multiscale), `20261122_i13`,
       `20261128_i93`, `20261201_i8`, and `20261202_i109`'s rows and table; read the rest against it too

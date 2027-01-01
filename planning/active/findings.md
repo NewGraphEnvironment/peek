@@ -60,3 +60,36 @@ None yet.
 - `data-raw/recovery_tables.R` rewrites 35 tables in 7 files with no byte changed. Its stops, on a
   copy: a marker doubled across two files, and a missing end marker in a file's last table and in
   an earlier one, each with nothing written; a stale value with neither defect is rewritten.
+
+## Facts something outside the notes sends a reader here for (2026-12-31)
+
+Found by reading every line outside the notes that names the file. Each stays, whatever Phase 3
+says of the passage round it.
+
+| fact | sent by | the file that must hold it |
+|---|---|---|
+| each model's standard and hard designs, all inside | `research/public.md` 17 to 21 | its model's file |
+| why each test no row turns red has no row, the `.bib` test's included; the serial and side-by-side runs | `research/public.md` 24, `CLAUDE.md`, `data-raw/recovery_mutate.R` 27 | `recovery_guards.md` |
+| what the boundary rule was measured to catch | `research/bayesian_alignment.md` 129, 373, `CLAUDE.md` | `recovery_occupancy.md` |
+| where the stopping pattern shows in a sound survey, and 12 of 12 rejected | `bayesian_alignment.md` 242, `R/pk_fit_occupancy.R` 573, `R/pk_fit_multiscale.R` 753, `test-recovery-occupancy-hard.R` 172 | `recovery_occupancy.md` |
+| the two starts, and a fit stopping at psi 1 with a code of 0 | `bayesian_alignment.md` 375, `references.md` 161 | `recovery_search.md` |
+| the penalised measurement and its tables | `bayesian_alignment.md` 439, `references.md` 157 | `recovery_penalised.md` |
+| both starts short and the Hessian check failing in all 120 fits | `bayesian_alignment_multiscale.md` 126 | `recovery_search.md` |
+| with DNA in few samples, occupancy missed at 40 and at 100 sites | `bayesian_alignment_multiscale.md` 163 | `recovery_multiscale_rule.md` |
+| the floor, the share with three samples, the range, in that order; half-the-sites surveys only at psi 0.5 | `bayesian_alignment_multiscale.md` 178, 186 | `recovery_multiscale_rule.md` |
+| the gradient search on removal's floor design; what the papers are said to say | `bayesian_alignment_removal.md` 244, 300 | `recovery_removal.md` |
+| iNEXT's two intervals not passed on as given | `research/dependencies.md` 228 | `recovery_richness.md` |
+| a site as the unit, its numbers | `research/histories.md` 91 | `recovery_richness.md` |
+| how far the grid moves the overlap estimate | `test-pk_fit_overlap.R` 168 | `recovery_overlap.md` |
+| 579 of 2,000 fits differ on `split`; the two machines differ in OS and CPU | `R/recovery.R` 244, 329 | `recovery_occupancy.md` |
+
+## Phase 2 (2026-12-31)
+
+- 276 old blocks read by `recovery_check.py`. Red on a copy for each condition: a dropped row, a
+  mistyped heading, a changed `kept` block, a cut with no `path::text`, one whose text is absent, a
+  decision cut with no `hand:` reason, an owner's date lost, a heading no row names, a table in two
+  files, a typed table's line changed, a lost marker, a block with two rows.
+- **What the guards file dropped** that the check lists as lacking: each earlier whole run's commit,
+  counts, minutes and log name, now a row of `data-raw/logs/recovery_run/README.md` ("Whole runs of
+  the mutation table"), each count read from its log. One fact is overtaken and in neither: the
+  workflow's `noindex` job, shown red by hand, was removed at the flip (`9d6877c2`, peek#8).

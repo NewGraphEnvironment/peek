@@ -59,6 +59,11 @@ machine is said there.
 | `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | 9 of 10 | +0.000 | 0.955 |
 <!-- end table -->
 
+The rule for a standard design, written before its results existed: at least 60 sites, psi
+between 0.3 and 0.7, and a probability of at least 0.8 that the visits made detect the species
+at a site that holds it. That describes the fits the first-user repo runs, which are of its
+most-detected species.
+
 What each design is, from the designs themselves (`R/recovery-occupancy.R`):
 
 <!-- table: occupancy list -->
@@ -78,7 +83,7 @@ What each design is, from the designs themselves (`R/recovery-occupancy.R`):
 | `falling_p_by_pass` | standard | Detection falling by pass, fitted with a p for each pass: 150 sites, psi 0.7, p 0.6, 0.4, 0.2 |
 <!-- end table -->
 
-A design is hard when it is outside the rule above or breaks an assumption of the model on
+A design is hard when it is outside that rule or breaks an assumption of the model on
 purpose. `falling_p` and `falling_p_by_pass` are the same surveys, fitted with one p and with a
 p for each pass. `split` meets the rule and breaks the assumption that occupancy changes
 smoothly with a covariate: the species is at every site above a value of the covariate and at

@@ -1,6 +1,26 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-12-02 · **Issues:** #3 (single-season occupancy, and the method); #65 (a file a model) · **Produced by:** `data-raw/recovery_run.R <model>` · **Log:** `data-raw/logs/recovery_run/`
+**Verified:** 2026-12-02 · **Issues:** #3 (single-season occupancy, and the method); #65 (a file a model) · **Produced by:** `data-raw/recovery_run.R <model>` · **Log:** `data-raw/logs/recovery_run/` · **Status:** all five models measured and inside the bar on every standard design
+
+One file a model. This one holds what they share: the bar, how a model is measured, what no
+model's measurements show, and where each part is. `split`, the design the logged run's message
+sends its reader here for, is in `research/recovery_occupancy.md`, "Outside it".
+
+## The files
+
+| model | verdict | designs, standard and hard | article | file |
+|---|---|---|---|---|
+| single-season occupancy | inside the bar on every standard design; at low detection, with few sites or for a rare species, occupancy runs high | 6 and 6 | `vignettes/occupancy.Rmd` | [`recovery_occupancy.md`](recovery_occupancy.md) |
+| multi-scale occupancy | inside the bar on every standard design; with one sample a site occupancy and theta are not told apart, and with few replicate detections occupancy runs high | 4 and 4 | `vignettes/multiscale.Rmd` | [`recovery_multiscale.md`](recovery_multiscale.md), its rule in [`recovery_multiscale_rule.md`](recovery_multiscale_rule.md) |
+| removal | inside the bar on every standard design; capture that falls by pass or differs among sites biases abundance, and no check sees the first reliably | 3 and 3 | `vignettes/removal.Rmd` | [`recovery_removal.md`](recovery_removal.md) |
+| activity overlap | inside the bar on every standard design; at 100 and 200 detections of the pair tried it runs low with no check failing, and a true overlap of 1 reads 0.93 | 4 and 5 | `vignettes/overlap.Rmd` | [`recovery_overlap.md`](recovery_overlap.md) |
+| richness and sample coverage | inside the bar on every standard design, 600 to 2,000 units; at 60 units or fewer, or with many rare species, richness can be far off | 3 and 10 | `vignettes/richness.Rmd` | [`recovery_richness.md`](recovery_richness.md) |
+
+Three parts belong to more than one model or would outgrow their model's file:
+[`recovery_search.md`](recovery_search.md) (how the two likelihood fits search),
+[`recovery_penalised.md`](recovery_penalised.md) (occupancy fitted with a weak penalty) and
+[`recovery_guards.md`](recovery_guards.md) (each guard shown red, and the tests no mutation row
+turns red).
 
 ## What was decided
 
@@ -10,18 +30,15 @@ inside the range we run, the mean estimate is within 0.02 of the truth on the pr
 and the 95% interval holds the truth in at least 90% of fits. A design outside that range is
 held to what it is measured to do, and a threshold is never loosened to pass.
 
-Single-season occupancy, fitted by `unmarked::occu()` behind `pk_fit_occupancy()`, meets the
-bar on all six standard designs, after one change to how it is fitted (below, "The default
-start").
+All five models meet it on every standard design, occupancy after one change to how it is
+fitted (`research/recovery_search.md`, "Occupancy: the default start").
 
 ## How a model is measured
 
 - **A design** is a kind of survey: its sites, visits and true values, a simulator, a fit, and
   the quantities held to account. A model's designs are in `R/recovery-<model>.R`.
-- **Standard or hard is a rule about the design, written before its results exist.** For
-  occupancy: at least 60 sites, psi between 0.3 and 0.7, and a probability of at least 0.8 that
-  the visits made detect the species at a site that holds it. That describes the fits the first-user repo
-  runs, which are of its most-detected species.
+- **Standard or hard is a rule about the design, written before its results exist.** Each
+  model's file states its own.
 - **Live, on every check:** `tests/testthat/test-recovery-<model>.R` (and its `-hard` file,
   where there is one) runs 1,000 seeded surveys
   of each design and holds the standard ones to the bar. The gate said about 300. It became
@@ -35,7 +52,8 @@ start").
   below). A fit that raised an error is counted apart and left out,
   which on a standard design stops the logged run. "Among the rest" is the fits with no failed
   check. A share of fits with a failed check is over the checks the fits ran: the
-  goodness-of-fit check is not run in recovery, since its power is measured apart (below), so
+  goodness-of-fit check is not run in recovery, since its power is measured apart, in each
+  model's file, so
   it has no share, and the flags table lists it as not run, not as a check that never failed.
 - **A count, and an estimate with no interval.** A count (removal's abundance, #12; the
   species of a richness fit, #14) is held to its bias as a share of its truth, 5%, with the
@@ -54,10 +72,28 @@ start").
 - **Depletion.** Occupancy's `falling_p` is detection that differs by pass. It has no abundance
   and no dependence between passes, so it does not answer whether occupancy can be fitted to
   electrofishing passes; removal's simulator has abundance, and its own `falling_p` is the
-  depletion case ("Removal", above).
+  depletion case (`research/recovery_removal.md`).
 - **Bayesian fits.** None is taken. The convergence checks here are for an optimiser.
 - **Richness beyond the communities tried.** The range a richness fit is held to rests on one
   spread of detection among 30 species, a camera-trap survey's; a second, of 62 species, is
   inside from 400 units. No community here has five species or five hundred, units of unequal
   effort, or species mistaken for one another, and a real survey does not know how rare its
   rarest species are, which is what decides whether the estimate holds.
+
+## Where each old section went
+
+Archives and dated logs cite the one file this was until #65. Its headings, and where each is:
+
+| old heading | now in |
+|---|---|
+| What was decided, How a model is measured, What this does not show | here |
+| Occupancy, Inside the range, Outside it, The boundary, and what a fit reports there, The state of a site with no detection, Goodness of fit | `recovery_occupancy.md` |
+| The default start, The search on each design's form, The two starts | `recovery_search.md` |
+| A penalised fit, The bootstrap interval, How far a weak penalty moves one survey | `recovery_penalised.md` |
+| Each guard shown red (under each of four models) | `recovery_guards.md` |
+| Multi-scale occupancy, The likelihood, The designs, Inside the range, Outside it, The two unseen states, Goodness of fit | `recovery_multiscale.md` |
+| The floor on site detection, How much of a survey needs three samples, The range of occupancy, Above 0.5, a floor that rises with occupancy, Sites that share water, A first measurement, kept | `recovery_multiscale_rule.md` |
+| What this does not show for multi-scale occupancy | its last two points `recovery_multiscale.md`, the others `recovery_multiscale_rule.md` |
+| Removal and its sections | `recovery_removal.md` |
+| Activity overlap and its sections | `recovery_overlap.md` |
+| Richness and coverage and its sections, Repeat visits | `recovery_richness.md` |
