@@ -236,11 +236,14 @@ test_that("no way of writing a date splits a drop that no event row names", {
   forms <- c("2020-03-01", "2020-03-01T10:20", "2020-03-01T10:20Z", "2020-03-01T10:20:00Z", "2020-03-01T10:20+10",
              "2020-03-01T00:20Z", "2020-03-01T10:20:30Z", "2020-03-01T10:20:30.5Z", "2020-03-01T10:20:31Z",
              "2020-03-01T10:00Z/2020-03-01T11:00Z", "2020-03-01T10:00:00Z/2020-03-01T11:00Z",
-             "2020-03-01T10:30Z/2020-03-01T11:30Z", "2020-03-02")
+             "2020-03-01T10:30Z/2020-03-01T11:30Z", "2020-03-02", "2020-03-01T10:00:30Z/2020-03-01T11:00:15Z",
+             "2020-03-01/2020-03-01", "2020-03-01T10:00Z/2020-03-01T11:00:15Z")
   # by their places above: pairs that are two times, by the digits and by the offsets
   two <- c("4 6", "3 6", "2 6", "4 7", "4 8", "4 9", "6 7", "6 8", "6 9", "7 9", "8 9",
            "6 10", "6 11", "6 12", "2 12", "3 12", "4 12", "5 12", "7 12", "8 12", "9 12", "10 12", "11 12",
-           paste(1:12, 13))
+           paste(1:12, 13), "6 14", "12 14", "13 14", "13 15", "6 16", "12 16", "13 16", "11 14")
+  # and two times once an offset is given, which sets those written aside
+  two_given <- c(two, "5 6")
   # and those that no offset given can settle
   one <- c("2 3", "2 4", "3 4", "2 5", "3 5", "4 5", "10 11")
   later <- "2020-03-20T10:20Z"
@@ -252,7 +255,7 @@ test_that("no way of writing a date splits a drop that no event row names", {
     for (given in list(NULL, 10)) {
       x <- tryCatch(read_instants(o, event = c("eventID", "eventDate"), dates = "event", utc_offset = given),
                     error = function(err) conditionMessage(err))
-      if (pair %in% two) {
+      if (pair %in% (if (is.null(given)) two else two_given)) {
         expect_identical(if (is.character(x)) x else nrow(attr(x, "events")), 3L, info = info)
       } else if (!is.character(x)) {
         expect_identical(nrow(attr(x, "events")), 2L, info = info)
@@ -270,6 +273,48 @@ test_that("no way of writing a date splits a drop that no event row names", {
   # with each record's own date they are two instants
   o <- dwca_set(dwca_instants()[1:2, ], 1:2, eventID = "1", eventDate = c("2020-03-01T10:20Z", "2020-03-01T10:20:30Z"))
   expect_identical(nrow(attr(read_instants(o, event = c("eventID", "eventDate"), dates = "record"), "events")), 2L)
+  # and one instant in two zones is one event, its clock not settled
+  o <- dwca_set(o, 1:2, eventDate = c("2020-03-01T10:20+10", "2020-03-01T00:20Z"))
+  expect_error(read_instants(o, event = c("eventID", "eventDate"), dates = "record"), "more than one clock")
+  # two times that only their offsets bring together
+  o <- dwca_set(o, 2, eventDate = "2020-03-01T00:20:30Z")
+  expect_error(read_instants(o, event = c("eventID", "eventDate"), dates = "event"), "Two names may be one event")
+  # unless the caller gives the offset: the digits are then the clock's, and they are two
+  o <- dwca_set(o, 1:2, eventDate = c("2020-03-01T10:20+10", "2020-03-01T00:20Z"))
+  for (off in list(10, c("1:2020-03-01T10:20+10" = 10, "1:2020-03-01T00:20Z" = 10))) {
+    a <- attr(read_instants(o, event = c("eventID", "eventDate"), dates = "record", utc_offset = off), "events")
+    expect_identical(a$start, a$end)
+    expect_identical(sort(a$start), utc(c("2020-02-29 14:20:00", "2020-03-01 00:20:00")))
+  }
+  # two rows of an event file are two events, however near
+  e <- dwca_set(dwca_events(), 1:2, eventID = "1", eventDate = c("2020-03-01T10:20Z", "2020-03-01T10:20:30Z"))
+  x <- pk_records_dwca(dwca_write(dwca_fish(), e), "s", event = c("eventID", "eventDate"))
+  expect_identical(nrow(attr(x, "events")), 3L)
+})
+
+test_that("each end of an interval is as wide as it is itself written", {
+  e <- dwca_set(dwca_events(), 1, eventDate = "2020-03-01T10:00+10/2020-03-01T11:00:30+10")
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T11:00:30+10")
+  expect_identical(read_dwca(o, e, dates = "record")$end[1], utc("2020-03-01 01:00:30"))
+  o <- dwca_set(o, 1, eventDate = "2020-03-01T11:00:31+10")
+  expect_error(read_dwca(o, e, dates = "record"), "1 record is dated outside")
+  o <- dwca_set(o, 1:3, eventDate = "2020-03-01T10:00:20+10/2020-03-01T11:00:30+10")
+  expect_identical(read_dwca(o, e)$visit[1], "A")
+  o <- dwca_set(o, 1, eventDate = "2020-03-01T10:00+10/2020-03-01T11:00:55+10")
+  expect_error(read_dwca(o, e), "1 record is dated inside")
+})
+
+test_that("a record of no row stops beside a row of its name and nearly its date, whichever dates are read", {
+  e <- dwca_set(dwca_events(), 2, eventDate = "2020-03-01T10:20:30+10")
+  o <- dwca_set(dwca_fish(), 1, coreid = "Q", eventID = "B", eventDate = "2020-03-01T10:20+10")
+  o <- dwca_set(o, 2:4, eventDate = c("2020-03-01T10:00+10", "2020-03-01T10:00+10", "2020-03-02T09:00+10"))
+  for (d in c("event", "record")) {
+    read <- function(e) pk_records_dwca(dwca_write(o, e), "s", event = c("eventID", "eventDate"), dates = d)
+    expect_error(read(e), "Two names may be one event, B", info = d)
+    wide <- dwca_set(e, 2, eventDate = "2020-03-01T10:00+10/2020-03-01T11:00+10")
+    expect_error(read(wide), "Two names may be one event, B", info = d)
+    expect_identical(nrow(attr(read(dwca_set(e, 2, eventDate = "2020-03-01T10:21+10")), "events")), 4L, info = d)
+  }
 })
 
 test_that("a place, a depth range and a sample size are each from one source, whoever asks for them", {
@@ -293,6 +338,8 @@ test_that("a place, a depth range and a sample size are each from one source, wh
   x <- read_instants(o, event = c(cols_place, "eventDate"), site = cols_place, dates = "event")
   expect_identical(unique(x$visit), "150:-20:2020-03-01")
   expect_identical(unique(x$site), "150:-20")
+  o <- dwca_set(o, 1:2, month = c("3", "03"), day = "1st")
+  expect_identical(unique(read_instants(o, event = c("month", "day"), dates = "event")$visit), "3:1st")
 })
 
 # Every way a record and its event row can each write one drop's date, read each way: the answer is

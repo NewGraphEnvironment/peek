@@ -9365,33 +9365,6 @@ mutations <- list(
     tests = "pk_records_dwca"
   ),
   list(
-    id = "dwca-minute-apart", what = "a time read as of another time than one written more finely",
-    file = "R/pk_records_dwca.R",
-    edits = list(c(
-      "    unit <- pmax(d$unit, e$unit)\n",
-      "    unit <- rep(0, n)\n"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-minute-all", what = "times to the second matched by the minute",
-    file = "R/pk_records_dwca.R",
-    edits = list(c(
-      "    unit <- pmax(d$unit, e$unit)\n",
-      "    unit <- rep(60, n)\n"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-minute-outside", what = "a record to the minute refused as before its event's second",
-    file = "R/pk_records_dwca.R",
-    edits = list(c(
-      "own$end < dwca_floor(start[k], own$unit)",
-      "own$end < start[k]"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
     id = "dwca-minute-late", what = "a record to the second refused by its event's last minute",
     file = "R/pk_records_dwca.R",
     edits = list(c(
@@ -9437,96 +9410,6 @@ mutations <- list(
     tests = "pk_records_dwca"
   ),
   list(
-    id = "dwca-moment-spelled", what = "one date written two ways read as two events",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "    for (v in key) label <- stats::ave(label, v, FUN = min)\n",
-      ""
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-moment-digits", what = "the same digits with two offsets read as two events where no row names them",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "for (v in key) label",
-      "for (v in key[\"instants\"]) label"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-moment-instants", what = "one instant in two zones read as two events where no row names it",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "for (v in key) label",
-      "for (v in key[\"digits\"]) label"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-moment-alone", what = "two events of one moment given one spelling of it",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "paste(group, d$start - s, d$end - s)",
-      "paste(d$start - s, d$end - s)"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-near-read", what = "two names that may be one event read as two",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "          if (length(near)) {",
-      "          if (FALSE) {"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-near-exact", what = "a date read as no wider than its first second",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "to <- d$end - s + d$unit",
-      "to <- d$end - s + (d$unit > 0)"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-near-rows", what = "two rows of the event file held to be one event by their dates",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "          near <- near[free[near] | free[x]]\n",
-      ""
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-near-intervals", what = "two intervals held to be one event where they overlap",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "y <- g[!d$wide[g]]",
-      "y <- g"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-near-record", what = "each record's own instant held to be another's",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "  if (dates == \"event\") {\n    for (s in shift) {",
-      "  if (TRUE) {\n    for (s in shift) {"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-near-offsets", what = "two names whose offsets make them one time read as two",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "    for (s in shift) {",
-      "    for (s in shift[\"digits\"]) {"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
     id = "dwca-pair-halves", what = "a half of a pair joined to another's half",
     file = "R/pk_records_dwca.R",
     edits = list(c(
@@ -9550,15 +9433,6 @@ mutations <- list(
     edits = list(c(
       "dwca_plain(settle(term, \"row\"), term)",
       "dwca_plain(settle(term, \"record\"), term)"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-number-text", what = "one number written two ways two names",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "  if (!term %in% dwca_numbers) return(v)\n",
-      "  return(v)\n"
     )),
     tests = "pk_records_dwca"
   ),
@@ -9613,6 +9487,186 @@ mutations <- list(
     edits = list(c(
       "    ev_id[is.na(ev_id)] <- a$event$id[is.na(ev_id)]\n",
       ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-apart", what = "a time read as of another time than one written more finely",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- pmax(d[[paste0(end, \"_unit\")]], e[[paste0(end, \"_unit\")]])",
+      "unit <- rep(0, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-all", what = "times to the second matched by the minute",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- pmax(d[[paste0(end, \"_unit\")]], e[[paste0(end, \"_unit\")]])",
+      "unit <- rep(60, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-ends", what = "an interval's end matched as finely as its start is written",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- pmax(d[[paste0(end, \"_unit\")]], e[[paste0(end, \"_unit\")]])",
+      "unit <- pmax(d$start_unit, e$start_unit)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-outside", what = "a record to the minute refused as before its event's second",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "own$end < dwca_floor(start[k], own$start_unit)",
+      "own$end < start[k]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-wide", what = "an event's end as wide as its start is written",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- dwca_one(frame$end_unit, k, n)$value",
+      "unit <- dwca_one(frame$start_unit, k, n)$value"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-digits", what = "the same digits with two offsets read as two events where no row names them",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  label <- join(seq_len(n), none)\n",
+      "  label <- seq_len(n)\n  none <- hours <- d$offset * 3600\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-instants", what = "one instant in two zones read as two events where no row names it",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "    label <- join(join(label, hours), none)\n",
+      "    label <- join(label, none)\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-alone", what = "two events of one moment given one spelling of it",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "paste(group, d$start - s, d$end - s)",
+      "paste(d$start - s, d$end - s)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-given", what = "two times joined by the offsets that the caller's sets aside",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  hours <- ifelse(given(text[label]), NA, d$offset) * 3600\n",
+      "  hours <- d$offset * 3600\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-named", what = "an offset given by name not read where events are named",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "do.call(paste, c(unname(part), sep = \":\")) %in% names(utc_offset)",
+      "rep(FALSE, size)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-read", what = "two names that may be one event read as two",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "      if (length(near)) {\n",
+      "      if (FALSE) {\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-exact", what = "a date read as no wider than its first second",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "ifelse(clock, pmax(unit, 1e-6), 86400)",
+      "1"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-rows", what = "two rows of the event file held to be one event by their dates",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "free[near] | free[x[i]] else",
+      "TRUE else"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-intervals", what = "two intervals that may be one read as two",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "      apart(g[d$wide[g]], g[d$wide[g]], at$first",
+      "      apart(integer(), g[d$wide[g]], at$first"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-ends", what = "two intervals that start alike held to be one event",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "function(y, x) at$last[y] < at$last_to[x] & at$last_to[y] > at$last[x])",
+      "function(y, x) TRUE)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-record", what = "each record's own instant held to be another's",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "else free[near] != free[x[i]]]",
+      "else free[near] | free[x[i]]]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-unread", what = "a record beside its event's row read as two where each record has its own date",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "else free[near] != free[x[i]]]",
+      "else rep(FALSE, length(near))]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-offsets", what = "two names whose offsets make them one time read as two",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  for (s in list(none, hours)) {",
+      "  for (s in list(none)) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-number-text", what = "one number written two ways two names",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (!term %in% dwca_numbers) return(v)\n",
+      "  return(v)\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-number-not", what = "a value that is no number lost from a name",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "sprintf(\"%.15g\", number + 0), v)",
+      "sprintf(\"%.15g\", number + 0), NA)"
     )),
     tests = "pk_records_dwca"
   ),

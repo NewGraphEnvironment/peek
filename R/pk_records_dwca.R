@@ -14,7 +14,8 @@
 #' says what does name one:
 #' - other terms, such as `c("eventID", "eventDate")` where several campaigns numbered their
 #'   drops alike: their values are joined by `:`, and with an event file each must be in it. A date
-#'   written two ways (`10:20Z` and `10:20:00Z`) is one name, its first spelling, and `150.0` is `150`;
+#'   written two ways (`10:20Z` and `10:20:00Z`) is one name, its first spelling, and so is the number
+#'   of a place, a depth, a sample size, a year, a month or a day (`150.0` is `150`);
 #' - a function, for an archive of occurrences alone: it is given the occurrences as a data frame,
 #'   one text column a term (Darwin Core's by its short name, another's by its whole address), and
 #'   returns the name of each row's event.
@@ -328,8 +329,8 @@ dwca_lines <- function(a, event, site, dates, utc_offset) {
     d <- dwca_dates(own)
     e <- dwca_dates(frame)[link, , drop = FALSE]
     # a time is read against one written more finely at its own precision
-    unit <- pmax(d$unit, e$unit)
     for (end in c("start", "end")) {
+      unit <- pmax(d[[paste0(end, "_unit")]], e[[paste0(end, "_unit")]])
       d[[end]] <- dwca_floor(d[[end]], unit)
       e[[end]] <- dwca_floor(e[[end]], unit)
     }
@@ -413,7 +414,12 @@ dwca_lines <- function(a, event, site, dates, utc_offset) {
     if ("eventDate" %in% event) {
       rest <- part[setdiff(event, "eventDate")]
       group <- if (length(rest)) records_key(rest, names(rest)) else rep(1L, size)
-      part$eventDate <- dwca_date_name(part$eventDate, group, is.na(c(used, lone)), event_id, dates)
+      given <- function(text) {
+        if (is.null(utc_offset) || is.null(names(utc_offset))) return(rep(!is.null(utc_offset), size))
+        part$eventDate <- text
+        do.call(paste, c(unname(part), sep = ":")) %in% names(utc_offset)
+      }
+      part$eventDate <- dwca_date_name(part$eventDate, group, is.na(c(used, lone)), event_id, dates, given)
     }
     visit <- if (size) do.call(paste, c(unname(part), sep = ":")) else character()
     if (length(part) > 1L) {
@@ -568,9 +574,9 @@ dwca_when <- function(line, k, visit, dates, offset) {
     start <- dwca_one(frame$start, k, n)$value
     end <- dwca_one(frame$end, k, n)$value
     # each time is as wide as it is written, so one to the minute is inside, or holds, by the minute
-    unit <- dwca_one(frame$unit, k, n)$value
+    unit <- dwca_one(frame$end_unit, k, n)$value
     late <- ifelse(unit[k] %in% 0, own$start > end[k], own$start >= end[k] + unit[k])
-    outside <- (late | own$end < dwca_floor(start[k], own$unit)) %in% TRUE
+    outside <- (late | own$end < dwca_floor(start[k], own$start_unit)) %in% TRUE
     if (any(outside)) {
       dwca_abort(dwca_n(sum(outside), "record is", "records are"), " dated outside ",
                  if (sum(outside) == 1) "its event's" else "their events'", " `eventDate`, for example ",

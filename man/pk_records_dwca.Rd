@@ -59,7 +59,8 @@ says what does name one:
 \itemize{
 \item other terms, such as \code{c("eventID", "eventDate")} where several campaigns numbered their
 drops alike: their values are joined by \code{:}, and with an event file each must be in it. A date
-written two ways (\verb{10:20Z} and \verb{10:20:00Z}) is one name, its first spelling, and \code{150.0} is \code{150};
+written two ways (\verb{10:20Z} and \verb{10:20:00Z}) is one name, its first spelling, and so is the number
+of a place, a depth, a sample size, a year, a month or a day (\code{150.0} is \code{150});
 \item a function, for an archive of occurrences alone: it is given the occurrences as a data frame,
 one text column a term (Darwin Core's by its short name, another's by its whole address), and
 returns the name of each row's event.
