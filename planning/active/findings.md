@@ -636,3 +636,14 @@ Prose words of the other research files this branch changes, by the research che
 `origin/main`: the pattern file 4,921 from 4,865, over its line before and after; the overlap
 file 3,000 from 2,995, at its line and not over (its paragraph on the pattern's rows was
 reworded to carry the new count); `research/references.md` 2,127 from 2,061.
+
+## Phase 4 (2027-01-01 UTC): the planted defects
+
+Expected, written before the run, from the baseline run (131 runs, 125 defects, 68 of 70
+failures seen red) and what this branch adds: richness is a fifth model, named last, so the
+runner adds a run of its own file, which must pass, and a defect for each of its two pins: 134
+runs and 127 defects. The check's body gained no failure, so 70 it can report (66 `bad()` calls
+and 4 reasons a quote fails) and 68 seen red, the same 2 excused. The fixture writes a row for
+each of the pattern's `choices`, so the two new pattern rows are in it with no edit. The
+runner's only change is its docstring, which said one model's entry names a file of its own
+run and now says where the five cases of that setting are planted.
