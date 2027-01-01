@@ -342,21 +342,21 @@ public repo: the file, the umbrellas' bodies and the body edits will be scanned 
 
 ## Phase 1: Write the pass
 
-- [ ] Merge `origin/main` into this branch first, whatever has landed
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the sweep's
+- [x] Merge `origin/main` into this branch first, whatever has landed
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the sweep's
   frozen file in the git directory every time, replacing whatever is there, and refuse when that section is
   missing or empty. The record stays in `findings.md`, where the go reads it
-- [ ] `/backlog-sweep` step 5 with this pass's issue number, the draft made by
+- [x] `/backlog-sweep` step 5 with this pass's issue number, the draft made by
   `planning/active/backlog_edits.py` over origin's file, then step 6, with three umbrella bodies drafted, and the scan.
   Before the script runs, set its `VERIFIED` paragraph right for what has landed since: the open moves, the commit, the
   count of open issues, "every open move but 27 ... is claimed" and the word counts. Where move 22, 24, 26 or 29 has merged by
   then, read batches 35 to 41 against it too: the word counts, the alignment files' rows, the recovery notes'
   files. Where move 24 has merged, take out the sentence its branch added that #193 and #194 are placed nowhere; where
   it has not, say in the pull request's body that move 24 drops it when it merges `main`
-- [ ] Step 7: file the three umbrellas with no label, write their numbers in the file in place of the stand-ins, make
+- [x] Step 7: file the three umbrellas with no label, write their numbers in the file in place of the stand-ins, make
   the body and title edits above, and run the tick, lanes, model and umbrella checks. Moves 30, 34 and 35 have
   their one member as umbrella: what the umbrella check prints of each is read, and its body takes only the edits above. No closure to comment
-- [ ] Step 8 on this branch, never the default branch
+- [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
   `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
 - [ ] Step 8's re-read with `MODE=push` before each push

@@ -108,3 +108,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-31, the build
+
+- Resumed: nothing had moved on `origin/main` since the park, and the plan had no open decisions.
+- The go's re-read printed two edited issues and one new pull request. #187 gained two more sentences of the same help to set
+  right, now in batch 36 with the files that hold copies of the first. #27 holds the owner's answers the plan already had. Move
+  22 has pull request #195, whose workbook reader batch 41 now names.
+- The pass is written: 30 of 30 placed. Umbrellas filed: #196 (move 31), #197 (move 32), #198 (move 33). The twelve
+  members' bodies name their move and batch; #185, #186 and #194 were set right as planned.

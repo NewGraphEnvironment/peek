@@ -17,7 +17,8 @@ pass was under review · probed against `origin/main` `96e2553` (peek 0.11.2), a
 and 28 merged as pull requests #190 and #184 · the ten come from the reads of activity overlap and of richness against
 the two books, and every open move but 27, a reader, is claimed, so none of the ten is folded: they are four new moves, and the two readers a move each, as that gate had it · #187's
 example gives its body's numbers to the digit (18.0 and 20.4 species; upper ends 33.9 and 40.3), and the means and
-coverages #181 quotes are those of `research/recovery.csv` · #186 did not know how many value lines of the other
+coverages #181 quotes are those of `research/recovery.csv` · #187's body gained two more sentences to set right on
+2027-01-01, before this file was written, and its two new examples hold in iNEXT · #186 did not know how many value lines of the other
 models' constants no row cites: by its own script, pointed at each model's three files, 1 of 2 in occupancy, 12 of 15 in multi-scale
 occupancy and 2 of 3 in removal, against 0 of 29 in overlap · the singles stay, each for the reason it gives: unmarked
 1.5.2 is still CRAN's latest (#51), crate's issue 73 is open (#29), and the others each ask the owner something ·
@@ -51,8 +52,8 @@ BATCHES = """### 35. The lessons notes, under their line again
 **Touches:** `research/lessons.md`, `research/lessons_results.md`, a new `research/lessons_reads.md`, a new `research/lessons_articles.md`, `research/README.md`, `CLAUDE.md`
 
 #185: by the research check `research/lessons.md` is 3,159 words and `research/lessons_results.md` 3,069, over a line of
-3,000 (read 2026-12-31), and fourteen lessons of the last two reads against the books stand only in #185's body, whose
-title says seven. The suggested split moves the topic "The references and the reads against the two books" to a file of
+3,000 (read 2026-12-31), and fourteen lessons of the last two reads against the books stand only in #185's body.
+The suggested split moves the topic "The references and the reads against the two books" to a file of
 its own, whose name above is free to change: most of the fourteen belong there, and nothing is cut to make room. The
 second file is over by less, and needs an answer of its own. `CLAUDE.md` and `research/README.md` say which file holds
 what. #132, which wrote both files, found that shortening a lesson loses its condition, its referent or its order
@@ -73,13 +74,17 @@ Members: #185.
 
 - [ ] Carried by move 31, #90001
 
-**Touches:** `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, `R/pk_diag_sample.R`, `man/pk_fit_overlap.Rd`, `man/pk_fit_richness.Rd`, `man/pk_diag_sample.Rd`, `vignettes/overlap.Rmd`, `research/bayesian_alignment_overlap.md`, `research/bayesian_alignment_richness.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `research/references.csv`, `research/README.md`, `NEWS.md`
+**Touches:** `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, `R/pk_diag_sample.R`, `man/pk_fit_overlap.Rd`, `man/pk_fit_richness.Rd`, `man/pk_diag_sample.Rd`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd`, `data-raw/richness_range.R`, `research/recovery.md`, `research/recovery_richness.md`, `research/bayesian_alignment_overlap.md`, `research/bayesian_alignment_richness.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `research/references.csv`, `research/README.md`, `CLAUDE.md`, `NEWS.md`
 
 Activity overlap and richness are the two estimates with no model behind them, so their help and two checks each are all
 a user has. #179: `?pk_fit_overlap` states nothing the estimate takes as given. The article states three things, and a
 fourth is stated nowhere: that a species is as likely to be detected at one hour as at another while it is active. #187:
 `?pk_fit_richness` states two of its article's three, and leaves out that the species are told apart correctly and the
-community does not change. #181: with 100 and 200 detections of each species an overlap fit passes both checks while, on
+community does not change. Its body names two more sentences of that help, each true of some surveys and said of all: that
+iNEXT's interval starts above the species observed, so a survey that has found them all gets one wholly above the truth
+(iNEXT rounds to three decimals, and a small estimate's lower end is the species observed), and that the interval where no
+species was detected once is short. What the first says also stands in the article, in the recovery notes, in `CLAUDE.md`, in the
+comment above `richness_core()` and in the header of `data-raw/richness_range.R`, and the plan says which copies it sets right. #181: with 100 and 200 detections of each species an overlap fit passes both checks while, on
 the pair of patterns measured near the top of the range, its estimates average 75.1% and 77.0% where the truth is 79.4%.
 #188: on four richness designs the fits that pass both checks average further from the truth than all fits do. Help text
 moves no model's digest, so the suggested answers cost no logged run. It does move lines: the rows of the two alignment
@@ -223,12 +228,13 @@ Members: #193.
 
 - [ ] Carried by move 35, #194
 
-**Touches:** a new `R/pk_records_underwater.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_underwater.R`, `tests/testthat/helper-records.R`, a new `tests/testthat/fixtures/underwater.xlsx`, a new `data-raw/fixtures_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_underwater_compare.R`, a new `data-raw/logs/records_underwater_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
+**Touches:** a new `R/pk_records_underwater.R`, `R/records-pcr.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_underwater.R`, `tests/testthat/helper-records.R`, a new `tests/testthat/fixtures/underwater.xlsx`, a new `data-raw/fixtures_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_underwater_compare.R`, a new `data-raw/logs/records_underwater_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
 
 #194: one reader, from an Excel workbook of three sheets to the detection-record table, the other piece split from #28. The
 device is the `site` and its working window the `visit`, which is written in `research/records.md` first. It opens the
 workbook as the PCR readers of #27 do, with readxl as an optional package (the owner's answer on #27, 2027-01-01), which
-is why this waits on move 22. #194's body has what #28's plan measured: dates in two forms in one column, whole rows
+is why this waits on move 22. `pcr_workbook_read()` in that move's `R/records-pcr.R` reads each cell as its own type, which dates in
+two forms need. #194's body has what #28's plan measured: dates in two forms in one column, whole rows
 that repeat, and videos outside their window. The counts are compared on the published file by a script, and the tests run on a
 made-up workbook. Outside every model's digest, so no logged run. The file names above are free to change.
 
