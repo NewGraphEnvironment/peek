@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.11.2
 
 * [Get started](https://newgraphenvironment.github.io/peek/articles/peek.html) opens with what it is
   for: on one simulated survey, the share of sites where a species was photographed, the share peek
