@@ -1,3 +1,11 @@
+# peek 0.11.2
+
+* [Get started](https://newgraphenvironment.github.io/peek/articles/peek.html) opens with what it is
+  for: on one simulated survey, the share of sites where a species was photographed, the share peek
+  estimates and the share it was at. It is built on a survey that ships with the package, so every
+  line it shows can be run, and it draws the records beside the detection history they become
+  ([#47](https://github.com/NewGraphEnvironment/peek/issues/47)).
+
 # peek 0.11.1
 
 * `?pk_fit_occupancy` and `?pk_fit_multiscale` say which sites the fitted values are of where a site
