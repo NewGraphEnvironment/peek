@@ -164,19 +164,19 @@ Owner, 2027-01-01 (the plan gate, as #28's body holds them):
 
 ## Phase 6: Guards shown red
 
-- [ ] A row in `data-raw/recovery_mutate.R` for each rule and each refusal, and the `records-readers-missing` row updated for the new files
-- [ ] Run the new rows by id and commit their log; no test of the reader is left that no row turned red, or `research/recovery.md` says why
+- [x] A row in `data-raw/recovery_mutate.R` for each rule and each refusal, and the `records-readers-missing` row updated for the new files
+- [x] Run the new rows by id and commit their log; no test of the reader is left that no row turned red, or `research/recovery.md` says why
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] The weir and underwater camera readers, each in its own issue (with decision 1 answered (a))
+- [x] The weir and underwater camera readers, each in its own issue (#193, #194) (with decision 1 answered (a))
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the rules by hand-written archives whose answers are typed, not computed;
 the reader on real data by Phase 4's comparison, with no difference left without a cause; the guards

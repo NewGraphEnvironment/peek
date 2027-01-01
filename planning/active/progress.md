@@ -137,3 +137,6 @@ mandate; the merge stays with me.
 - The loop ends by that enumeration, run again on the fixed code: of the 3,780 pairs, none that could be one event is two
   (76 before), and 4,563 random archives of the reviewer's script and 2,542 of ours give no wrong table.
 - `main` merged twice (`98b2d21`, `da12ce2`): the PCR readers (#27), the read of richness (#80) and the backlog sweep (#191).
+- The final runs: 169 of 169 mutation rows noticed at `db775c4`; the whole suite, 8,041 expectations in 48 files, none failed,
+  one skipped (a multi-scale oracle test, not of this work); the comparison, the random archives and the alignment check
+  logged at `1faa3ab`; the public scan finds on the branch what it finds on `main`, and nothing more.
