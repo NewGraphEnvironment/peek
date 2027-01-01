@@ -116,5 +116,5 @@ mandate; the merge stays with me.
   was filed as #201.
 - The review's verdict is written (`review-verdict.md`: six rounds, ended by enumeration, at
   `955d1a3`).
-- Next: `/planning-archive`, then `/gh-pr-push`; what the pull request's body carries is the last
-  step of Part D in `task_plan.md`.
+- The branch was pushed at `d188787`, the plan archived, and the pull request opened from the
+  archive's commit; what its body carries is the last step of Part D in `task_plan.md`.

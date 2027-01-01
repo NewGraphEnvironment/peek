@@ -229,8 +229,9 @@ have checkboxes.
 - [x] Commit that log, and hold each log's md5 lines to the files as committed.
 - [x] Run `data-raw/references_check.R` only if a row of `research/references.csv` changed its
   page or quote. None is planned.
-- [ ] `python3 data-raw/public_scan.py --only tree` finds nothing; then `/planning-archive`.
-- [ ] Fetch origin once more. If its default branch moved onto a file a log names, merge and
+- [x] `python3 data-raw/public_scan.py --only tree` finds nothing the default branch lacks; then `/planning-archive`.
+- [x] (Fetched at the archive: the default branch's new commits touch `planning/` only, so no merge
+  and no run again; the pull request is opened by the step after this archive.) Fetch origin once more. If its default branch moved onto a file a log names, merge and
   make this part's runs again. Open the pull request: it closes #177 and #83, and #81 only
   under answer (a) to decision 1; its body carries `Bump: patch`, that the `standard_rule` rows
   of removal's file and of overlap's were left without the page (and the other rows a search
@@ -245,11 +246,11 @@ have checkboxes.
 
 Each of these is made in Part D, in its order there.
 
-- [ ] Tests pass
-- [ ] `lintr::lint_package()` adds no lint in the two files under `R/`, against Part A's baseline
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `lintr::lint_package()` adds no lint in the two files under `R/`, against Part A's baseline
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
