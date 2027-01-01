@@ -44,13 +44,13 @@ test_that("the checks are a table of one shape, one row an id", {
   expect_identical(ch$id, c(
     "read_rows", "read_extensions", "read_event_time", "time_no_date", "time_utc_offset", "time_offset_longitude",
     "rec_event_other_date", "rec_event_other_id", "rec_event_missing", "rec_event_empty", "rec_event_parent",
-    "rec_drop", "rec_no_name",
-    "rec_repeated_id", "rec_absent_merged", "rec_count_unknown", "rec_added", "rec_effort"
+    "rec_drop", "rec_no_name", "rec_repeated_id", "rec_absent_merged", "rec_zero_quantity", "rec_count_unknown",
+    "rec_added", "rec_effort"
   ))
   expect_true(all(ch$verdict %in% c("pass", "found", "info")))
-  expect_identical(ch$n, c(4, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1))
+  expect_identical(ch$n, c(4, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1))
   expect_identical(ch$verdict, c("info", "info", rep("pass", 7), "found", "info",
-                                 "info", "found", "pass", "pass", "pass", "info", "info"))
+                                 "info", "found", rep("pass", 4), "info", "info"))
   # the same rows where the core is the occurrences
   expect_identical(attr(read_instants(), "checks")$id, ch$id)
 })
@@ -102,7 +102,8 @@ test_that("a record and its event row written in two zones are one instant", {
   o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T00:00:00Z")
   x <- read_dwca(o)
   expect_identical(x$start[1], utc("2020-03-01 00:00:00"))
-  expect_identical(x$utc_offset[1], 0)
+  # on the clock of its event row, whose date it is
+  expect_identical(x$utc_offset[1], 10)
   expect_identical(dwca_check(x, "rec_event_other_date")$n, 0)
   expect_identical(dwca_check(x, "rec_event_missing")$n, 0)
 })
@@ -149,9 +150,96 @@ test_that("the same digits with two offsets are one event on a clock not settled
     expect_identical(x$site[1], "150_-20")
     expect_identical(dwca_check(x, "rec_event_other_date")$n, 0)
   }
+  # where the two agree only by their offsets, a clock the caller gives sets both aside
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T00:00:00Z")
+  expect_identical(read()$start[1], utc("2020-03-01 00:00:00"))
+  for (off in list(10, c("A:2020-03-01T10:00:00+10:00" = 10))) {
+    expect_error(read(utc_offset = off), "3 records and their event rows agree on a time only by the offsets")
+  }
+  expect_identical(read(utc_offset = c("B:2020-03-01T12:00+10:00" = 9))$start[1], utc("2020-03-01 00:00:00"))
   # one time with an offset and one without are two clocks as well
   o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T10:00:00")
   expect_error(read(), "more than one clock")
+})
+
+test_that("two rows of the event file under one name stop, whatever they agree on", {
+  e <- dwca_set(dwca_events(), 1:2, eventID = "one", eventDate = "2020-03-01", locality = "reef")
+  e <- dwca_set(e, 2, decimalLatitude = "-20", sampleSizeValue = "60", sampleSizeUnit = "minute")
+  for (fish in list(dwca_fish(), dwca_fish()[4, ], dwca_set(dwca_fish(), 2, coreid = "B"))) {
+    expect_error(read_dwca(fish, e), "1 name stands for more than one row of the event file, for example one: ")
+  }
+  expect_error(read_dwca(event = e, drop = "one"), NA)
+})
+
+test_that("a record to the minute is its event row's to the second", {
+  e <- dwca_set(dwca_events(), 1, eventDate = "2020-03-01T10:20:30+10:00")
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T10:20+10:00")
+  x <- pk_records_dwca(dwca_write(o, e), "s", event = c("eventID", "eventDate"))
+  expect_identical(nrow(attr(x, "events")), 3L)
+  expect_identical(x$start[1], utc("2020-03-01 00:20:30"))
+  x <- read_dwca(o, e, dates = "record")
+  expect_identical(nrow(attr(x, "events")), 3L)
+  expect_identical(x$time[1], utc("2020-03-01 00:20:30"))
+  o <- dwca_set(o, 1, eventDate = "2020-03-01T10:19+10:00")
+  expect_error(read_dwca(o, e, dates = "record"), "1 record is dated outside")
+})
+
+test_that("one moment written two ways is one event where no event row names it", {
+  o <- dwca_set(dwca_instants()[1:3, ], 1:3, eventID = "1",
+                eventDate = c("2020-03-01T10:20Z", "2020-03-01T10:20:00Z", "2020-03-02T10:20Z"))
+  x <- read_instants(o, event = c("eventID", "eventDate"), dates = "event")
+  expect_identical(x$visit, c("1:2020-03-01T10:20Z", "1:2020-03-02T10:20Z"))
+  expect_identical(x$count, c(3, 3))
+  # and two drops of one moment keep the names their own records write
+  o <- dwca_set(o, 2, eventID = "2")
+  x <- read_instants(o, event = c("eventID", "eventDate"), dates = "event")
+  expect_identical(x$visit, c("1:2020-03-01T10:20Z", "2:2020-03-01T10:20:00Z", "1:2020-03-02T10:20Z"))
+})
+
+# Every way a record and its event row can each write one drop's date, read each way: the answer is
+# worked out from the digits and offsets typed here, and a read may stop but never give another.
+test_that("no way of writing a drop's date twice splits it, empties it or moves it", {
+  day <- as.numeric(utc("2020-03-01 00:00:00"))
+  forms <- data.frame(
+    text = c(NA, "2020-03-01", "2020-03-01T10:20", "2020-03-01T10:20Z", "2020-03-01T10:20:00+10:00",
+             "2020-03-01T10:20:30+10", "2020-03-01T00:20:00Z", "2020-03-01T10:00+10/2020-03-01T11:00+10",
+             "2021-01-01T10:20Z"),
+    at = c(NA, day, day + c(37200, 37200, 37200, 37230, 1200, 36000), day + 306 * 86400 + 37200),
+    offset = c(NA, NA, NA, 0, 10, 10, 0, 10, 0), stringsAsFactors = FALSE
+  )
+  far <- nrow(forms)
+  # the pairs that are two moments whichever way they are read, by their rows above
+  two <- c("5 6", "6 7", "3 7", "4 7", paste(2:8, far))
+  grid <- expand.grid(row = seq_len(far), record = seq_len(far), key = 1:2, given = c(FALSE, TRUE))
+  # with a date in its name an event needs one
+  grid <- grid[!(grid$key == 2 & is.na(forms$text[grid$row]) & is.na(forms$text[grid$record])), ]
+  ran <- 0
+  for (i in seq_len(nrow(grid))) {
+    g <- grid[i, ]
+    e <- dwca_set(dwca_events(), 1, eventDate = forms$text[g$row])
+    o <- dwca_set(dwca_fish(), 1, eventDate = forms$text[g$record])
+    x <- tryCatch(
+      pk_records_dwca(dwca_write(o, e), "s", event = c("eventID", "eventDate")[seq_len(g$key)],
+                      utc_offset = if (g$given) 10),
+      error = function(err) conditionMessage(err)
+    )
+    info <- paste(forms$text[g$row], "/", forms$text[g$record], "/ key", g$key, "/ given", g$given)
+    if (is.character(x)) next
+    ran <- ran + 1
+    a <- attr(x, "events")
+    a <- a[a$eventID == "A", ]
+    held <- a[a$n_records > 0, ]
+    expect_identical(sum(x$count[x$taxon %in% "Pagrus auratus"]), 5, info = info)
+    if (paste(min(g$row, g$record), max(g$row, g$record)) %in% two) next
+    expect_identical(nrow(a), 1L, info = info)
+    expect_identical(held$n_records, 3L, info = info)
+    from <- if (is.na(forms$text[g$row])) g$record else g$row
+    off <- if (g$given) 10 else forms$offset[from]
+    want <- forms$at[from] - if (is.na(off)) 0 else off * 3600
+    expect_identical(as.numeric(held$start), want, info = info)
+  }
+  # the two ends agree, or one is empty: reads that must not stop, for each key and offset
+  expect_gt(ran, 4 * far)
 })
 
 test_that("one name for two events stops, saying which and what to do", {
@@ -319,10 +407,6 @@ test_that("a record outside its event's dates stops, where each record has its o
   expect_error(read_dwca(o, e, dates = "record"), "1 record is dated outside its event's `eventDate`, for example o2")
   # a record with no occurrenceID is named by its row
   expect_error(read_dwca(dwca_set(o, 2, occurrenceID = NA), e, dates = "record"), "for example row 2 ")
-  # two event rows under one name have two intervals
-  reef <- dwca_set(dwca_events(), 1:3, locality = "reef")
-  expect_error(pk_records_dwca(dwca_write(dwca_fish(), reef), "s", event = "locality", dates = "record"),
-               "1 event holds more than one `eventDate` in its event file, for example reef")
   # read by the event's date, a record dated inside its event's is not that event's date
   expect_error(read_dwca(o, e), "dated inside their event's `eventDate` or across it.*`dates = \"record\"`")
 })
@@ -367,6 +451,12 @@ test_that("a count of something else is not a count, and one unknown makes the s
   expect_identical(x$detected[2], 1L)
   expect_identical(dwca_check(x, "rec_count_unknown")$n, 1)
   expect_identical(dwca_check(x, "rec_count_unknown")$verdict, "found")
+  # a 0 of something else may be an absence, and no status says
+  o <- dwca_set(dwca_fish(), 1:2, organismQuantity = c(NA, "0"), organismQuantityType = "% cover")
+  expect_identical(dwca_check(read_dwca(o), "rec_zero_quantity")$n, 1)
+  expect_identical(dwca_check(read_dwca(o), "rec_zero_quantity")$verdict, "found")
+  o <- dwca_set(o, 2, occurrenceStatus = "present")
+  expect_identical(dwca_check(read_dwca(o), "rec_zero_quantity")$n, 0)
   o <- dwca_set(dwca_fish(), 2, organismQuantityType = "Individuals")
   expect_identical(read_dwca(o)$count[2], 5)
   # individualCount is read first
@@ -413,6 +503,10 @@ test_that("a parent event with no record of its own is not a visit; one with rec
   x <- read_dwca(dwca_fish(), e)
   expect_identical(unique(x$visit), c("A", "C", "B"))
   expect_identical(dwca_check(x, "rec_event_parent")$n, 0)
+  # a parent's own date is not read, so it may be a year; with records it is a visit's, and stops
+  e <- dwca_set(e, 3, eventDate = "2020")
+  expect_identical(unique(read_dwca(o, e)$visit), c("A", "B"))
+  expect_error(read_dwca(dwca_fish(), e), "not a date the reader reads")
   # an event that names itself its parent has no child
   x <- read_dwca(o, dwca_set(dwca_events(), 2, parentEventID = "B"))
   expect_true("B" %in% x$visit)
@@ -442,6 +536,11 @@ test_that("effort is the sample size where both its parts are filled", {
   expect_identical(x$effort_unit, c("minute", "minute", NA, NA))
   expect_identical(dwca_check(x, "rec_effort")$verdict, "found")
   expect_match(dwca_check(x, "rec_effort")$value, "1 of 3 events; 2 with")
+  # half a record's size is not joined to its event row's
+  o <- dwca_set(dwca_fish(), 1:3, sampleSizeValue = "1")
+  expect_identical(unique(read_dwca(o)$effort[1:2]), 60)
+  o <- dwca_set(dwca_fish(), 1:3, sampleSizeValue = "2", sampleSizeUnit = "hour")
+  expect_identical(unique(read_dwca(o)$effort_unit[1:2]), "hour")
   o <- dwca_set(dwca_instants(), 1:4, sampleSizeValue = c("60", "30", "60", "60"), sampleSizeUnit = "minute")
   expect_error(read_instants(o),
                "1 event holds more than one sample size, for example 7_1 \\(60 minute and 30 minute\\)")
@@ -502,6 +601,9 @@ test_that("a term two vocabularies share is Darwin Core's, and one given twice s
   other <- field("http://example.org/terms/scientificName")
   expect_identical(bare(read_dwca(write = other)), bare(read_dwca()))
   expect_error(read_dwca(write = field("http://rs.tdwg.org/dwc/terms/scientificName")), "a term twice.*scientificName")
+  # alone, it is still not Darwin Core's
+  count <- list(meta = function(m) sub("http://rs.tdwg.org/dwc/terms/individualC", "http://example.org/individualC", m))
+  expect_identical(read_dwca(write = count)$count[2], NA_real_)
 })
 
 test_that("a table in several files is their rows in order", {
@@ -574,8 +676,10 @@ test_that("surrounding spaces are no part of a value, and spaces alone are none"
 })
 
 test_that("an extension that is not read is named", {
+  # nor need it be one the reader could read
   other <- paste0(
-    "<extension fieldsTerminatedBy=\"\\t\" rowType=\"http://rs.iobis.org/obis/terms/ExtendedMeasurementOrFact\">",
+    "<extension fieldsTerminatedBy=\"||\" dateFormat=\"DD/MM/YYYY\" ",
+    "rowType=\"http://rs.iobis.org/obis/terms/ExtendedMeasurementOrFact\">",
     "<files><location>measurement.txt</location></files><coreid index=\"0\"/></extension>"
   )
   x <- read_dwca(write = list(others = other))

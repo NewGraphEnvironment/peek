@@ -33,7 +33,12 @@ dwca_meta_read <- function(dir) {
   within <- function(node, name) {
     xml2::xml_find_all(node, paste0("./*[", paste0("local-name()='", name, "'", collapse = " or "), "]"))
   }
-  one <- function(node) {
+  one <- function(node, extension) {
+    # an extension the reader does not read need not be one it could
+    type <- dwca_local(xml2::xml_attr(node, "rowType"))
+    if (extension && !type %in% "Occurrence") {
+      return(list(type = type, files = xml2::xml_text(within(within(node, "files"), "location"), trim = TRUE)))
+    }
     # an attribute left out has the value the standard gives it
     get <- function(name, otherwise) {
       v <- xml2::xml_attr(node, name)
@@ -52,10 +57,9 @@ dwca_meta_read <- function(dir) {
       default = xml2::xml_attr(field, "default"), stringsAsFactors = FALSE
     )
     if (anyNA(terms$uri)) bad("a field names no term")
-    terms$term <- dwca_local(terms$uri)
-    # two vocabularies can share a name: Darwin Core's keeps it, the other its whole address
-    shared <- terms$term %in% terms$term[duplicated(terms$term)] & !grepl("/dwc/terms/", terms$uri, fixed = TRUE)
-    terms$term[shared] <- terms$uri[shared]
+    # Darwin Core's terms go by their short name, and another vocabulary's by its whole address, since
+    # it can use the same name for something else
+    terms$term <- ifelse(grepl("/dwc/terms/", terms$uri, fixed = TRUE), dwca_local(terms$uri), terms$uri)
     if (anyDuplicated(terms$term)) bad("it gives a term twice in one file: ", terms$term[duplicated(terms$term)][1])
     header <- get("ignoreHeaderLines", "0")
     if (!grepl("^[0-9]{1,6}$", header)) bad("its ignoreHeaderLines is not a whole number")
@@ -77,7 +81,7 @@ dwca_meta_read <- function(dir) {
   }
   core <- within(doc, "core")
   if (length(core) != 1L) bad("it has ", length(core), " cores, where an archive has one")
-  c(list(one(core[[1]])), lapply(within(doc, "extension"), one))
+  c(list(one(core[[1]], FALSE)), lapply(within(doc, "extension"), one, extension = TRUE))
 }
 
 # One of the archive's files as text columns, one row a record, every line accounted for on the
@@ -259,9 +263,10 @@ dwca_date_form <- paste0(
 
 # `eventDate` read: a row a value, with `start` and `end` as seconds on the clock the digits were
 # written on, `instant` (one time, not a date or an interval), `clock` (it holds a clock time),
-# `offset` (the hours that clock is said to be ahead of UTC, `NA` where not said) and `two` (the
-# two ends of an interval on different clocks). A date alone runs to its last second. Any filled
-# value of another form stops the read, and so does one that ends before it starts.
+# `offset` (the hours that clock is said to be ahead of UTC, `NA` where not said), `two` (the two ends
+# of an interval on different clocks) and `minute` (an end is written to the minute, not the second).
+# A date alone runs to its last second. Any filled value of another form stops the read, and so does
+# one that ends before it starts.
 dwca_dates <- function(v) {
   u <- unique(v[!is.na(v)])
   part <- function(w) {
@@ -280,7 +285,9 @@ dwca_dates <- function(v) {
       num(ifelse(long, substr(digits, nchar(digits) - 1L, nchar(digits)), "")) / 60
     offset <- ifelse(is.na(zone) | !nzchar(zone), NA_real_, ifelse(substr(zone, 1L, 1L) == "-", -hours, hours))
     far <- !is.na(offset) & (offset < records_offset_range[1] | offset > records_offset_range[2])
-    list(ok = !is.na(at) & !far, from = at, to = at + ifelse(clock, 0, 86399), clock = clock, offset = offset)
+    minute <- clock & !nzchar(m[, 5])
+    list(ok = !is.na(at) & !far, minute = minute, from = at, to = at + ifelse(clock, 0, 86399), clock = clock,
+         offset = offset)
   }
   ends <- strsplit(u, "/", fixed = TRUE)
   n_ends <- lengths(ends)
@@ -307,7 +314,7 @@ dwca_dates <- function(v) {
   }
   data.frame(
     start = a$from[k], end = b$to[k], instant = (a$clock & n_ends == 1L)[k], clock = (a$clock | b$clock)[k],
-    offset = offset[k], two = (two %in% TRUE)[k]
+    offset = offset[k], two = (two %in% TRUE)[k], minute = (a$minute | b$minute)[k]
   )
 }
 
@@ -412,6 +419,8 @@ dwca_checks <- function(r) {
       r$repeated)
   add("rec_absent_merged", "records of an absence in an event that also found the taxon, set aside",
       wi_f0(r$absent_merged), r$absent_merged)
+  add("rec_zero_quantity", "records read as detections whose quantity is 0, of something other than individuals",
+      wi_f0(r$zero), r$zero)
   add("rec_count_unknown", "records with no count of individuals, so their event's is unknown", wi_f0(r$count_unknown),
       r$count_unknown)
   add("rec_added", "records added to another's row: one taxon in one event, or at one instant", wi_f0(r$added), r$added,

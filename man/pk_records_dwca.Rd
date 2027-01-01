@@ -60,17 +60,19 @@ says what does name one:
 \item other terms, such as \code{c("eventID", "eventDate")} where several campaigns numbered their
 drops alike: their values are joined by \code{:}, and with an event file each must be in it;
 \item a function, for an archive of occurrences alone: it is given the occurrences as a data frame,
-one text column a term, and returns the name of each row's event.
+one text column a term (Darwin Core's by its short name, another's by its whole address), and
+returns the name of each row's event.
 }
 
 An event has one date, one place, one clock and one sample size. The read stops where the
 records under one name have two, naming it, since that is two events under one name.
 
-An occurrence belongs to the event row whose id it carries. That row names its event, whatever
-\code{eventID} the occurrence writes (\code{rec_event_other_id} counts those that differ), and fills what the
-occurrence leaves empty; a date, place or sample size of the occurrence's own is read over the
-row's. Where \code{dates = "event"} and the two are of different dates, the row is another event's
-with the same id: nothing is taken from it, and \code{rec_event_other_date} counts the records.
+An occurrence belongs to the event row whose id it carries. That row names its event and dates
+it, whatever \code{eventID} the occurrence writes (\code{rec_event_other_id} counts those that differ), and
+fills what the occurrence leaves empty; a place or sample size of the occurrence's own is read over
+the row's. Where \code{dates = "event"} and the two are of different dates, the row is another event's
+with the same id: nothing is taken from it, and \code{rec_event_other_date} counts the records. Two rows
+of the event file under one name are two events, and stop the read.
 }
 
 \section{Events that found nothing}{
@@ -88,13 +90,15 @@ occupied read from it is too high. An event with no occurrence that is only the
 
 The \code{taxon} is the \code{scientificName} as written, its author included: \code{\link[=pk_records_pool]{pk_records_pool()}} joins
 spellings. A record with none is left out and listed, and an event left with no other is
-unknown (\code{detected} \code{NA}), since something was seen.
+unknown (\code{detected} \code{NA}), never empty.
 
 A record is an absence where its \code{occurrenceStatus} is \code{absent} or its count is 0, and a
 detection otherwise. In an event with both for one taxon, the detections are kept. \code{count}
 is the \code{individualCount}, or the \code{organismQuantity} where its type is \code{individuals}. An event's
 records of one taxon are different animals, as Darwin Core has them, so their counts are added
-up, and one unknown count leaves the sum \code{NA}.
+up, and one unknown count leaves the sum \code{NA}. A quantity of another type, such as a cover or a
+density, is not read, and \code{rec_zero_quantity} counts those of 0 that no status explains, which are
+read as detections.
 
 \code{site} is the event's coordinates in full, as \code{longitude_latitude}, or the terms in \code{site},
 joined by \code{:}. An event with none is its own site, named by its visit. Drops a few metres

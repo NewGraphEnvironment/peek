@@ -15,16 +15,18 @@
 #' - other terms, such as `c("eventID", "eventDate")` where several campaigns numbered their
 #'   drops alike: their values are joined by `:`, and with an event file each must be in it;
 #' - a function, for an archive of occurrences alone: it is given the occurrences as a data frame,
-#'   one text column a term, and returns the name of each row's event.
+#'   one text column a term (Darwin Core's by its short name, another's by its whole address), and
+#'   returns the name of each row's event.
 #'
 #' An event has one date, one place, one clock and one sample size. The read stops where the
 #' records under one name have two, naming it, since that is two events under one name.
 #'
-#' An occurrence belongs to the event row whose id it carries. That row names its event, whatever
-#' `eventID` the occurrence writes (`rec_event_other_id` counts those that differ), and fills what the
-#' occurrence leaves empty; a date, place or sample size of the occurrence's own is read over the
-#' row's. Where `dates = "event"` and the two are of different dates, the row is another event's
-#' with the same id: nothing is taken from it, and `rec_event_other_date` counts the records.
+#' An occurrence belongs to the event row whose id it carries. That row names its event and dates
+#' it, whatever `eventID` the occurrence writes (`rec_event_other_id` counts those that differ), and
+#' fills what the occurrence leaves empty; a place or sample size of the occurrence's own is read over
+#' the row's. Where `dates = "event"` and the two are of different dates, the row is another event's
+#' with the same id: nothing is taken from it, and `rec_event_other_date` counts the records. Two rows
+#' of the event file under one name are two events, and stop the read.
 #'
 #' @section Events that found nothing:
 #' An event the archive lists with no occurrence is a visit that found nothing, one row with no
@@ -38,13 +40,15 @@
 #' @section What a row is:
 #' The `taxon` is the `scientificName` as written, its author included: [pk_records_pool()] joins
 #' spellings. A record with none is left out and listed, and an event left with no other is
-#' unknown (`detected` `NA`), since something was seen.
+#' unknown (`detected` `NA`), never empty.
 #'
 #' A record is an absence where its `occurrenceStatus` is `absent` or its count is 0, and a
 #' detection otherwise. In an event with both for one taxon, the detections are kept. `count`
 #' is the `individualCount`, or the `organismQuantity` where its type is `individuals`. An event's
 #' records of one taxon are different animals, as Darwin Core has them, so their counts are added
-#' up, and one unknown count leaves the sum `NA`.
+#' up, and one unknown count leaves the sum `NA`. A quantity of another type, such as a cover or a
+#' density, is not read, and `rec_zero_quantity` counts those of 0 that no status explains, which are
+#' read as detections.
 #'
 #' `site` is the event's coordinates in full, as `longitude_latitude`, or the terms in `site`,
 #' joined by `:`. An event with none is its own site, named by its visit. Drops a few metres
@@ -177,7 +181,7 @@ pk_records_dwca <- function(dir, survey, event = "eventID", site = NULL, dates =
   }
 
   a <- dwca_read(dir)
-  l <- dwca_lines(a, event, site, dates)
+  l <- dwca_lines(a, event, site, dates, utc_offset)
   known <- unique(l$line$visit)
   odd <- setdiff(drop, known)
   if (length(odd)) dwca_abort("`drop` names an event the archive lacks: ", odd[1], ".")
@@ -192,6 +196,11 @@ pk_records_dwca <- function(dir, survey, event = "eventID", site = NULL, dates =
   visit <- unique(line$visit)
   n <- length(visit)
   k <- match(line$visit, visit)
+  two <- dwca_one(line$event_row, k, n)$two
+  if (length(two)) {
+    dwca_abort(dwca_n(length(two), "name stands", "names stand"), " for more than one row of the event file, for ",
+               "example ", visit[two[1]], ": name an event by more terms, or by others, in `event`.")
+  }
   offset <- dwca_offset_read(utc_offset, known, visit)
   when <- dwca_when(line, k, visit, dates, offset)
   where <- dwca_where(line, k, visit, site)
@@ -256,7 +265,7 @@ pk_records_dwca <- function(dir, survey, event = "eventID", site = NULL, dates =
     missing = visit[setdiff(unique(k[line$record]), held)], empty = empty,
     none = visit[none], parent = l$parent, drop = unique(drop), no_name = nrow(nameless),
     repeated = sum(duplicated(line$occurrenceID[line$record & !is.na(line$occurrenceID)])),
-    absent_merged = sum(r$absent & seen), count_unknown = sum(is.na(found$count)),
+    absent_merged = sum(r$absent & seen), zero = sum(r$zero), count_unknown = sum(is.na(found$count)),
     added = nrow(found) - nrow(one) + sum(r$absent & !seen) - nrow(absent), effort = effort$value,
     effort_half = effort$half
   ))
@@ -272,18 +281,33 @@ pk_records_dwca <- function(dir, survey, event = "eventID", site = NULL, dates =
 # each says of its event, a record's own values first and then its event row's. `event_row` and
 # `row_used` say which event row that is; `own` is the record's own `eventDate` and `frame` its
 # event row's. With them, the parents left out and how many cells of `eventTime` are filled.
-dwca_lines <- function(a, event, site, dates) {
+#
+# A record and its event row can each say when, where and what an event was, so each of those is
+# settled here once: its name and date are the row's, where it has them, and its place and sample size
+# the record's, each of the two taken whole.
+dwca_lines <- function(a, event, site, dates, utc_offset) {
   occ <- a$occurrence$data
   n <- nrow(occ)
   ev <- a$event$data
   with_events <- !is.null(ev)
   if (!"scientificName" %in% names(occ)) dwca_abort("The archive's occurrences have no `scientificName`, so no taxon.")
+  if (is.function(event) && with_events) {
+    dwca_abort("`event` is a function, and this archive has an event file, whose events it cannot name: give the ",
+               "terms that name one.")
+  }
   of_events <- function(term) if (with_events) dwca_value(ev, term) else character()
   m <- length(of_events("eventID"))
   # an event file's own id stands for an eventID it leaves out
   ev_id <- of_events("eventID")
   if (with_events) ev_id[is.na(ev_id)] <- a$event$id[is.na(ev_id)]
   link <- if (with_events) match(a$occurrence$id, a$event$id, incomparables = NA) else rep(NA_integer_, n)
+  # a parent with no record is no visit, so nothing else it says is read: its date may be a year
+  parent <- of_events("parentEventID")
+  parents <- parent[!is.na(parent) & !(parent == ev_id) %in% TRUE]
+  if (with_events) {
+    alone <- !seq_len(m) %in% link & ev_id %in% parents
+    ev[alone, setdiff(names(ev), c("eventID", "parentEventID"))] <- NA_character_
+  }
 
   own <- dwca_value(occ, "eventDate")
   frame <- of_events("eventDate")
@@ -292,6 +316,12 @@ dwca_lines <- function(a, event, site, dates) {
   if (with_events && dates == "event") {
     d <- dwca_dates(own)
     e <- dwca_dates(frame)[link, , drop = FALSE]
+    # a time to the minute is read against one to the second by the minute
+    rough <- (d$minute | e$minute) %in% TRUE
+    for (end in c("start", "end")) {
+      d[[end]][rough] <- d[[end]][rough] %/% 60 * 60
+      e[[end]][rough] <- e[[end]][rough] %/% 60 * 60
+    }
     # by the digits, and in UTC where both say their offset: an offset can be wrong, so the two are
     # one date where either way says so, and another's only where neither lets them meet
     utc <- function(v, off) v - off * 3600
@@ -301,6 +331,19 @@ dwca_lines <- function(a, event, site, dates) {
     instants <- list(utc(d$start, d$offset), utc(d$end, d$offset), utc(e$start, e$offset), utc(e$end, e$offset))
     near <- do.call(meet, digits) | do.call(meet, instants)
     same <- do.call(match_up, digits) | do.call(match_up, instants)
+    # the caller's offset says the digits are the clock's, so they alone can agree
+    row_part <- lapply(event, function(term) if (term == "eventID") ev_id else of_events(term))
+    row_name <- do.call(paste, c(row_part, sep = ":"))
+    given <- if (is.null(names(utc_offset))) rep(!is.null(utc_offset), n) else row_name[link] %in% names(utc_offset)
+    by_offset <- same & given & !do.call(match_up, digits)
+    if (any(by_offset)) {
+      dwca_abort(
+        dwca_n(sum(by_offset), "record and its event row agree", "records and their event rows agree"), " on a time ",
+        "only by the offsets they are written with, which `utc_offset` sets aside, for example ",
+        dwca_record(occ, by_offset), " (", own[by_offset][1], " and ", frame[link][by_offset][1],
+        "): leave `utc_offset` out for that event."
+      )
+    }
     other <- !is.na(d$start) & !is.na(e$start) & !near
     across <- near & !same
     # the same digits said to be on two clocks
@@ -326,8 +369,6 @@ dwca_lines <- function(a, event, site, dates) {
   name <- function(term, v_ev = of_events(term)) {
     c(ifelse(is.na(v_ev[used]), dwca_value(occ, term), v_ev[used]), v_ev[lone])
   }
-  parent <- of_events("parentEventID")
-  parents <- parent[!is.na(parent) & !(parent == ev_id) %in% TRUE]
   unlinked <- !seq_len(m) %in% used
   only_parent <- unlinked & ev_id %in% parents
   lone <- which(unlinked & !only_parent)
@@ -340,10 +381,6 @@ dwca_lines <- function(a, event, site, dates) {
   event_id[bare] <- a$occurrence$id[bare]
 
   if (is.function(event)) {
-    if (with_events) {
-      dwca_abort("`event` is a function, and this archive has an event file, whose events it cannot name: give the ",
-                 "terms that name one.")
-    }
     visit <- event(occ)
     if (!is.character(visit) || length(visit) != n || any(is.na(visit) | !nzchar(visit))) {
       dwca_abort("`event` must return one name for each of the ", n, " records, as text, none missing or empty.")
@@ -368,6 +405,14 @@ dwca_lines <- function(a, event, site, dates) {
       }
       v
     })
+    # one moment written two ways is one name, its first spelling
+    if ("eventDate" %in% event) {
+      d <- dwca_dates(part$eventDate)
+      off <- ifelse(is.na(d$offset), 0, d$offset) * 3600
+      moment <- paste(d$start - off, d$end - off, is.na(d$offset))
+      same_as <- records_key(c(part[setdiff(event, "eventDate")], list(eventDate = moment)), event)
+      part$eventDate <- part$eventDate[match(same_as, same_as)]
+    }
     visit <- if (size) do.call(paste, c(unname(part), sep = ":")) else character()
     if (length(part) > 1L) {
       each <- records_key(part, seq_along(part))
@@ -387,6 +432,12 @@ dwca_lines <- function(a, event, site, dates) {
     num <- dwca_num(c(dwca_value(occ, term), of_events(term)), term)
     c(ifelse(whole, num[seq_len(n)], num[n + used]), num[n + lone])
   }
+  # and a sample size is one pair
+  own_size <- lapply(c(value = "sampleSizeValue", unit = "sampleSizeUnit"), function(term) dwca_value(occ, term))
+  row_size <- lapply(c(value = "sampleSizeValue", unit = "sampleSizeUnit"), of_events)
+  in_row <- !is.na(row_size$value) | !is.na(row_size$unit)
+  from_row <- (is.na(own_size$value) | is.na(own_size$unit)) & in_row[used] %in% TRUE
+  sized <- function(half) c(ifelse(from_row, row_size[[half]][used], own_size[[half]]), row_size[[half]][lone])
   place <- lapply(stats::setNames(site, site), function(term) {
     if (!term %in% c(names(occ), names(ev), "eventID")) dwca_abort("The archive has no `", term, "`, named in `site`.")
     if (term == "eventID") event_id else value(term)
@@ -396,15 +447,17 @@ dwca_lines <- function(a, event, site, dates) {
   pad <- function(v, with) c(v, rep(with, length(lone)))
   count <- dwca_count(occ)
   line <- data.frame(
-    row = seq_len(size), record = record, visit = visit, eventID = event_id, row_used = pad(!is.na(used), FALSE),
+    row = seq_len(size), record = record, visit = visit, eventID = event_id, event_row = c(used, lone),
+    row_used = pad(!is.na(used), FALSE),
     other_date = pad(other, FALSE), other_id = pad(other_id, FALSE), clocks = pad(clocks, FALSE),
     own = pad(own, NA), frame = c(frame[used], frame[lone]),
     longitude = coordinate("decimalLongitude"), latitude = coordinate("decimalLatitude"),
     depth_min_m = dwca_num(value("minimumDepthInMeters"), "minimumDepthInMeters"),
     depth_max_m = dwca_num(value("maximumDepthInMeters"), "maximumDepthInMeters"), locality = value("locality"),
-    sampling_protocol = value("samplingProtocol"), size_value = value("sampleSizeValue"),
-    size_unit = value("sampleSizeUnit"), occurrenceID = pad(dwca_value(occ, "occurrenceID"), NA),
+    sampling_protocol = value("samplingProtocol"), size_value = sized("value"), size_unit = sized("unit"),
+    occurrenceID = pad(dwca_value(occ, "occurrenceID"), NA),
     taxon = pad(occ$scientificName, NA), count = pad(count, NA), absent = pad(dwca_absent(occ, count), NA),
+    zero = pad(dwca_zero(occ, count), NA),
     stringsAsFactors = FALSE
   )
   if (!is.null(site)) {
@@ -432,6 +485,13 @@ dwca_count <- function(occ) {
   ifelse(is.na(count), dwca_num(quantity, "organismQuantity", 0), count)
 }
 
+# Whether each occurrence has a quantity of 0 that is not a count of individuals (a cover, a density),
+# and no status to say what it means: read as a detection, and counted.
+dwca_zero <- function(occ, count) {
+  quantity <- suppressWarnings(as.numeric(dwca_value(occ, "organismQuantity")))
+  quantity %in% 0 & is.na(count) & is.na(dwca_value(occ, "occurrenceStatus"))
+}
+
 # Whether each occurrence is an absence: its status says so, or its count is 0. An empty status is
 # `present`, as Darwin Core has it.
 dwca_absent <- function(occ, count) {
@@ -457,10 +517,10 @@ dwca_when <- function(line, k, visit, dates, offset) {
   n <- length(visit)
   own <- dwca_dates(line$own)
   frame <- dwca_dates(line$frame)
-  text <- ifelse(is.na(line$own), line$frame, line$own)
+  text <- ifelse(is.na(line$frame), line$own, line$frame)
   if (dates == "event") {
-    d <- own
-    d[is.na(line$own), ] <- frame[is.na(line$own), ]
+    d <- frame
+    d[is.na(line$frame), ] <- own[is.na(line$frame), ]
     used <- list(d)
   } else {
     used <- list(own, frame)
@@ -491,10 +551,6 @@ dwca_when <- function(line, k, visit, dates, offset) {
     end <- dwca_one(d$end, k, n)$value
     time <- rep(NA_real_, nrow(line))
   } else {
-    span <- paste(frame$start, frame$end)
-    span[is.na(frame$start)] <- NA
-    dwca_one_abort(dwca_one(span, k, n)$two, line$frame, k, visit, "`eventDate` in its event file",
-                   "Where one name stands for several events, add a term to `event`.")
     wide <- grepl("/", line$own, fixed = TRUE)
     if (any(wide)) {
       dwca_abort(dwca_n(sum(wide), "record is", "records are"), " dated by an interval, for example ",
@@ -503,7 +559,9 @@ dwca_when <- function(line, k, visit, dates, offset) {
     }
     start <- dwca_one(frame$start, k, n)$value
     end <- dwca_one(frame$end, k, n)$value
-    outside <- (own$start > end[k] | own$end < start[k]) %in% TRUE
+    # a time to the minute is inside by the minute
+    first <- ifelse(own$minute %in% TRUE, start[k] %/% 60 * 60, start[k])
+    outside <- (own$start > end[k] | own$end < first) %in% TRUE
     if (any(outside)) {
       dwca_abort(dwca_n(sum(outside), "record is", "records are"), " dated outside ",
                  if (sum(outside) == 1) "its event's" else "their events'", " `eventDate`, for example ",
@@ -514,7 +572,8 @@ dwca_when <- function(line, k, visit, dates, offset) {
     bare <- is.na(start)
     start[bare] <- first[bare]
     end[bare] <- last[bare]
-    time <- ifelse(own$instant %in% TRUE, own$start, NA_real_)
+    # and so its instant is no earlier than the event it is of
+    time <- ifelse(own$instant %in% TRUE, pmax(own$start, start[k]), NA_real_)
   }
   list(start = start, end = end, offset = offset, clock = seq_len(n) %in% clock$k, time = time)
 }
