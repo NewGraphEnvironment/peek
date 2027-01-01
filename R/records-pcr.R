@@ -25,7 +25,7 @@ pcr_file_read <- function(path, sheet = NULL) {
   if (!is.null(sheet)) {
     pcr_abort("`sheet` names a sheet of a workbook (.xls or .xlsx), and ", basename(path), " is read as a CSV.")
   }
-  wi_csv_read(path, whose = "The file")
+  wi_csv_read(path, whose = "The file", by_hand = TRUE)
 }
 
 # One sheet of a workbook. Each cell is read as its own type, not its column's: a column's type is
@@ -58,7 +58,10 @@ pcr_workbook_read <- function(path, sheet) {
     pcr_abort("The sheet \"", sheet, "\" of ", basename(path), " repeats a column in its header: ", twice[1], ".")
   }
   text <- lapply(cells, function(column) vapply(column, pcr_cell_text, character(1)))
-  as.data.frame(text, stringsAsFactors = FALSE, optional = TRUE)
+  # a column with no name is given one made of its cells here, so the header's own are put back
+  out <- as.data.frame(text, stringsAsFactors = FALSE, optional = TRUE)
+  names(out) <- names(cells)
+  out
 }
 
 # A cell as a person reads it: a date as its date, with the time only where it has one, and a
@@ -69,7 +72,8 @@ pcr_cell_text <- function(v) {
     whole <- as.numeric(v) %% 86400 == 0
     return(format(v, if (whole) "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S", tz = "UTC"))
   }
-  if (is.numeric(v)) return(format(v, digits = 15, scientific = FALSE, trim = TRUE))
+  # the decimal mark is given, or it would be the session's (`options(OutDec = )`)
+  if (is.numeric(v)) return(format(v, digits = 15, scientific = FALSE, trim = TRUE, decimal.mark = "."))
   as.character(v)
 }
 
@@ -105,7 +109,7 @@ pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) 
   if (length(lacks)) {
     pcr_abort(
       "The file ", basename(path), " has no column ", paste0("`", lacks, "` (`", names(lacks), "`)", collapse = " or "),
-      ". It has: ", paste(names(x), collapse = ", "), "."
+      ". It has: ", paste(names(x)[nzchar(names(x))], collapse = ", "), "."
     )
   }
   x[] <- lapply(x, wi_trim)
@@ -240,9 +244,11 @@ pcr_shared <- function(d, unit, taxon, taxa) {
   part <- which(rowSums(n_own > 0 & n_own < n_unit) > 0)
   if (!length(part)) return(invisible())
   named <- function(s) records_unit_label(d, match(s, sample), c("survey", "site", "visit"))
+  held <- split(seq_along(sample), sample)
   # a pair of species of one sample with no well between them, or nothing
   apart <- lapply(part, function(s) {
-    wells <- split(unit[sample == s], taxon[sample == s])
+    rows <- held[[s]]
+    wells <- split(unit[rows], taxon[rows])
     pairs <- utils::combn(length(wells), 2)
     none <- apply(pairs, 2, function(k) !any(wells[[k[1]]] %in% wells[[k[2]]]))
     if (any(none)) taxa[as.integer(names(wells))[pairs[, which(none)[1]]]]

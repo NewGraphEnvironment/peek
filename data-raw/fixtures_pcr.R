@@ -2,11 +2,12 @@
 #
 # Usage, from the package root:  Rscript data-raw/fixtures_pcr.R
 #
-# Made up. Its first two sheets, "long" and "wide", hold what a typed sheet holds and a CSV does not:
-# numbers as numbers (a well and a sample numbered 100000, which R writes as 1e+05), dates as date
-# cells, a result that is the text "NA" beside ones that are numbers, and a row with nothing in it
-# between two others. The third, "twice", names a column twice. Needs openxlsx, which the package does
-# not. A workbook carries the time it was written, so a rebuild changes its bytes.
+# Made up. Its first two sheets, "long" and "wide", hold what a typed sheet holds and a CSV does
+# not: numbers as numbers (a well and a sample numbered 100000, which R writes as 1e+05), dates as
+# date cells, a result that is the text "NA" beside ones that are numbers, and a row with nothing in
+# it between two others. The third, "twice", names a column twice, and the fourth, "title", has a
+# title above its header. Needs openxlsx, which the package does not. A workbook carries the time it
+# was written, so a rebuild changes its bytes.
 
 day <- function(...) as.Date(c(...))
 long <- list(
@@ -36,4 +37,7 @@ wb <- openxlsx::createWorkbook()
 sheet_write(wb, "long", long)
 sheet_write(wb, "wide", wide)
 sheet_write(wb, "twice", list(pond = list("Otter"), day = list("s1"), well = list(1), pcr = list(0), pcr = list(1)))
+title <- list(list("pond", "Otter"), list("day", "s1"), list("well", 1), list("pcr", 0))
+names(title) <- c("Results 2026", "", "", "")
+sheet_write(wb, "title", title)
 openxlsx::saveWorkbook(wb, file.path("tests", "testthat", "fixtures", "pcr.xlsx"), overwrite = TRUE)

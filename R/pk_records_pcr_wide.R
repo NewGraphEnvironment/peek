@@ -32,8 +32,8 @@
 #' @section What is refused:
 #' The read stops, naming the first case, on: a result that is not 0, 1 or a code of `na`
 #' ("Undetermined" included, which in qPCR can mean a negative or a PCR that failed); a row with no
-#' site, visit or species; two rows for one sample and species; a date not written `YYYY-MM-DD`; one
-#' PCR on two dates; and a CSV that does not give up every one of its rows. A row with nothing in it
+#' site, visit or species; two rows for one sample and species; a date not written `YYYY-MM-DD`; a
+#' PCR with results on two dates; and a CSV that does not give up every one of its rows. A row with nothing in it
 #' is left out. In a workbook each cell is read as what it holds: see [pk_records_pcr_long()].
 #'
 #' @inheritSection pk_records_pcr_long Before a multi-scale fit
@@ -43,8 +43,8 @@
 #' @param result The names of the columns that hold the results, one for each PCR, in order: 1 for a
 #'   positive, 0 for a negative.
 #'
-#' @return A detection-record table (see [pk_records_check()], which it passes). Its rows are in the
-#'   file's order, a sample's PCRs in theirs.
+#' @return A detection-record table (see [pk_records_check()], which it passes). The rows of
+#'   one PCR are together; find a row by its `site`, `visit`, `replicate` and `taxon`, not by its place.
 #'
 #' @seealso [pk_records_pcr_long()], [pk_records_check()], [pk_history_build()],
 #'   [pk_fit_multiscale()]

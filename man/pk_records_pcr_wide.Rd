@@ -43,8 +43,8 @@ called \code{NA} is a name.}
 \item{sheet}{The name of the workbook's sheet. Needed where it has more than one.}
 }
 \value{
-A detection-record table (see \code{\link[=pk_records_check]{pk_records_check()}}, which it passes). Its rows are in the
-file's order, a sample's PCRs in theirs.
+A detection-record table (see \code{\link[=pk_records_check]{pk_records_check()}}, which it passes). The rows of
+one PCR are together; find a row by its \code{site}, \code{visit}, \code{replicate} and \code{taxon}, not by its place.
 }
 \description{
 Reads a file of environmental DNA (eDNA) results that has a row for each water sample and a column
@@ -84,8 +84,8 @@ where two of them had none in common, it stops: see \code{\link[=pk_records_pcr_
 
 The read stops, naming the first case, on: a result that is not 0, 1 or a code of \code{na}
 ("Undetermined" included, which in qPCR can mean a negative or a PCR that failed); a row with no
-site, visit or species; two rows for one sample and species; a date not written \code{YYYY-MM-DD}; one
-PCR on two dates; and a CSV that does not give up every one of its rows. A row with nothing in it
+site, visit or species; two rows for one sample and species; a date not written \code{YYYY-MM-DD}; a
+PCR with results on two dates; and a CSV that does not give up every one of its rows. A row with nothing in it
 is left out. In a workbook each cell is read as what it holds: see \code{\link[=pk_records_pcr_long]{pk_records_pcr_long()}}.
 }
 

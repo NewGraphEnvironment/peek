@@ -125,7 +125,8 @@ test_that("a file whose columns or species are not named rightly is refused, say
   expect_error(read_long(d, result = "well"), "`well` is named as a result and as `replicate`", fixed = TRUE)
   expect_error(read_long(d, sheet = "one"), "`sheet` names a sheet of a workbook", fixed = TRUE)
   expect_error(read_long(d, na = NA_character_), "na", fixed = TRUE)
-  expect_error(read_long(d, result = c("pcr", "day")), "result", fixed = TRUE)
+  # a second column of results is what the other reader takes, and is never dropped in silence
+  expect_error(read_long(cbind(d, pcr2 = "1"), result = c("pcr", "pcr2")), "`result` must be a string", fixed = TRUE)
   twice <- pcr_csv(bytes = charToRaw("pond,day,well,pcr,pcr\na,s1,1,0,1\n"))
   expect_error(read_long(twice, taxon = NULL, species = "pike"), "its header repeats a column: pcr", fixed = TRUE)
 })
@@ -193,6 +194,13 @@ test_that("a CSV is read to its last row, however its lines end, and one that ca
   expect_identical(read(charToRaw(sub("\nOtter,s1,2", "\n,,,\nOtter,s1,2", text))), want)
   latin1 <- charToRaw(sub("Otter,s1,2", "Rivi\xe8re,s1,2", text, useBytes = TRUE))
   expect_error(read(latin1), "not UTF-8 text", fixed = TRUE)
+  # empty lines hold no PCR, wherever they are and however they end
+  expect_identical(read(charToRaw(paste0("\n", sub("\nOtter,s1,2", "\n\nOtter,s1,2", text), "\n\n"))), want)
+  expect_identical(read(charToRaw(gsub("\n", "\r\n", paste0(text, "\n\n")))), want)
+  expect_error(read(charToRaw("\n\n")), "it is empty", fixed = TRUE)
+  # columns with no name, as a spreadsheet saves for cells once used
+  spare <- gsub("\n", ",,\n", paste0(text, "\n"))
+  expect_identical(read(charToRaw(spare)), want)
   expect_error(read(charToRaw(sub("Otter,s1,2", "Ot\"ter,s1,2", text))), "The file", fixed = TRUE)
   expect_error(read(charToRaw(paste0(text, ",9"))), "a different number of fields", fixed = TRUE)
 })
@@ -207,8 +215,9 @@ test_that("a workbook reads as the same rows of a CSV do, whatever its cells hol
   # a date cell is its date as the visit too, and a number is written in full
   expect_identical(x$visit, c("2026-06-01", "2026-06-01", "2026-06-15"))
   expect_identical(x$replicate, c("1", "2", "100000"))
-  expect_error(read_long(book), "holds 3 sheets, so `sheet` must name one: long, wide, twice.", fixed = TRUE)
-  expect_error(read_long(book, sheet = "Long"), "has no sheet \"Long\"; it has: long, wide, twice.", fixed = TRUE)
+  expect_error(read_long(book), "holds 4 sheets, so `sheet` must name one: long, wide, twice, title.", fixed = TRUE)
+  expect_error(read_long(book, sheet = "Long"), "has no sheet \"Long\"; it has: long, wide, twice, title.",
+               fixed = TRUE)
   expect_error(read_long(book, sheet = "twice"), "repeats a column in its header: pcr", fixed = TRUE)
   # an extension in capitals is a workbook's too
   loud <- tempfile(fileext = ".XLSX")
@@ -218,6 +227,19 @@ test_that("a workbook reads as the same rows of a CSV do, whatever its cells hol
   fake <- tempfile(fileext = ".xlsx")
   writeLines("pond,day", fake)
   expect_error(read_long(fake), "could not be read", fixed = TRUE)
+})
+
+test_that("a workbook reads the same whatever the session's decimal mark, and names its columns as it does", {
+  skip_if_not_installed("readxl")
+  local({
+    old <- options(OutDec = ",")
+    on.exit(options(old))
+    expect_identical(peek:::pcr_cell_text(1.5), "1.5")
+  })
+  # a title above the header leaves columns with no name, which the message leaves out
+  book <- test_path("fixtures", "pcr.xlsx")
+  expect_identical(names(peek:::pcr_file_read(book, "title")), c("Results 2026", "", "", ""))
+  expect_error(read_long(book, sheet = "title"), "(`result`). It has: Results 2026.", fixed = TRUE)
 })
 
 test_that("an .xls workbook is read, each cell as what it is", {

@@ -6006,7 +6006,7 @@ mutations <- list(
     id = "wi-csv-dup-name", what = "a header that repeats a column let through",
     file = "R/records-wi.R",
     edits = list(c(
-      "  if (anyDuplicated(names(out))) bad(",
+      "  if (length(twice)) bad(",
       "  if (FALSE) bad("
     )),
     tests = "pk_records_wi"
@@ -9227,6 +9227,75 @@ mutations <- list(
   ),
   # ---- the readers of PCR results (peek#27)
   list(
+    id = "pcr-long-result-many", what = "a second column of results dropped without a word",
+    file = "R/pk_records_pcr_long.R",
+    edits = list(c(
+      "  chk::chk_string(result, x_name = \"`result`\")\n",
+      ""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-cell-decimal", what = "a workbook's decimals written with the session's mark",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      ", decimal.mark = \".\"))",
+      "))"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-header-blank", what = "a column with no name given one made of its cells",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  names(out) <- names(cells)\n",
+      ""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-species-name", what = "the species given by name not written",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "out$taxon <- if (is.null(taxon)) species else",
+      "out$taxon <- if (is.null(taxon)) \"species\" else"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-unit-pasted", what = "PCRs keyed by pasted text, so a site in two spellings is two",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  unit <- records_unit_key(d)\n",
+      "  unit <- paste(d$site, d$visit, d$replicate)\n  unit <- match(unit, unique(unit))\n"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "wi-csv-empty-line", what = "an empty line of a CSV read as a record",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "empty <- by_hand & !nzchar(lines) & !open",
+      "empty <- rep(FALSE, length(lines))"
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
+    id = "wi-csv-by-hand", what = "a bundle's file read as one kept by hand, its empty lines let through",
+    file = "R/records-wi.R",
+    edits = list(c("by_hand = FALSE", "by_hand = TRUE")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-unnamed", what = "columns with no name read as one column repeated",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "duplicated(names(out)) & !(by_hand & !nzchar(names(out)))",
+      "duplicated(names(out))"
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
     id = "pcr-blank-row", what = "a PCR with no result given an unknown row, so a sample of negatives reads unknown",
     file = "R/records-pcr.R",
     edits = list(c(
@@ -9485,7 +9554,7 @@ mutations <- list(
     id = "pcr-cell-number", what = "a number in a workbook written in short, so 100000 is 1e+05",
     file = "R/records-pcr.R",
     edits = list(c(
-      "format(v, digits = 15, scientific = FALSE, trim = TRUE)",
+      "format(v, digits = 15, scientific = FALSE, trim = TRUE, decimal.mark = \".\")",
       "as.character(v)"
     )),
     tests = "pk_records_pcr"
@@ -9539,8 +9608,8 @@ mutations <- list(
     id = "pcr-csv-whose", what = "a message about a PCR file that calls it a bundle's",
     file = "R/records-pcr.R",
     edits = list(c(
-      "wi_csv_read(path, whose = \"The file\")",
-      "wi_csv_read(path)"
+      "wi_csv_read(path, whose = \"The file\", by_hand = TRUE)",
+      "wi_csv_read(path, by_hand = TRUE)"
     )),
     tests = "pk_records_pcr"
   ),

@@ -39,13 +39,14 @@
 #' @section What is refused:
 #' The read stops, naming the first case, on: a result that is not 0, 1 or a code of `na`; a row with
 #' no site, visit, replicate or species; two rows for one PCR and species, where a rerun needs a
-#' label of its own; a date not written `YYYY-MM-DD`; one PCR on two dates; and a CSV that does not
+#' label of its own; a date not written `YYYY-MM-DD`; a PCR with results on two dates; and a CSV that does not
 #' give up every one of its rows. "Undetermined" is refused too: in qPCR it can mean a negative
 #' or a PCR that failed, and the file's author knows which.
 #'
 #' A row with nothing in it is left out. In a workbook each cell is read as what it holds, so a
-#' date cell is a date whatever its display, a number is written in full, and a cell that holds an
-#' Excel error (`#N/A`) is empty.
+#' date cell is a date whatever its display, and a number is written in full. Two kinds of cell read
+#' as empty, so a result in one is a PCR that was not run: an Excel error (`#N/A`), and a formula with
+#' no value stored beside it, as in a workbook a program wrote and no spreadsheet has opened and saved.
 #'
 #' @section Before a multi-scale fit:
 #' `pk_history_build(x, taxon, replicate = TRUE)` gives the sites by samples by replicates array
@@ -71,8 +72,8 @@
 #'   called `NA` is a name.
 #' @param sheet The name of the workbook's sheet. Needed where it has more than one.
 #'
-#' @return A detection-record table (see [pk_records_check()], which it passes). Its rows are in the
-#'   file's order, a PCR's species together.
+#' @return A detection-record table (see [pk_records_check()], which it passes). The rows of
+#'   one PCR are together; find a row by its `site`, `visit`, `replicate` and `taxon`, not by its place.
 #'
 #' @seealso [pk_records_pcr_wide()], [pk_records_check()], [pk_history_build()],
 #'   [pk_fit_multiscale()]
