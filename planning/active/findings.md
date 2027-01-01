@@ -93,3 +93,12 @@ says of the passage round it.
   counts, minutes and log name, now a row of `data-raw/logs/recovery_run/README.md` ("Whole runs of
   the mutation table"), each count read from its log. One fact is overtaken and in neither: the
   workflow's `noindex` job, shown red by hand, was removed at the flip (`9d6877c2`, peek#8).
+
+## Filed by the capture after the compaction (2026-12-31)
+
+- `research/public.md` said removal has 2 hard designs; the designs table lists three
+  (`two_pass_low_p`, `falling_p`, `p_differs`). Fixed on this branch.
+- The research check also flags a file with three or more headings of level 2 to 6 that name an
+  issue, so no heading of the new files names one.
+- Phase 3 under way: occupancy at 2,738 words and search at 1,574, uncommitted until the ledger
+  has their rows. Richness (3,083) is the other file over 3,000.

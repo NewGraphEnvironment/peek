@@ -108,3 +108,4 @@ mandate; the merge stays with me.
 - Merged `origin/main` (`d7df1aa`, #56); no plan file that moved changes a phase
 - Phase 1: every section moved unchanged into a file a model, with the check that holds it
 - Phase 2: the ledger and its checks, the index, the guards' file; the earlier whole runs described in the log folder's README
+- Phase 3 begun: occupancy and search condensed (working tree; their ledger rows and the commit come next)

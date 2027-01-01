@@ -2,9 +2,8 @@
 
 **Verified:** 2026-12-02 (the two machines compared on `split` 2026-11-18, the boundary rule's probes 2026-11-16) · **Issues:** #3 (the model); #19 (what a fit reports at a boundary); #20 (the state of a site with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open); #35 (why `split` differs between two machines) · **Produced by:** `data-raw/recovery_run.R occupancy`, which writes `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`, `recovery_states.csv` and the starts table's `recovery_starts.csv`; the tables here, bar the boundary rule's, which is typed from #19's probes, are written from those by `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines' · **Log:** `data-raw/logs/recovery_run/*_recovery_run_occupancy.txt`, `data-raw/logs/recovery_run/*_recovery_run-fits_*`
 
-The logged run every table in this section is from, bar the penalised ones and the boundary
-rule's (which is from #19's probes), as its bundle
-records it:
+The logged run every table here is from, bar the boundary rule's (which is from #19's probes),
+as its bundle records it:
 
 <!-- table: occupancy built -->
 | the logged run | value |
@@ -24,8 +23,7 @@ records it:
 <!-- end table -->
 
 The machine is in it because one design's numbers are the machine's: `split`, to about the
-third decimal ("Outside it"). The tables under "A penalised fit" are from another run, whose
-machine is said there.
+third decimal ("Outside it").
 
 <!-- table: occupancy designs -->
 | design | kind | quantity | truth | bias | MC error | coverage | meets the bar | fits with a failed check | checks run | bias among the rest | coverage among the rest |
@@ -101,10 +99,9 @@ do not flag surveys the model fits well.
 
 - **`low_p`.** Occupancy is biased +0.122 over all fits. In 0.281 of them the fit puts psi at 1
   and the boundary check flags it. Those fits return no interval, so coverage over all fits is
-  0.635; it was 0.9165 while an interval from nearly 0 to 1 counted as holding the truth. Among
-  the fits with no failed check the bias has the other sign, -0.027, and coverage is 0.883:
-  with detection this low, the surveys that do not hit the boundary are the ones that happened
-  to show few detections.
+  0.635. Among the fits with no failed check the bias has the other sign, -0.027, and coverage
+  is 0.883: with detection this low, the surveys that do not hit the boundary are the ones that
+  happened to show few detections.
 - **`small` and `rare`.** Occupancy is biased +0.039 and +0.030, outside the bar, and fewer than
   0.02 of fits have a failed check among the eight run. Coverage is 0.969 and 0.964: the
   intervals are wide enough to hold the truth. None of the checks run says the estimate runs high.
@@ -118,37 +115,26 @@ do not flag surveys the model fits well.
   inside the bar.
 - **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
   slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
-  alone flags 0.766, and the optimiser's code 0.992 (0.658 and 0.949 before #85 searched its
-  design on a form, the figures the comparison below was made on). Detection is recovered: bias
-  0.000, coverage 0.951 (0.948 before #85).
+  alone flags 0.766, and the optimiser's code 0.992. Detection is recovered: bias 0.000,
+  coverage 0.951.
 
-  **This is the one design whose numbers are the machine's** (#35, measured before #85). Two machines with the same
-  R, unmarked and BLAS, an Apple M4 Max on macOS 26.6.2 and an Apple M1 Max on macOS 15.6.1,
-  give 0.658, 0.949 and 0.948 on the first and 0.6585, 0.947 and 0.949 on the second, from the
-  same code and seed. Every other design's numbers are the same on both.
-
-  Fitted on both and compared fit by fit (`data-raw/recovery_run-fits.R`;
+  **This is the one design whose numbers are the machine's** (#35). Two machines with the same
+  R, unmarked and BLAS, an Apple M4 Max and an Apple M1 Max, and the same code and seed, give
+  the same numbers on every other design. Fitted on both and compared fit by fit
+  (`data-raw/recovery_run-fits.R`;
   `data-raw/logs/recovery_run/20261118_recovery_run-fits_occupancy_split*.txt`), 579 of the
-  2,000 fits differ in something printed: 551 in the log-likelihood at five decimals, 148 of
-  them by more than 0.001 and the largest by 0.5, and 248 in the estimate of p, the largest by
-  0.006. Twenty-two differ in the start kept, the optimiser's code, a failed check or whether
-  the interval holds p, and the three shares are what those come to. With no finite best
-  slope the search climbs until its limit of 100 steps, where 0.947 and 0.949 of the fits
-  end, and where it stands then carries every last-digit difference of the steps before. (Since
-  #85 `split`'s design is searched on its form, to a limit of 1,000 steps, and on the M4 Max
-  0.992 of its fits end there; the comparison of machines was not made again.) What
-  differs in the last digits between the two machines was not isolated: the OS and the
-  Accelerate it ships, or the CPU. On `camera_weeks`, and on `low_p`, whose flagged fits sit
-  at psi = 1, the two machines print the same 2,000 lines. Each output ends by holding itself
-  to the logged run: on the M1, `split`'s rows are not that run's, while its code, R, unmarked,
-  seed and count of surveys are, so the machine is the one thing left.
+  2,000 `split` fits differ in something printed: with no finite best slope the search climbs
+  until its limit of steps, and where it stands then carries every last-digit difference of
+  the steps before. The two machines differ in OS and in CPU, and which of the two matters was
+  not isolated. The comparison was made before #85 searched `split`'s design on its form, to a
+  limit of 1,000 steps, and was not made again.
 
   So the difference cannot be removed without changing how the model is fitted, and rounding
   what is written would not make two machines agree. The run records its machine instead
-  (owner, 2026-11-18): the table at the head of this section. A third-decimal change in
-  `split`'s rows with that table's machine changed is the machine, and the logged run says so
-  when it replaces a bundle made on another. To keep the numbers as they are, rebuild on the
-  machine the table names.
+  (owner, 2026-11-18): the table at the head of this file. A third-decimal change in `split`'s
+  rows with that table's machine changed is the machine, and the logged run says so when it
+  replaces a bundle made on another. To keep the numbers as they are, rebuild on the machine
+  the table names.
 
 Which checks failed, where any did, and which were not run:
 
@@ -180,14 +166,13 @@ Which checks failed, where any did, and which were not run:
 
 ## The boundary, and what a fit reports there
 
-Decided at #19's gate (owner, 2026-11-16). Before it, a fit at a boundary printed a standard
-error near zero beside an interval of nearly the whole scale, and with covariates the boundary
-check read one value a parameter.
+Decided at #19's gate (owner, 2026-11-16). A fit at a boundary had printed a standard error
+near zero beside an interval of nearly the whole scale, and with covariates the boundary check
+read one value a parameter.
 
 - **An estimate the boundary check flags keeps its value and has no standard error and no
-  interval**, in `fit$estimates` and from `predict()`. The coefficient table keeps what the
-  search returned. That holds on every platform; whether such a fit had an interval used to
-  turn on the sign of an eigenvalue near zero.
+  interval**, in `fit$estimates` and from `predict()`, on every platform. The coefficient table
+  keeps what the search returned.
 - **With covariates the check reads every fitted value** (`boundary_fitted`, one row a
   parameter with a covariate). A fitted value within 0.01 of 0 or 1 fails when its interval,
   at the fit's level, reaches past one half: its logit is under 1.96 standard errors from
@@ -196,12 +181,12 @@ check read one value a parameter.
   the parameter.** `predict()` holds each value it returns to the same rule. A level of a
   factor that has run away has no interval and the other levels keep theirs.
 
-The rule was the second tried. The first, a slope's standard error times the standard
+The rule was the second tried: the first, a slope's standard error times the standard
 deviation of its column of the design held to 4.6, caught a continuous covariate that splits
-the sites and missed a runaway level of a factor, because a dummy column's spread falls with
-the level's share of the survey. The table and the three points under it were measured for #19,
+the sites and missed a runaway level of a factor, since a dummy column's spread falls with the
+level's share of the survey. The table and the three points under it were measured for #19,
 before #85 searched a design of two or more columns on its form, which climbs farther along a
-separation (`split`, above): they record why the rule was chosen, not what the fit does today.
+separation: they record why the rule was chosen, not what the fit does today.
 Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites, 100 for the quadratic); in the
 factor rows another check failed in 1 fit of 450:
 
@@ -300,32 +285,25 @@ numbers. A site with no interval is a miss.
 - **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.995 of
   those sites have no interval, since the occupancy behind each is where the search stopped.
   Coverage reads 0 because an interval on the logit cannot hold a truth of exactly 0.
-- **Calibration adds a check, not a second measurement.** Where a design's truth is the
-  probability of the state the simulator drew, calibration has the bias's expectation and
-  more noise; what it adds is the simulator's own states, with no formula between. It caught
-  nothing the bias did not, on these designs. A plot of sites binned by the probability given
-  was planned and dropped: on a design with one true probability the spread of the estimates
-  across surveys is estimation error, so the sites "given 0.3" hold the species at the
-  constant, and the plot would read as miscalibration.
+- **Calibration adds a check, not a second measurement.** It adds the simulator's own states,
+  with no formula between, and caught nothing the bias did not on these designs. A plot of
+  sites binned by the probability given was planned and dropped: on a design with one true
+  probability the spread of the estimates across surveys is estimation error, so the plot would
+  read as miscalibration.
 
 **Which sites lose their interval.** A site with a detection never does. If the boundary check
 flags the estimate of occupancy or of detection, every site with no detection does. In any
 other fit a site does where its own value is stuck at 0 or 1, where the fitted occupancy or a
 fitted detection behind it is, by the rule of the fitted-value check at the fit's level, or
 where the fit has no covariance. Each of those arms has a test fit that only it reaches and a
-row of the mutation table that removes it: the branch review found that the tests first
-written reached only occupancy's, because the best-known boundary fit takes three arms at
-once.
+row of the mutation table that removes it.
 
-**The interval was chosen on a probe** at #20's gate (400 seeded surveys a design, read-only,
-before the code existed): the Wald interval on the logit held the true value at 0.93 to 0.99
-of sites with no detection on the six standard designs, and an interval simulated from the
-coefficients' covariance at 0.89 to 0.94 on 100 surveys each. The Wald interval needs no
-random draw, so a fit stays the same fit.
+**The interval was chosen on a probe** at #20's gate, before the code existed: on the six
+standard designs the Wald interval on the logit held the true value at 0.93 to 0.99 of sites
+with no detection, and an interval simulated from the coefficients' covariance at 0.89 to 0.94.
+The Wald interval needs no random draw, so a fit stays the same fit.
 
-**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, first logged in
-`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt` and byte for byte the same
-from the run the table at the head of "## Occupancy" names); the probe's code and
+**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`); the probe's code and
 output are in #20's findings, archived under `planning/archive/` with issue 20.
 
 ## Goodness of fit
@@ -352,26 +330,24 @@ the counts were 0, 15 and 4 of 40 for the first, second and fourth scenario.
 
 **Visits that stop at a detection (#21).** The check gives each simulated survey the data's own
 missing visits, so it takes them as fixed before the survey. In the fifth scenario the model
-holds and no site is visited after its first detection. With the check run on such surveys it
-rejected 40 of 40 (seed 61, 39 simulated surveys each, on the code before #21's change; 12 of
-12 at seed 12 for #18's review): every simulated site keeps the visits the real site had,
-whatever it would have detected. So the check is not run there. A fit's `gof` row says so, and
-the table has no rate for the scenario, since the check ran on none of its surveys.
+holds and no site is visited after its first detection. With the check run on such surveys, on
+the code before #21's change, it rejected 40 of 40 (12 of 12 for #18's review): every simulated
+site keeps the visits the real site had, whatever it would have detected. So the check is not
+run there. A fit's `gof` row says so, and the table has no rate for the scenario.
 
 The rule that decides it reads the history: no site was visited after its first detection,
 and at least one site had an occasion left after it. That is a pattern and not the protocol,
 and it is wrong in both directions at its edges. Measured on 2,000 surveys each with no
-stopping rule, half the sites visited once and half twice (seed 71): at psi 0.3 and a
-detection of 0.3 the pattern showed in 374 surveys of 30 sites, 107 of 60 and 7 of 120, and at
-psi 0.5 and a detection of 0.4 in 2 of 60 sites. Such a survey loses the check. And of 12
-stopped surveys with one site's later visits restored (seed 72), all 12 were run and all 12
-rejected. None of the twelve recovery designs and none of the other four scenarios showed the
-pattern in 200 surveys each, which the tests hold. Whether the fit should be told the rule, so
-that nothing is guessed and the check can simulate it, is #38. A probe for #21's plan applied
-the rule to each simulated survey of the fifth scenario's design, 39 simulated surveys each:
-the check then rejected 2 of 60 sound surveys (seed 21), so it holds its level, and 1 of 60
-whose detection was 0.6 at half the sites and 0.1 at the rest (seed 22), so what it can then
-see is not shown.
+stopping rule, half the sites visited once and half twice: at psi 0.3 and a detection of 0.3
+the pattern showed in 374 surveys of 30 sites, 107 of 60 and 7 of 120, and at psi 0.5 and a
+detection of 0.4 in 2 of 60 sites. Such a survey loses the check. And of 12 stopped surveys
+with one site's later visits restored, all 12 were run and all 12 rejected. None of the twelve
+recovery designs and none of the other four scenarios showed the pattern in 200 surveys each,
+which the tests hold. Whether the fit should be told the rule, so that nothing is guessed and
+the check can simulate it, is #38. A probe for #21's plan applied the rule to each simulated
+survey of the fifth scenario's design: the check then rejected 2 of 60 sound surveys, so it
+holds its level, and 1 of 60 whose detection was 0.6 at half the sites and 0.1 at the rest, so
+what it can then see is not shown.
 
 **Produced by** the probes in #21's findings, archived under `planning/archive/` with issue
 21, and for the table's row `data-raw/recovery_run.R`.
