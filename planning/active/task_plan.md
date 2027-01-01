@@ -357,7 +357,7 @@ public repo: the file, the umbrellas' bodies and the body edits will be scanned 
   the body and title edits above, and run the tick, lanes, model and umbrella checks. Moves 30, 34 and 35 have
   their one member as umbrella: what the umbrella check prints of each is read, and its body takes only the edits above. No closure to comment
 - [x] Step 8 on this branch, never the default branch
-- [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
+- [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
   `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
 - [ ] Step 8's re-read with `MODE=push` before each push
 - [ ] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived
@@ -366,8 +366,8 @@ public repo: the file, the umbrellas' bodies and the body edits will be scanned 
 
 ## Validation
 
-- [ ] No code changes (`planning/` only): the pull request's check runs the suite
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] No code changes (`planning/` only): the pull request's check runs the suite
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

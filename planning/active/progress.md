@@ -127,3 +127,4 @@ mandate; the merge stays with me.
   three readers, each unit with a verdict. Seven findings, one of them inside round 2's fix, all held and fixed. Where
   `task_plan.md`'s report words a batch otherwise, `planning/backlog.md` is what holds.
 - Another session's edit of #187 had dropped its pointer to move 31, and it was put back. All twelve are read again before the push.
+- Code-check round 4, one reader: the 15 units round 3's fixes changed, each with a verdict, and none false. The loop ends here.
