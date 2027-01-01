@@ -299,9 +299,10 @@ with one reported (Rethinking ch. 10, p. 319).
 the rule that calls its designs standard were written before the results, and the logged run
 writes nothing where a standard design misses: what the page asks of a study, held by a stop in
 the code. Richness's bar was changed after a prototype, with the reason on the record
-(`research/bayesian_alignment_richness.md`, row `lower_bound`): the change the page allows. The page is about a study and not a simulation, and it allows a documented change where
-the run allows none; the verdict on that row is the owner's, of 2027-01-01 (#83), and until then
-it was outside the books by #18's read. Five rows hold a detail worth
+(`research/bayesian_alignment_richness.md`, row `lower_bound`): the change the page allows.
+The page is about a study and not a simulation, and it allows a documented change where the run
+allows none; the verdict on that row (`bar_refuses`) is the owner's, of 2027-01-01 (#83), and
+until then it was outside the books by #18's read. Five rows hold a detail worth
 carrying to a model that copies it: the coverage bar is a floor below the level the interval
 claims, by design (`bar_coverage`); the bar reads the bias and not its Monte Carlo error
 (`bar_mc_error`); the live surveys are the logged run's first thousand and not a second sample

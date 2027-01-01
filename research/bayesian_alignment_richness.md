@@ -251,7 +251,7 @@ that changes, which the pattern's `no_false_positive` and `closure_case` are abo
 - The numbers of the run of a visit against a site are from its bundle, in no CSV: the check's entry
   names two with their producer, and the other two are in its pool only by chance. The check holds
   no number of fewer than three decimals; the review's list computes those it names.
-- The verdict on a rule written before its results is this read's, reached before the owner's
+- The verdict on a rule written before its results is this read's, reached without the owner's
   answer to the same question for the pattern's `bar_refuses` (#83, 2027-01-01: the same, on the
   same page).
 - `pk_history_matrix()`, which makes a site the unit from records, is outside this read. The
