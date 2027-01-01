@@ -58,7 +58,8 @@ An event is a visit, named by its \code{eventID}. Archives do not always use it 
 says what does name one:
 \itemize{
 \item other terms, such as \code{c("eventID", "eventDate")} where several campaigns numbered their
-drops alike: their values are joined by \code{:}, and with an event file each must be in it;
+drops alike: their values are joined by \code{:}, and with an event file each must be in it. A date
+written two ways (\verb{10:20Z} and \verb{10:20:00Z}) is one name, its first spelling, and \code{150.0} is \code{150};
 \item a function, for an archive of occurrences alone: it is given the occurrences as a data frame,
 one text column a term (Darwin Core's by its short name, another's by its whole address), and
 returns the name of each row's event.
@@ -69,8 +70,9 @@ records under one name have two, naming it, since that is two events under one n
 
 An occurrence belongs to the event row whose id it carries. That row names its event and dates
 it, whatever \code{eventID} the occurrence writes (\code{rec_event_other_id} counts those that differ), and
-fills what the occurrence leaves empty; a place or sample size of the occurrence's own is read over
-the row's. Where \code{dates = "event"} and the two are of different dates, the row is another event's
+fills what the occurrence leaves empty; a place, depth range or sample size the occurrence gives in
+full is read over the row's. An occurrence whose id is no row's is of the event its \code{event} terms
+name. Where \code{dates = "event"} and the two are of different dates, the row is another event's
 with the same id: nothing is taken from it, and \code{rec_event_other_date} counts the records. Two rows
 of the event file under one name are two events, and stop the read.
 }
@@ -114,8 +116,9 @@ A date with no time runs from its first second to its last.
 
 With \code{dates = "event"} the date is the event's: \code{start} and \code{end}, and no detection has a
 \code{time}. With \code{dates = "record"} each record's \code{eventDate} is the instant it was seen, its
-\code{time}; \code{start} and \code{end} are then the event file's interval, or with no event file the first
-and last of the event's records, so the event ran for that long at least.
+\code{time}; \code{start} and \code{end} are then the event row's, or where no row dates the event the first
+and last of its records, so the event ran for that long at least. A time is as wide as it is
+written: a record at 10:20:30 is in an event that ended at 10:20, whose \code{end} it then is.
 
 Times are moved to UTC by the offset each is written with. \strong{Some archives write \code{Z}, which says
 UTC, on a local clock's time.} The check \code{time_offset_longitude} finds events whose offset is
@@ -144,15 +147,21 @@ and \code{reason}, \code{no_name} or \code{drop}.
 
 \section{What stops the read}{
 
-Only what would make the table wrong: no \code{meta.xml}, or a file that is not what it says (one
-missing, text in another encoding, another line end, a stray quote, a record with more or fewer
-fields than the rest); a \code{dateFormat} other than year, month and day; a core that is neither events
-nor occurrences, or no occurrences; an event file whose ids \code{meta.xml} does not place, or an id used
-twice; a record or event that \code{event} does not name; a name that stands for two events; a date or
-number that does not parse; a record dated inside its event's interval, or across it, where
-\code{dates = "event"}; an \code{occurrenceStatus} other than \code{present} and \code{absent}, or an
-absence with a count above 0; and, with \code{dates = "record"}, a record dated by an interval or
-outside its event's.
+What would make the table wrong, or might:
+\itemize{
+\item the files: no \code{meta.xml}, or a file that is not what it says (one missing, text in another
+encoding, another line end, a stray quote, a record with more or fewer fields than the rest); a
+\code{dateFormat} other than year, month and day; a core that is neither events nor occurrences, or
+no occurrences; an event file whose ids \code{meta.xml} does not place, or an id used twice; a date or
+number that does not parse;
+\item the names: a record or event that \code{event} does not name, a name that stands for two events, or two
+names that may be one event, their dates one time written more and less finely;
+\item the dates: times of one event on two clocks, or a record and its event row that agree only by
+offsets which \code{utc_offset} sets aside; with \code{dates = "event"}, a record dated inside its event's
+interval, or across it; with \code{dates = "record"}, one dated by an interval or outside its event's;
+\item the finds: an \code{occurrenceStatus} other than \code{present} and \code{absent}, an absence with a count above
+0, or a record with two counts, one 0 and one above.
+}
 
 Other extensions, such as measurements, are not read, nor is \code{eventTime}; the checks say so.
 }

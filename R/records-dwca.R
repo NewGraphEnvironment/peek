@@ -264,7 +264,8 @@ dwca_date_form <- paste0(
 # `eventDate` read: a row a value, with `start` and `end` as seconds on the clock the digits were
 # written on, `instant` (one time, not a date or an interval), `clock` (it holds a clock time),
 # `offset` (the hours that clock is said to be ahead of UTC, `NA` where not said), `two` (the two ends
-# of an interval on different clocks) and `minute` (an end is written to the minute, not the second).
+# of an interval on different clocks), `wide` (an interval) and `unit` (the seconds its time is written
+# to: 60 for the minute, 1 for the second or a date alone, 0 for a fraction of a second).
 # A date alone runs to its last second. Any filled value of another form stops the read, and so does
 # one that ends before it starts.
 dwca_dates <- function(v) {
@@ -285,8 +286,8 @@ dwca_dates <- function(v) {
       num(ifelse(long, substr(digits, nchar(digits) - 1L, nchar(digits)), "")) / 60
     offset <- ifelse(is.na(zone) | !nzchar(zone), NA_real_, ifelse(substr(zone, 1L, 1L) == "-", -hours, hours))
     far <- !is.na(offset) & (offset < records_offset_range[1] | offset > records_offset_range[2])
-    minute <- clock & !nzchar(m[, 5])
-    list(ok = !is.na(at) & !far, minute = minute, from = at, to = at + ifelse(clock, 0, 86399), clock = clock,
+    unit <- ifelse(clock & !nzchar(m[, 5]), 60, ifelse(grepl(".", m[, 5], fixed = TRUE), 0, 1))
+    list(ok = !is.na(at) & !far, unit = unit, from = at, to = at + ifelse(clock, 0, 86399), clock = clock,
          offset = offset)
   }
   ends <- strsplit(u, "/", fixed = TRUE)
@@ -314,8 +315,72 @@ dwca_dates <- function(v) {
   }
   data.frame(
     start = a$from[k], end = b$to[k], instant = (a$clock & n_ends == 1L)[k], clock = (a$clock | b$clock)[k],
-    offset = offset[k], two = (two %in% TRUE)[k], minute = (a$minute | b$minute)[k]
+    offset = offset[k], two = (two %in% TRUE)[k], wide = (n_ends == 2L)[k],
+    unit = pmax(a$unit, b$unit)[k]
   )
+}
+
+# Seconds taken down to a whole number of `unit`, and as they are where that is 0.
+dwca_floor <- function(v, unit) ifelse(unit %in% c(NA, 0), v, v %/% unit * unit)
+
+# The `eventDate` that names each event, where it is part of the name. Within a `group`, the events
+# alike in the rest of the name, dates of the same digits or of one instant are one date, its first
+# spelling; whether they are on one clock is for `dwca_when()`. Where two others could be one time, one
+# of them written less finely or inside the other, an event no row of an event file names (`free`)
+# might be split, so the read stops. Two intervals are two dates, and with each record's own date a
+# time is a record's, which may be close to another's.
+dwca_date_name <- function(text, group, free, event_id, dates) {
+  d <- dwca_dates(text)
+  shift <- list(digits = rep(0, length(text)), instants = d$offset * 3600)
+  label <- seq_along(text)
+  key <- lapply(shift, function(s) {
+    v <- ifelse(is.na(s), paste("alone", label), paste(group, d$start - s, d$end - s))
+    match(v, unique(v))
+  })
+  repeat {
+    was <- label
+    for (v in key) label <- stats::ave(label, v, FUN = min)
+    if (identical(label, was)) break
+  }
+  if (dates == "event") {
+    for (s in shift) {
+      # each date as wide as it is written
+      from <- d$start - s
+      to <- d$end - s + d$unit
+      i <- which(!is.na(from) & !duplicated(paste(label, from, to, free)))
+      for (g in split(i, group[i])) {
+        y <- g[!d$wide[g]]
+        y <- y[order(from[y])]
+        if (length(unique(label[g])) == 1L || !length(y)) next
+        # none but an interval is longer than a day, so the dates that could meet each are a run of `y`
+        first <- findInterval(from[g] - 86401, from[y]) + 1L
+        last <- findInterval(to[g], from[y], left.open = TRUE)
+        for (j in which(last >= first)) {
+          x <- g[j]
+          near <- y[first[j]:last[j]]
+          near <- near[to[near] > from[x] & label[near] != label[x]]
+          near <- near[free[near] | free[x]]
+          if (length(near)) {
+            dwca_abort("Two names may be one event, ", event_id[x], ", dated ", text[x], " and ", text[near[1]],
+                       ": which is not known. Name an event by other terms in `event`, or write its date one way.")
+          }
+        }
+      }
+    }
+  }
+  text[label]
+}
+
+# The terms that say one thing between them, and those that are numbers.
+dwca_pairs <- list(c("decimalLongitude", "decimalLatitude"), c("minimumDepthInMeters", "maximumDepthInMeters"),
+                   c("sampleSizeValue", "sampleSizeUnit"))
+dwca_numbers <- c(dwca_pairs[[1]], dwca_pairs[[2]], "sampleSizeValue")
+
+# A term's values as a name holds them: one number is one name, however it is written. Adding 0 makes
+# a minus zero a zero.
+dwca_plain <- function(v, term) {
+  if (!term %in% dwca_numbers) return(v)
+  ifelse(is.na(v), NA_character_, sprintf("%.15g", dwca_num(v, term) + 0))
 }
 
 # What the rows of each event say: for the value `v` of rows in events `k` of `n`, the first
