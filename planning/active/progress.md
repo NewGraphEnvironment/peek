@@ -123,3 +123,5 @@ mandate; the merge stays with me.
   `research/bayesian_alignment_richness.md` written, 36 rows, with its entry; the two range
   files shown red and kept; the constants' lines 23 of 24 cited; the check passes on each of
   the five models, richness with 17 settings
+- Phase 4: the planted defects from the tree as committed at `0407938`: 134 runs, 127 defects
+  each failing as expected, 68 of the check's 70 failures seen red, as written before the run

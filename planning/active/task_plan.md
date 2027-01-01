@@ -467,15 +467,15 @@ count is shown red, and what the false-alarm row can anchor.
 
 ## Phase 4: The planted defects
 
-- [ ] In `data-raw/bayesian_alignment_mutate.py`, reword the docstring where it says which
+- [x] In `data-raw/bayesian_alignment_mutate.py`, reword the docstring where it says which
   model has the cases of `csvs_own`, now that two entries name files, and leave the cases
   where they are planted. No case is edited for `models` gaining a name. If Phase 3 added a
   failure to the check's body, add its case here; none is planned
-- [ ] Write the expected counts in `findings.md` before the run, from Phase 1's baseline run
+- [x] Write the expected counts in `findings.md` before the run, from Phase 1's baseline run
   and what this branch adds: by reading, richness's own-file run and its two pins (134 runs,
   127 defects), no new failure the check can report (68 of 70), and a row in the pattern's
   fixture for each new pattern row
-- [ ] Commit, then run `python3 data-raw/bayesian_alignment_mutate.py` from the tree as
+- [x] Commit, then run `python3 data-raw/bayesian_alignment_mutate.py` from the tree as
   committed and hold its last lines to those counts; a difference is read, and no count is
   changed to match
 

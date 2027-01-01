@@ -647,3 +647,8 @@ and 4 reasons a quote fails) and 68 seen red, the same 2 excused. The fixture wr
 each of the pattern's `choices`, so the two new pattern rows are in it with no edit. The
 runner's only change is its docstring, which said one model's entry names a file of its own
 run and now says where the five cases of that setting are planted.
+
+The run, from the tree as committed at `0407938` (started 2027-01-01T02:25:26Z, exit 0): 134
+runs, "127 defects, 127 failed as expected; ALL AS EXPECTED", and "failures the check can
+report: 70 (66 `bad()` calls and 4 reasons a quote fails); 68 seen red in a case". Each count
+is the one written above before the run.
