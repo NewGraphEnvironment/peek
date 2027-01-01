@@ -247,3 +247,291 @@ of 70.
 - "the pattern's choice aic: 1 lines of this model's own files match /aic/, and its row was
   written against none of them: R/pk_fit_richness.R: vcov = NULL, loglik = NA_real_, aic =
   NA_real_," (1)
+
+## Phase 2 (2027-01-01 UTC): the passages, each on its page
+
+**How the pages were found.** `cred::crd_pdf_ext_txt()` on each PDF, one table of 1,286 pages
+(609 of Rethinking, 677 of BDA3) kept outside the repository; each page passed through `clean()`
+of `data-raw/pages_read.R`, its lines joined, with line-end hyphens both joined and kept; a
+regular expression over every page, case ignored. The printed page is the PDF's page less 16
+(Rethinking) and 10 (BDA3). Each page below was then read in the extracted text of its printed
+page, in a window round the words that found it.
+
+**The searches shown on known hits first.** `unseen species|frequency properties` finds BDA3
+pp. 349 and 350 (the exercise), 92 and 96 (and 98, 176, 535, and the references and index).
+`capture|recapture` finds BDA3 p. 233; `binomial.{0,40}unknown` finds BDA3 p. 80. The plan's
+fourth known hit, BDA3 p. 59, is found by none of the plan's words: its exercise says "you wish
+to estimate n". A family was added for it, `estimate n\b|estimating n\b|how many|number of
+(species|classes|animals|individuals|fish|words|types|taxa)`, which finds it.
+
+### What each page says
+
+BDA3:
+
+- ch. 1, p. 4: two kinds of estimands, "potentially observable quantities, such as future
+  observations of a process", and "quantities that are not directly observable, that is,
+  parameters".
+- ch. 2, p. 33: "In addition to point summaries, it is nearly always important to report
+  posterior uncertainty."
+- ch. 2, p. 59, exercise 10: N cable cars numbered from 1 to N, one seen, numbered 203;
+  "You wish to estimate N", by a prior on N and its posterior.
+- ch. 3, p. 80, exercise 6: data modelled as binomial "with both N and θ unknown"; setting a
+  prior on them "is difficult, partly because of the discreteness of N"; a hierarchical
+  approach gives N a Poisson distribution.
+- ch. 4, p. 84: a normal approximation set up for the logarithm of a scale, "which has the
+  virtue of restricting σ to positive values"; at an interior mode the information matrix is
+  positive definite.
+- ch. 4, p. 89: an underidentified model, a flat likelihood; the data "supply no information"
+  about a nonidentified parameter, and the only solution is to recognise the problem and
+  gather further information.
+- ch. 4, p. 91: for "any parameter that is constrained to be positive", "the normal
+  approximation will admit the possibility of the parameter being negative", a point farther
+  in the tail as n grows; and the methods of frequentist statistics as a way to evaluate
+  inferences, "their operating characteristics", "embedded in a sequence of repeated samples".
+- ch. 4, p. 92: "the large-sample frequency properties of any estimate can be evaluated,
+  without consideration of whether the estimate was derived from a Bayesian analysis";
+  consistency and asymptotic unbiasedness defined.
+- ch. 4, p. 94: unbiasedness "is reasonable in the limit of large samples" and "otherwise is
+  potentially misleading"; "minimizing bias will often lead to counterproductive increases in
+  variance".
+- ch. 4, p. 95: the interval that is empty 5% of the time and the whole line otherwise covers
+  in 95% of samples; "coverage alone is not a sufficient basis on which to form reasonable
+  inferences".
+- ch. 4, p. 96: methods "that avoid complete probability models"; "Without a specified
+  probability model, it is difficult to see how to test the assumptions underlying a
+  particular nonparametric method."; "we find it more satisfactory to construct a joint
+  probability distribution and check it against the data (as in Chapter 6) than to construct
+  an estimator and evaluate its frequency properties"; such methods are "useful to us as tools
+  for data summary and description".
+- ch. 5, p. 115: "we are not forced to choose between complete pooling and none at all".
+- ch. 6, p. 145: replicated data, "the data we would see tomorrow if the experiment that
+  produced y today were replicated with the same model and the same value of θ".
+- ch. 6, p. 150: test quantities made from patterns noticed; the worry of tests "chosen by
+  inspection of the data", for which the book makes no adjustment.
+- ch. 6, p. 151: the goal is "to quantify the discrepancies between data and model", not to
+  ask whether the data come from the model.
+- ch. 8, p. 199: "a sample survey with unknown population size, one can assign parameters to
+  the unknown quantities".
+- ch. 8, p. 201: "we distinguish between two kinds of estimands: finite-population quantities
+  and superpopulation quantities"; finite-population estimands "are unobserved but often
+  observable, and so sometimes may be called predictable".
+- ch. 8, p. 202: with every unit observed the finite-population quantities "would be known
+  exactly, but there would still be some uncertainty in superpopulation inferences", which
+  are "statements about the infinity of unobserved values".
+- ch. 8, p. 210: cluster sampling: the units are divided into clusters, a sample of clusters
+  is drawn, then units within each.
+- ch. 8, p. 211: "The general principle of modeling for cluster sampling is to include a
+  parameter for each level of clustering."
+- ch. 8, p. 233, exercise 11: capture-recapture, "N, the number of fish in a certain pond",
+  100 tagged, then 20 tagged of 90 caught; "assuming that all fish are sampled independently
+  and with equal probability, give the posterior distribution for N"; part (d) has 5 of the 20
+  tags uncertain.
+- ch. 10, p. 267: a quantity estimated from S draws is known to a Monte Carlo error; a share
+  near 0.5 to 5% from 100 draws.
+- ch. 10, p. 270: debugging with fake data: pick a true value, simulate, infer, compare ("there
+  should be a 50% probability that its 50% posterior interval contains the truth"); formally
+  "averaged over many values of the 'true' θ", in practice useful "with just a single
+  reasonable choice".
+- ch. 13, p. 349, exercise 5, "Estimating the number of unseen species": the number of times
+  an animal of species i is caught is Poisson with its own rate, the rates are given a gamma
+  distribution with a hyperprior, and "The only observed data are y_k, the number of species
+  observed exactly k times".
+- ch. 13, p. 350, the same exercise: 118 species observed once, 74 twice, 496 in all and 3,266
+  animals; the likelihood is written "ignoring unseen species"; (d) asks for "an estimate and
+  approximate 95% posterior interval for the number of additional species that would be
+  observed if 10,000 more animals were caught", (e) for posterior predictive checks, (f) for
+  the sensitivity of (d) to each assumption. It asks for the species a further catch would
+  add, with an interval, and not for the number in the community.
+- ch. 16, p. 420: a group left out of an analysis for "ambiguities in classifications"; "even
+  a small rate of misclassifications could cause large distortions in the estimates for that
+  group", a rare one.
+- ch. 18, p. 450: missing at random, missing completely at random, and when the mechanism is
+  ignorable.
+
+Rethinking:
+
+- ch. 1, p. 2: "to measure ... the number of species in the Amazon, we must use models".
+- ch. 1, p. 8: of a claimed sighting of a species thought extinct, "There are mistaken
+  confirmations (false positives) and mistaken disconfirmations (false negatives)."
+- ch. 3, p. 56: "It is not easy to defend the choice of 95% (5%), outside of pleas to
+  convention."
+- ch. 3, p. 58: "you don't have to choose a point estimate. It's hardly ever necessary and
+  often harmful. It discards information."
+- ch. 3, p. 61: simulating under a known model "and then attempt to recover the values of the
+  parameters the data were simulated under" (software validation), and to "evaluate whether
+  the research design can be effective".
+- ch. 4, p. 97: p-hacking is "the practice of adjusting the model and the data to achieve a
+  desired result"; "when the model is adjusted in light of the observed data, then p-values no
+  longer retain their original meaning".
+- ch. 4, p. 107: a prediction interval "for actual heights, not just the average height",
+  which takes in the spread of an observation about the average as well.
+- ch. 6, p. 161: the selection-distortion effect: selecting on two things makes them
+  correlated among the selected.
+- ch. 7, p. 213: training deviance always improves with a parameter; out-of-sample deviance
+  gets worse past the data-generating model.
+- ch. 10, p. 319: "In p-hacking, many justifiable analyses are tried, and the one that attains
+  statistical significance is reported. In sensitivity analysis, many justifiable analyses are
+  tried, and all of them are described."
+- ch. 11, p. 346: the Poisson "allows us to model binomial events for which the number of
+  trials N is unknown or uncountably large".
+- ch. 12, p. 373: a beta-binomial "uses the beta distribution to estimate and anticipate that
+  heterogeneity" across rows; p. 374: such models "try to account for unobserved heterogeneity
+  in probabilities and rates".
+- ch. 13, p. 408: complete pooling assumes "the population of ponds is invariant"; no pooling
+  that "each pond tells us nothing about any other pond".
+- ch. 15, p. 499: complete case analysis "throws away data. But it can also produce bias";
+  "the absence of an observation of a species is a subtle kind of observation. It could mean
+  the species isn't there. Or it could mean it is there but you didn't see it."
+- ch. 15, p. 521: a presence recorded with error: each house given a probability that a cat
+  is there, as "weights for averaging over our uncertainty".
+- ch. 15, p. 524, exercise 15H7: a total the recorder does not remember, "so you will have to
+  assign a prior distribution for the total number of spins and then marginalize over the
+  unknown total".
+- ch. 17, p. 555: "Pre-plan your research together with the statistical analysis."; "If you
+  must change the plan, that's fine. But document the changes and justify them."
+
+### Word families searched over both books whole
+
+Pages, with the references and indexes left out of the counts' reading; a family with many
+hits was read in its saved output by the words round each hit.
+
+| family | Rethinking | BDA3 | what the hits are |
+|---|---|---|---|
+| `unseen\|never observed\|never seen\|not observed\|unobserved species\|undetected` | pp. 3, 34, 477, 536, 549 | pp. 4, 134, 220, 223, 349, 350, 432, 450, 459, 558 | BDA3 pp. 349 to 350 are the exercise on unseen species; the rest are a parameter or a variable not observed, none a count of things not seen |
+| `species` | 41 pages | pp. 349, 350, 537 to 539 | Rethinking: p. 2 (the number of species in the Amazon needs a model), p. 8 (a sighting doubted), p. 236 (an exercise on the entropy of five species' shares), p. 499 (absence as a subtle observation), and species as the cases of regressions; BDA3 537 to 539 are a clustering example (iris species) |
+| `population size\|capture\|recapture\|unknown n\b\|binomial.{0,40}unknown` | `recapture`: none; `population size` as a covariate or a state of a model | pp. 80, 199, 233 | above; Rethinking's population sizes are the tools data, the king's islands and the lynx and hare |
+| `estimate n\b\|how many\|number of (species\|...)\|richness\|diversity` | pp. 2, 346, 524 bear | pp. 59, 80, 233, 349 | above; `richness` in neither book; `diversity` of languages and of applications in Rethinking |
+| `truncat\|zero-truncated\|good-turing\|turing\|\brare\b` | none that bears | p. 536 (a truncated Poisson prior on a number of components) | no zero-truncated count of things seen |
+| `lower bound\|upper bound\|conservative estimate\|underestimat` | none of an estimate that is a bound | pp. 536, 537, 552 (an upper bound on a number of clusters, a setting) | no estimator derived as a bound on a count |
+| `superpopulation\|finite.population` | none | pp. 200 to 216 and ch. 15 | above |
+| `cluster sampl\|clustered` | pp. 15, 401 (clustered data and multilevel models) | pp. 210 to 213, 233 | above |
+| `point estimate\|point summar` | pp. 58 to 61 | 45 pages | Rethinking p. 58 and BDA3 p. 33 above |
+| `one-sided\|constrained to be positive\|truncated normal` | none | pp. 91, 95, 130, 174 | p. 91 above |
+| `misclassif\|misidentif\|mislabel` | none (p. 8 has "mistaken confirmations") | p. 420 | above |
+| `predictive interval\|prediction interval\|potentially observable\|predictable` | pp. 107 to 109 | pp. 4, 58 to 60, 82, 201 | above |
+| `sample coverage\|coverage of the sample\|completeness` | none | none that bears | sample coverage, the estimate's second quantity, is in neither book by these words |
+| `dichotomi\|discard(s\|ed\|ing)? (information\|data)\|throw(s\|n\|ing)? away` | pp. 58, 64, 499, 505 | pp. 407, 451 | a point estimate and a dropped case discard information; nothing on a count cut to 0 and 1 |
+| `unequal (catchab\|probab)\|catchab\|heterogeneity` | pp. 356, 370 to 375 | pp. 212, 233, 234 (unequal probabilities of selection) | Rethinking pp. 373 and 374 above |
+| `pre-?regist\|pre-?plan\|document the changes\|garden of forking\|stopping rule` | p. 555 for a plan | none | above |
+
+### Which of the pattern's 58 rows hold here
+
+- **Made again in richness's own code (12):** `interval_level`, `interval_missing` (no interval
+  where iNEXT's standard error or upper end is not finite), `aic` (set to `NA`),
+  `sample_checks`, `sim_truth`, `standard_rule`, `estimand_parameter`, `missing_visit` (a
+  missing cell refused), `visits_independent` (what the estimate takes as given), `recovery_live`,
+  `recovery_false_alarm`, `hard_case_measured`.
+- **Made in shared code, and read on a richness fit or its logged run (15):**
+  `diag_pass_fail`, `diag_with_every_fit`, `bar`, `bar_count`, `bar_mean_error`,
+  `bar_coverage`, `bar_mc_error`, `bar_errors_left_out`, `bar_among_the_rest`, `bar_refuses`,
+  `recovery_logged`, `recovery_no_gof`, `checks_no_optimiser`, `boundary_reads_headline`,
+  `interval_follows_parameter`. Run (the probe below): a fit has six rows, each with value,
+  limit and pass; `boundary` gives no row; `predict()` refuses; the convergence rows are not
+  run with the fit's reason; a run's `coverage` row has scale `point`, a coverage of 0 and
+  meets the bar; the bundle has no table of the check's power and its fingerprint no
+  statistic. **Two do not hold of it as worded:** `bar` has every standard design held to a
+  coverage of 0.90, and `bar_coverage` has a missing interval as a miss, where a `point` row
+  has a coverage of 0 that the bar does not read. Both are corrected in Phase 3.
+- **Made in shared code, with nothing to read on a richness fit (4):** `optimiser_code`,
+  `hessian_limit`, `se_finite` (their rows are there and not run), `boundary_limit` (no row).
+- **Nothing to hold, since there is no likelihood, search, covariate or unseen state (27):**
+  `interval_wald_logit`, `se_delta`, `interval_coefficient`, `estimate_at_mean`,
+  `likelihood_no_prior`, `two_starts`, `start_from_data`, `search_form`, the seven
+  goodness-of-fit rows (`gof_statistic`, `gof_simulate_plugin`, `gof_keeps_missing`,
+  `gof_refit`, `gof_p_value`, `gof_alpha`, `gof_chat`), `recovery_gof_off`, `covariate_place`,
+  `design_from_kept_data`, `offset_refused`, `missing_covariate`, `state_summed_out`,
+  `no_site_state`, `no_false_positive`, `closure_case`, `heterogeneity_case`,
+  `falling_p_case`, `no_pooling`.
+
+What #14 put into shared code that no pattern row says (decision 2): the bar for an estimate
+with no interval and the refusal of an unknown scale (`R/recovery.R`), and the version a
+wrapped package is asked for (`R/utils.R`). Each gets a row in the pattern file. A row has
+one file, so the lines of `data-raw/recovery_run.R` that print the bar's words and read the
+packages' versions cannot be anchors of those rows: they go on the pattern's `recovery_logged`,
+whose file that is, with a sentence that says them. That differs from the plan's words
+("anchored also at the line of `data-raw/recovery_run.R`"), which a row of one file cannot do.
+
+### The order of #14's commits, for what was written before what
+
+`git log --reverse -S<text>` for each, author and commit dates equal:
+
+| commit | date (-07:00) | what it first holds |
+|---|---|---|
+| `98996f9d` | 2026-11-22 23:32 | `richness_floor <- c(coverage = 0.9, ...)`, the fit as first planned, with iNEXT's intervals |
+| `35f5d532` | 23:35 | the prototype, continued |
+| `1d3f7d51` | 23:57 | the plan after the prototype: decisions 19 to 24 |
+| `e3aa2292` | 2026-11-23 07:33 | the range rule in the plan, "before any run of it" |
+| `8fe98559` | 07:34 | the interval from the species observed; coverage with no interval |
+| `28c52eda` | 07:39 | `recovery_range_richness`, `recovery_range_choose()`, the spreads, the seed 20261127, the scale `"point"` |
+| `155998ab` | 07:47 | `research/recovery_range.csv` first written: the run chose 600 to 2,000 |
+| `e5f34834` | 07:49 | `recovery_rule_richness` at 600 and 2,000, twelve designs, the sample check's second row as it is now |
+| `bc10cc61` | 08:03 | the range run again on the final code |
+| `3b706511` | 08:08 | the designs run live; `repeat_few` added |
+| `530058f0` | 08:37 | the range run with iNEXT's own two intervals measured |
+| `115ab9c1` | 10:19 | richness's rows of `research/recovery.csv` |
+
+So the rule and its seed are in code before the file of its run; the designs are in code after
+that file and before their recovery run, but for `repeat_few`; the floors of the sample check
+are in the first commit of the fit, before any range run, and its second row changed in the
+commit after the range run's file. **What the order does not say, and #14's archived plan
+does:** the range rule came after a prototype and after exploratory runs. The prototype (1,000
+surveys of each design first written, plain R and iNEXT) ran before decisions 19 and 20, which
+withdrew the bound's bar and set the range to be chosen by a rule; the first rule for a
+standard design (one visit, at least 60 units, an expected coverage of at least 0.9) was
+replaced then, after the prototype showed the mean 17% low at 60 units. That `many_rare` met
+every part of the first rule was found from the designs' facts before any fit; the rule itself
+was replaced after the prototype's fits. So this plan's words "a first rule replaced before
+any fit" were wrong, and the row is written from the archive: the range rule was written
+before its run, with exploratory results for the same sizes already seen, and read as written
+where it disagreed with them.
+
+### The fit, the simulator and the shared code, run (Phase 3's claims about the code)
+
+A script kept outside the repository, run on the source tree at `7218b49` with iNEXT 3.0.2:
+
+- `pk_fit_richness()` on the check's small survey (seed 1): richness 18.047, standard error
+  3.577, interval 15 to 33.886; coverage 0.952446 with `NA` standard error and interval; six
+  checks (`optimiser`, `hessian`, `standard_errors` not run with the fit's reason; `coverage`
+  and `seen_twice` passing; `gof` not run with the estimator's reason). `loglik` and `aic`
+  `NA`, `vcov` `NULL`, no row of coefficients, `states` empty; `predict()` refuses ("has no
+  parameter with a design"); `pk_diag_boundary()` gives no row; `pk_diag_gof(fit, nsim = 0)`
+  says "not run (nsim = 0)".
+- The three forms on small surveys of 10 units, each at levels 0.5, 0.95 and 0.99:
+
+  | survey | observed | estimate | fit's interval at 0.5, 0.95, 0.99 | iNEXT's lower end at 0.5, 0.95, 0.99 | `seen_twice` |
+  |---|---|---|---|---|---|
+  | none in exactly one unit | 6 | 6 | 6 to 6.794, 7.501, 7.839 | 6.052, 6.000, 6.000 | passes |
+  | one in exactly one, none in exactly two | 5 | 5 | 5 to 5.951, 6.721, 7.090 | 5.142, 5.000, 5.000 | passes |
+  | three in exactly one, none in exactly two | 6 | 8.7 | 6 to 11.586, 28.324, 49.355 | 7.305, 6.327, 6.168 | fails |
+  | three in exactly one, two in exactly two | 7 | 9.025 | 7 to 11.242, 24.366, 41.115 | 7.967, 7.236, 7.120 | passes |
+
+  So `level` moves the upper end alone; the lower end is the species observed at every level;
+  iNEXT's own lower end is above the species observed wherever the estimate adds species, and
+  at the species observed or above them where it adds none (above at 0.5, at them at 0.95 and
+  0.99).
+- `iNEXT::ChaoRichness()` returns `Observed`, `Estimator`, `Est_s.e.`, `95% Lower`,
+  `95% Upper`; the fit reads the first, second, third and fifth by position.
+- A logical matrix and a matrix with a row of zeros added give the same estimates. Refused,
+  each with its message: a missing value, one unit, no detection, a value of 2, a data frame.
+  Every species in every unit (5 species, 6 units): richness 5, standard error 0.107, interval
+  5 to 5.223, coverage 1, `seen_twice` 0 and passing.
+- A fit with no interval: of 4,000 small random surveys (3 to 8 units, 2 to 6 species) 16 had
+  richness with `NA` standard error, lower and upper, each with no species in exactly one
+  unit (for one, 3 units and incidences 3, 2, 2, 3, 2, 3: estimate 6).
+- `pk_sim_richness()`: defaults `n_visit = 1`, `psi = 1`; a species with `p = 0` is not in
+  `truth$richness`; with 3 visits to 5 sites the matrix has 15 columns; 1e5 species over 1e5
+  sites is refused as more cells than a matrix holds; with no species detectable `richness`
+  is 0 and `coverage` `NA`.
+- Shared code: 40 surveys of `six_hundred` give a summary with scales `count` and `point`, a
+  coverage of 0 on the `point` row, both rows meeting the bar, flags with `NA` shares for the
+  four checks not run; a scale of `share` is refused ("a scale the bar does not know");
+  `check_backend("iNEXT", "99.0.0")` refuses with both versions named.
+- In the range run's file no cell has a fit with no interval (`no_interval` is 0 in all 32);
+  iNEXT's own interval held the truth in 0.6105 to 0.913 of the camera spread's surveys over
+  the eight sizes and the fit's in 0.865 to 0.9735.
+
+The issues the last read filed, read here: #179 (overlap's help), #180 (designs on patterns the
+tuning saw; none breaks what is taken as given), #181 (a fit between 50 and 400 detections),
+#182, #183, #186. #177's body has three decisions open at its park and no answer, and no pull
+request is open on any branch, so decision 6's second arm holds: the file's limits say the
+pattern's `bar_refuses` keeps its verdict until that answer.

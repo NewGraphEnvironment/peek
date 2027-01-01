@@ -111,3 +111,10 @@ mandate; the merge stays with me.
 - Phase 1: the four current models PASS at the baseline, the planted defects at the baseline
   are 131 runs, 125 defects and 68 of 70 seen red, and the check on richness with an empty
   entry and a stub file fails on the 23 lines predicted, with 17 settings
+- Phase 2: both books searched by page for sixteen word families, each page a row will cite
+  read on its text, the pattern's 58 rows sorted (12 made again here, 15 shared and read on a
+  fit, 4 shared with nothing to read, 27 with nothing to hold), the order of #14's commits
+  read, and the fit, the simulator and the shared bar run on the cases the rows name. Two
+  things the plan had wrong: a row has one file, so the logged run's lines go on the pattern's
+  `recovery_logged`; and the first rule for a standard design was replaced after the
+  prototype's fits, not before any fit

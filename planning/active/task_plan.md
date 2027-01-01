@@ -267,13 +267,13 @@ review changed this part: the copies of the sentence on species never seen and t
 contradicts it, the hits a search is shown on, the third run, the third thing the article says
 the estimate takes as given, and four choices no question reached.
 
-- [ ] **Which of the pattern's rows hold here.** Each of the pattern's 58 rows gets one of
+- [x] **Which of the pattern's rows hold here.** Each of the pattern's 58 rows gets one of
   three states: made again in richness's own code; made in shared code and read in the
   pattern; nothing to hold here, and whether it should. The five rows that already name a
   richness fit, and every other row whose choice is made in shared code, are run on one. The
   list goes in `findings.md` and its summary in the file: this is the issue's first ask. It
   settles decision 2's rows
-- [ ] **An estimate with no model, computed by a wrapped package.** No likelihood, so no
+- [x] **An estimate with no model, computed by a wrapped package.** No likelihood, so no
   log-likelihood, AIC, starts, Hessian or goodness-of-fit simulation; iNEXT's numbers, held by
   tests to the papers' formulas written out by hand and to iNEXT 3.0.2 number for number, with
   two forms no paper read gives; iNEXT rounds to 3 decimals; a floor on iNEXT's version;
@@ -282,7 +282,7 @@ the estimate takes as given, and four choices no question reached.
   model (BDA3 ch. 4, p. 96 and the pages round it; ch. 6 on what a check needs), read again
   for a wrapped one. Word family: nonparametric, estimator, "frequency properties", unbiased,
   "lower bound", bound
-- [ ] **Counting what was never seen.** The estimate adds species no unit detected, from the
+- [x] **Counting what was never seen.** The estimate adds species no unit detected, from the
   species detected in exactly one unit and in exactly two; no detection probability is fitted
   to any species; #18's paragraph says the nearest thing is pooling the species' detection
   probabilities and that counting species never seen is outside both books. BDA3 ch. 13,
@@ -298,18 +298,18 @@ the estimate takes as given, and four choices no question reached.
   Good, Turing, rare, undetected, missing, "unknown N", `binomial.{0,40}unknown`. BDA3 ch. 3
   and ch. 5 and its exercises, ch. 8 and ch. 18 on what was not observed; Rethinking ch. 12,
   13 and 15; the pattern's pages for `no_pooling`, `state_summed_out` and `no_site_state`
-- [ ] **What the estimate is of.** The community every unit like these could detect, not the
+- [x] **What the estimate is of.** The community every unit like these could detect, not the
   species at the sites drawn; the simulator records both and the coverage of the survey
   itself; richness held to the first. The pattern's pages for `estimand_parameter` and
   `sim_truth`; BDA3 ch. 8 on the population a sample stands for
-- [ ] **A lower bound that is not one, and a bar withdrawn.** Chao (1987) derives a lower
+- [x] **A lower bound that is not one, and a bar withdrawn.** Chao (1987) derives a lower
   bound; the gate first set a bar for a bound; a prototype showed the mean above the truth
   from about 150 units; the bar was withdrawn for a count's, by the owner, on that
   measurement; the live test asserts the mean is above the truth inside the range. Every
   sentence on what a paper says rests on its rows of `research/references.csv`. The pattern's
   pages for `bar`, `bar_count`, `bar_coverage` and `bar_refuses`; Rethinking p. 555 on a
   change to a plan that is documented and justified; BDA3 pp. 94 to 96
-- [ ] **An interval that is not the wrapped package's.** The lower end is the species
+- [x] **An interval that is not the wrapped package's.** The lower end is the species
   observed at every level; iNEXT's upper end, from a log-normal for the species not observed;
   iNEXT's own interval held the truth in 0.611 to 0.913 of surveys of the camera spread and
   the one reported in 0.865 to 0.974, each read again from `research/recovery_range.csv`; the
@@ -321,13 +321,13 @@ the estimate takes as given, and four choices no question reached.
   The pattern's pages for `interval_level`, `interval_wald_logit`, `interval_missing` and
   `bar_coverage`; the overlap file's pages for an interval chosen by coverage; either book on
   an interval for a quantity with a known lower limit
-- [ ] **A point with no interval.** Sample coverage is reported with no standard error and no
+- [x] **A point with no interval.** Sample coverage is reported with no standard error and no
   interval; its truth is the survey's own coverage, which changes from survey to survey;
   iNEXT's interval is built for the coverage expected and held a survey's own in 0.70 to 0.78;
   in shared code it is a `"point"`, held to its bias alone. Either book on an interval for a
   quantity that is not a fixed parameter (BDA3 ch. 1 and ch. 7 on prediction; Rethinking ch. 3
   and 4), and on an estimate reported with no statement of its uncertainty
-- [ ] **A range set by a rule written before its run.** Four spreads, eight sizes, 2,000
+- [x] **A range set by a rule written before its run.** Four spreads, eight sizes, 2,000
   surveys, a seed no exploratory run used; inside means each of three quantities clears its
   bar with two Monte Carlo errors to spare; the floor is the smallest size inside with every
   larger one; one spread chooses; read as written, 600, where the exploratory runs pointed to
@@ -336,7 +336,7 @@ the estimate takes as given, and four choices no question reached.
   rests on the order of #14's commits (`git log --reverse -S<name>`) and its archived plan,
   not on a comment. The pages #83 lists; `research/lessons_results.md`, "Prototypes, rules and
   verdicts chosen on results"; the overlap file's verdict on its two rules (decision 6)
-- [ ] **The spread, the split and the designs.** One published survey's shares to 3 decimals,
+- [x] **The spread, the split and the designs.** One published survey's shares to 3 decimals,
   fixed at the gate; each share split evenly between presence and detection (a square root),
   a choice nothing measures against another split; three standard and ten hard designs; which
   hard designs break what the estimate takes as given (the same sites visited again) and which
@@ -346,7 +346,7 @@ the estimate takes as given, and four choices no question reached.
   visit against a site as the unit, read as decision 12 has it
   (`research/recovery.md`, `data-raw/richness_units.R`). The pattern's pages for
   `standard_rule`, `hard_case_measured`, `closure_case` and `heterogeneity_case`
-- [ ] **The sample check, and what it cannot see.** Floors of 0.9 on estimated coverage and of
+- [x] **The sample check, and what it cannot see.** Floors of 0.9 on estimated coverage and of
   one species detected in exactly two units, peek's own and in no paper read; the second row
   changed after the range run showed it failing on the best surveys; it passes where the
   estimate adds no species, which a survey that missed every rare species also looks like;
@@ -355,14 +355,14 @@ the estimate takes as given, and four choices no question reached.
   units, with many rare species or a longer tail. The pattern's pages for `sample_checks`,
   `recovery_false_alarm` and `bar_among_the_rest`; what #56's read filed on a check that
   cannot see a miss (#180)
-- [ ] **What the estimate assumes, and what the data may hold.** Units drawn at random and on
+- [x] **What the estimate assumes, and what the data may hold.** Units drawn at random and on
   their own, one probability of detecting each species in a unit; 0 and 1 only, so how often a
   unit detected a species is not used; a missing value refused, a row of zeros ignored, two
   units and one detection needed; and the third thing the article says and the help does not,
   that the species are told apart correctly and the community does not change while the
   survey runs. BDA3 ch. 8 on how data were collected; the pattern's pages for
   `visits_independent`, `missing_visit`, `no_false_positive` and `closure_case`
-- [ ] **The simulator.** Presence drawn for each site and detection for each visit, each species
+- [x] **The simulator.** Presence drawn for each site and detection for each visit, each species
   apart from every other; defaults of one visit and every species at every site; three truths;
   sizes refused past what a matrix holds. The pattern's pages for `sim_truth`. And the arithmetic that is bookkeeping (the
   coverage estimate from the call that does not round, a warning of iNEXT's silenced where the
