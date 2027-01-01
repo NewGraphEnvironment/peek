@@ -107,4 +107,8 @@ mandate; the merge stays with me.
   1,463 (articles)
 - Phase 3: `lessons_check.py` reads OK at `cb34b47` and was shown red on 13 planted defects; the
   research check reads the four files `OK` (2,662, 1,121, 2,137, 1,463 words)
+- Phase 3: one fresh reader walked both ways and reported 11 findings (`review-reader.md`), all
+  taken: two merges that changed a standing lesson's reach, two headers whose `**Verified:**` line
+  covered lessons it could not, and wording; words 2,675, 1,179, 2,137, 1,522; `main` unmoved at
+  17:28 UTC
 

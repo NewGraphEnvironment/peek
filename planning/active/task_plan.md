@@ -122,7 +122,7 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
       mistyped lead, a dropped tag, an `**Issues:**` mismatch, a missing and a doubled heading,
       a file over the count
 - [x] Run the research check on the four files and read each line: `OK`, at 2,700 words or fewer
-- [ ] A fresh reader walks both ways: each new and merged lesson against #185's text and the
+- [x] A fresh reader walks both ways: each new and merged lesson against #185's text and the
       standing lesson it came from, and **each numbered lesson of the issue into the files**,
       claim by claim, every `held` and `not taken` row included, for a lost condition, referent,
       order, baseline or source

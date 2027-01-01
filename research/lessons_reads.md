@@ -1,6 +1,6 @@
 # What each branch learned: the references and the reads
 
-**Verified:** 2026-12-29 (the moved lessons, against the old text and the tree, nothing re-run); those of #56 and #80 added 2027-01-01 from #185's body · **Issues:** #52, #55, #56, #67, #68, #69, #80 · **Produced by:** #132 (the lessons consolidated), #185 (split by topic)
+**Verified:** 2026-12-29 (the lessons then standing, against the old text and the tree, nothing re-run); those added since are as their branches wrote them; the numbered lessons of #56 and #80 added 2027-01-01 from #185's body · **Issues:** #52, #55, #56, #67, #68, #69, #80 · **Produced by:** #132 (the lessons consolidated), #185 (split by topic)
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 [`lessons.md`](lessons.md) holds models, tests, readers, git and the machines,
@@ -26,9 +26,10 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **A model that adds to code every model shares can make the pattern file untrue:** read the
   pattern's rows on the shared code it changed, add a row for each choice none holds, and find every
   copy of the pattern's count of rows. (#80, 2027-01-01)
-- **Write a read's research file to the research check's line from the first draft,** since each
-  sentence cut later is one a reviewer has to find gone. The table, which the check does not count,
-  carries what the code does; the prose carries only the argument for a verdict. (#80, 2027-01-01)
+- **Write a read's research file to the research check's line (3,000 words outside tables) from the
+  first draft,** since each sentence cut later is one a reviewer has to find gone. The table, which
+  the check does not count, carries what the code does; the prose carries only the argument for a
+  verdict. (#80, 2027-01-01)
 - **Run the check one model at a time while working** (`data-raw/bayesian_alignment_check.R <model>`
   writes no log): renumber rows that only moved from its "cites X but its anchor is at Y" lines, and
   read again against the code a row whose anchor is gone or whose setting changed. (#69, 2026-11-26)
@@ -41,8 +42,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   the reach of that read's search, so the next read that meets the topic searches again. A sentence
   found short of a page twice is cut and its passages listed once in an issue. (#69, 2026-11-26;
   #80, 2027-01-01)
-- **A passage known to answer tests a search only if one of the search's own words is on its page:**
-  read the page for them before counting on it. (#80, 2027-01-01)
+- **A passage already known to bear on a question tests a search for it only if one of the search's
+  own words is on its page:** read the page for them, and where none is there, add a word family
+  that finds it. (#80, 2027-01-01)
 - **A log that names a file's md5 is written after the last commit that changes the file,** and a
   closing step holds each log's md5 to its file. (#69, 2026-11-26)
 - **Find a book's page with cred before writing a script:** `cred::crd_pdf_ext_txt()` reads a PDF by
@@ -50,12 +52,13 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   a store built before cred#56, as knowledge's `statistics` store was. (#69, 2026-11-26)
 - **File the issue a `should change` row names before writing the row:** the check wants its number.
   (#52, 2026-11-27)
-- **Run each sentence of an issue the read files before filing it,** one about a page against that
-  page: two of four drafts held one nothing measured. (#56, 2026-12-31)
+- **Run each sentence of an issue the read files before filing it** (two of four drafts held a
+  sentence nothing measured), and one about a page against that page. (#56, 2026-12-31)
 - **A sentence that one thing came before another rests on the order of the commits and the plan of
-  the time,** not on a comment or a research file that says so: for "written before its run", read
-  `git log --reverse -S<name>`; for what an earlier issue did first, its archived plan. (#56,
-  2026-12-31; #80, 2027-01-01)
+  the time,** not on a comment or a research file that says so, "written before its run" included:
+  read `git log --reverse -S<name>` for the order of the commits, and the archived plan of the issue
+  that built it for what no commit shows (a prototype's fits, exploratory runs). (#56, 2026-12-31;
+  #80, 2027-01-01)
 - **Anchor no row at a line that holds a failure call:** the planted-defects runner reads
   `bad("...")` in an anchor's text as a failure the check can report. (#56, 2026-12-31)
 - **An anchor added to hold a constant's line goes on a row that says something of that line;** a
@@ -67,13 +70,14 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **A row that says what a help page says is written from the help's own lines,** read before the
   commit. (#80, 2027-01-01)
 - **What the tests "write out from the papers" is read from the tests' code and the rows of
-  `research/references.csv`,** not from the test file's header comment, which can give the papers
-  what the code has only as the wrapped package arranges it. (#80, 2027-01-01)
+  `research/references.csv`,** not from the test file's header comment, which can credit a formula
+  to the papers where the code takes it in the wrapped package's arrangement. (#80, 2027-01-01)
 - **A run's file with no `model` column joins a model's numbers by `csvs_own` only where it is small
   and holds a number of the finished research file that is in no other pool:** measure the share of
   three-decimal values the pool then covers, and show the check red with the file taken out. A
   number the check passes is not thereby held to its source, since it can be in the pool by another
-  cell's chance: hold such a number in the branch's closing list. (#56, 2026-12-31; #80, 2027-01-01)
+  cell's chance: hold such a number in the branch's closing list (the list that ends its review
+  loop, `lessons_articles.md`). (#56, 2026-12-31; #80, 2027-01-01)
 - **A work whose PDF cannot be had is read from a note in the library holding its abstract,** and its
   sources row's copy starts "a note in the library", as `test-references.R` requires. (#55, 2026-12-01)
 - **A rewrite of a file strands the references rows anchored in it, and CI cannot see it,** since

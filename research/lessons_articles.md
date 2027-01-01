@@ -1,6 +1,6 @@
 # What each branch learned: articles, write-ups and their review
 
-**Verified:** 2026-12-29 (the moved lessons, against the old text and the tree, nothing re-run); those of #27, #56 and #80 added 2027-01-01 from #185's body · **Issues:** #11, #14, #15, #27, #52, #56, #59, #67, #68, #69, #70, #80, #92, #93, #121, #130, #132 · **Produced by:** #132 (the lessons consolidated), #185 (split by topic)
+**Verified:** 2026-12-29 (the lessons then standing, against the old text and the tree, nothing re-run); those added since are as their branches wrote them; the numbered lessons of #27, #56 and #80 added 2027-01-01 from #185's body · **Issues:** #11, #14, #15, #27, #52, #56, #59, #67, #68, #69, #70, #80, #92, #93, #121, #130, #132 · **Produced by:** #132 (the lessons consolidated), #185 (split by topic)
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 [`lessons.md`](lessons.md) holds models, tests, readers, git and the machines,
@@ -27,26 +27,27 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   quantifier words. Its scope is its script's filters at a named commit, it credits each row from git to who read it
   as it stands, and it names what cannot be run. A number found in a log proves it
   has a producer, not that it is the right one. (#68, 2026-11-25; #69, 2026-11-26; #52, 2026-11-27; #93, 2026-11-28)
-- **A closing list's hold on a number covers every copy of it, and what the number is of:** count
-  the token in the file, require each copy inside a named phrase, and put the size or case it is of
-  inside that phrase. (#56, 2026-12-31)
+- **A closing list's hold on a number covers every copy of it, and what the number is of:** in the
+  list that ends a review loop, count the token in the file, require each copy inside a named
+  phrase, and put the size or case it is of inside that phrase. (#56, 2026-12-31)
 - **A list's "read by round N" column is not written before round N has read it.** (#56, 2026-12-31)
-- **Show a closing list's scripts red before a reviewer reads them,** by changing what they say they
-  hold: a count in words, a quantifier, a row's verdict, a sentence's first letter. A count in words
-  needs a phrase the script holds; a row is read by its whole line; a page is credited to a read
-  only where the words that cite it are that read's words; a sorting that a sentence counts is typed
-  where the script can count it. (#80, 2027-01-01)
+- **Show a closing list's scripts red before a reviewer reads them,** by planting a change in what
+  they say they hold: a count in words, a quantifier, a row's verdict, an added sentence that opens
+  in lower case (a splitter can join it to the one before). A count in words needs a phrase the
+  script holds; a row is read by its whole line; a page is credited to a read only where the words
+  that cite it are word for word those that read's reader read; a sorting that a sentence counts is
+  typed where the script can count it. (#80, 2027-01-01)
 - **A list made from the branch's diff reads the committed tree against a named base:** pass the
   base's commit, not a branch name (in a reviewer's clone the default branch's ref is the source
   checkout's own), and regenerate after the commit. (#80, 2027-01-01)
 - **Run a sentence over what it names before it is written:** derive the count, plant the case, and
   search for its copies by its words, line breaks folded, in every file (`research/recovery.md`
   included, its prose getting the article's review round) rather than the one it was found in. A
-  correction goes to every copy of the fact, in the same file too: a table row and the limits under
-  it, an issue's list and its title. Where rounds keep rewording a claim, cut it to what was run or
-  point at the place that holds the list. A reviewer's proposed wording, its example and its
-  settings included, is run before it is taken in. (#67, 2026-11-24; #14, 2026-11-23; #56,
-  2026-12-31)
+  correction goes to every copy of the fact, in the same file too: a table row and the same file's
+  section on its limits, an issue's list and the count in its title. Where rounds keep rewording a
+  claim, cut it to what was run or point at the place that holds the list. A reviewer's proposed
+  wording, its example and its settings included, is run before it is taken in. (#67, 2026-11-24;
+  #14, 2026-11-23; #56, 2026-12-31)
 - **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
   against every artifact of that population,** not the one its author had in mind. (#92, 2026-11-27)
 - **A sentence about results names the case and the statistic it is true of** (15 sites visited 10
@@ -62,14 +63,15 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   (#52, 2026-11-27)
 - **A sentence about what an estimate, a wrapped package or a run does is written from what defines
   it** (the package's source, the test's own assertion, the bundle's other columns), not from a
-  probe, a few surveys, one column of a bundle, a comment or another file's prose: written from one
-  of those, it is given the reach of every survey. (#80, 2027-01-01)
+  probe, a few surveys, one column of a bundle, a comment or another file's prose: a sentence
+  written from one of those claims to hold for every survey when it was seen to hold for a few.
+  (#80, 2027-01-01)
 - **A help sentence or a message is checked on every route that reaches it** (however many species,
   either file shape, a CSV or a workbook, a file with gaps or without): list the routes first, then
   run each message on each. (#27, 2026-12-31)
-- **A claim found short of its source twice is not reworded again:** measure it and cut it to what
-  holds by construction, or cut the clause: the clock sign check's reach in hours was reworded three
-  times, each false of some place. (#121, 2026-12-15; #80, 2027-01-01)
+- **A claim found false, or short of its source, twice is not reworded again:** cut the clause, or
+  measure the claim and cut it to what holds by construction (the clock sign check's reach in hours
+  was reworded three times, each false of some place). (#121, 2026-12-15; #80, 2027-01-01)
 - **A sentence true of one camera a site, or an unbroken survey, is not true of every site:** try it
   on two cameras swapped part way through a period, with a gap, and on two clocks.
   (#130, 2026-12-24)

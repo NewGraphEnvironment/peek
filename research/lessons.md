@@ -1,6 +1,6 @@
 # What each branch learned: code, tests, readers and git
 
-**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #27, #47, #52, #55, #59, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162 · **Produced by:** #132 (the lessons consolidated), #185 (split by topic)
+**Verified:** 2026-12-29 (the lessons then standing, against the old text and the tree, nothing re-run); those added since are as their branches wrote them · **Issues:** #8, #11, #13, #14, #25, #26, #27, #47, #52, #55, #59, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162 · **Produced by:** #132 (the lessons consolidated), #185 (split by topic)
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 [`lessons_reads.md`](lessons_reads.md) holds the references and the reads against the two books,
