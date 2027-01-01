@@ -120,3 +120,5 @@ mandate; the merge stays with me.
 - Code-check round 1, two readers: four findings, all in text added at the go, all held and fixed.
 - Move 22 merged while round 1 ran (pull request #195, 0.12.0) and closed #27. The file places #27 under its closed
   section, and batches 35, 40 and 41 and the Verified paragraph say what holds since.
+- Code-check round 2, two readers: four findings, three of them inside round 1's fixes, all held and fixed: the sentence on
+  iNEXT's rounding was cut, and a list of rows to read again became a rule that names them all. So the loop ends on an enumeration.

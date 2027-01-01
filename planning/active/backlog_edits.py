@@ -83,8 +83,7 @@ a user has. #179: `?pk_fit_overlap` states nothing the estimate takes as given. 
 fourth is stated nowhere: that a species is as likely to be detected at one hour as at another while it is active. #187:
 `?pk_fit_richness` states two of its article's three, and leaves out that the species are told apart correctly and the
 community does not change. Its body names two more sentences of that help, each true of some surveys and said of all: that
-iNEXT's interval starts above the species observed, so a survey that has found them all gets one wholly above the truth
-(iNEXT rounds to three decimals, so where the estimate adds little the lower end it returns is the species observed), and that the
+iNEXT's interval starts above the species observed, so a survey that has found them all gets one wholly above the truth, and that the
 interval where no species was detected once is short. Each of the two also stands outside the help, the article and the recovery
 notes among the places, so the plan searches for both and says which copies it sets right. #181: with 100 and 200 detections of each species an overlap fit passes both checks while, on
 the pair of patterns measured near the top of the range, its estimates average 75.1% and 77.0% where the truth is 79.4%.
@@ -92,8 +91,8 @@ the pair of patterns measured near the top of the range, its estimates average 7
 moves no model's digest, so the suggested answers cost no logged run. It does move lines: the rows of the two alignment
 files that cite them are renumbered. `research/references.csv` is anchored by text, so a row changes only where its line is
 reworded, or where its note names a line number, as two notes do. The row `visits_independent` of each file, which
-says the help should change, is read again and its anchor in the check's entry moves to the new sentence. So are the richness file's rows
-`interval_from_observed` and `interval_none_added`, which say what #187's two sentences get wrong; the second is anchored on one of them. The richness
+says the help should change, is read again and its anchor in the check's entry moves to the new sentence. So is every other row and
+paragraph of the two files that names one of this batch's four issues. The richness
 file is written by #80, which is why this waits on move 29. `research/README.md` says of each file that it
 has a row that should change.
 
@@ -219,8 +218,8 @@ is the `replicate` and the season the `visit`, an hour the feed was down has no 
 corrects `research/records.md`: a species is `NA` where another was counted that hour, not for the whole season. The counts
 are compared by a script on the published file, which is not in this repo, as `data-raw/records_fdis_compare.R` does for
 electrofishing, and the tests run on made-up rows. A reader is in `records_readers`, outside every model's digest, so no
-logged run. `wi_csv_read()` in `R/records-wi.R` reads a CSV strictly, and since move 22 takes what its messages call the file's owner,
-so it is used as it stands. Batch 29 was written before the split and still lists this
+logged run. `wi_csv_read()` in `R/records-wi.R` reads a CSV strictly, and since move 22 takes what its messages call the file's owner.
+Its message for a file that is not there still says the bundle's, so the PCR readers look for the file first, and this one does the same. Batch 29 was written before the split and still lists this
 reader and batch 41's: #28's body, narrowed at its gate, is what holds. The file names above are free to change.
 
 **Gate:** the reader's name.
@@ -231,13 +230,14 @@ Members: #193.
 
 - [ ] Carried by move 35, #194
 
-**Touches:** a new `R/pk_records_underwater.R`, `R/records-pcr.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_underwater.R`, `tests/testthat/helper-records.R`, a new `tests/testthat/fixtures/underwater.xlsx`, a new `data-raw/fixtures_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_underwater_compare.R`, a new `data-raw/logs/records_underwater_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
+**Touches:** a new `R/pk_records_underwater.R`, `R/records-pcr.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_underwater.R`, `tests/testthat/helper-records.R`, a new `tests/testthat/fixtures/underwater.xlsx`, a new `data-raw/fixtures_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_underwater_compare.R`, a new `data-raw/logs/records_underwater_compare/`, `research/dependencies.md`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
 
 #194: one reader, from an Excel workbook of three sheets to the detection-record table, the other piece split from #28. The
 device is the `site` and its working window the `visit`, which is written in `research/records.md` first. It opens the
 workbook as the PCR readers of #27 do, with readxl as an optional package (the owner's answer on #27, 2027-01-01), which
 is why it came after move 22. `pcr_workbook_read()` in that move's `R/records-pcr.R` reads each cell as its own type, which dates in
-two forms need. #194's body has what #28's plan measured: dates in two forms in one column, whole rows
+two forms need. `research/dependencies.md` says readxl is there for the two PCR readers, which a third user of it changes. Where
+the reader takes the clock's offset from UTC as `pk_records_wi()` does, `pk_history_times()` and its help, which name that reader alone, change too. #194's body has what #28's plan measured: dates in two forms in one column, whole rows
 that repeat, and videos outside their window. The counts are compared on the published file by a script, and the tests run on a
 made-up workbook. Outside every model's digest, so no logged run. The file names above are free to change.
 
