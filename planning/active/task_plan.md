@@ -216,7 +216,7 @@ have checkboxes.
   `research/references.md`: carry rows by row id, renumber again from the check's output, print
   the references rows' lines again, and if move 28 merged, read its verdict on a rule fixed
   before its results beside this move's `standard_rule` rows (the check then runs four models).
-- [ ] `/code-check branch`, its fixes committed.
+- [x] `/code-check branch`, its fixes committed.
 - [x] The whole suite from the source tree (`TESTTHAT_CPUS=4`), `test-references.R` and the
   recovery bundle tests among it; the two files' lints compared with Part A's baseline;
   `pkgdown::check_pkgdown()`; `devtools::document()` leaves no change.
@@ -236,7 +236,9 @@ have checkboxes.
   of removal's file and of overlap's were left without the page (and the other rows a search
   found without it, in `findings.md`), how far the pattern's file grew, that the
   pattern's heading "Is the optimiser believed?" was already short of two chapters and was left,
-  and that `gof_statistic` keeps `differs` as #81 asks while its row now records a decision. (The two
+  that `gof_statistic` keeps `differs` as #81 asks while its row now records a decision, the
+  counts of the samples run left in multi-scale's part and filed as #201, and the row `gof_refit`,
+  which is #182's and changed only its line number. (The two
   counts in `research/README.md` are no longer stale: the default branch corrected them.)
 
 ## Validation

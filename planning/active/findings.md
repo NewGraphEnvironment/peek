@@ -322,7 +322,7 @@ at `4f6ae4c`, before the review; multi-scale's 2,848 (under 3,000) and overlap's
 review's fixes have not moved. The pattern's count after the review is under "After the review",
 below, taken once its last fix was committed.
 
-### What the review found that was not changed
+### Two things rounds 1 and 2 of the review found that were not changed
 
 - **`gof_statistic`, multi-scale's row, keeps `differs`.** Round 2 of the review read the row's
   new sentence (the owner's decision of 2027-01-01 to keep one statistic) beside the table's
