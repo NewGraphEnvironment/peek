@@ -111,3 +111,7 @@ mandate; the merge stays with me.
   mutation rows noticed and all 4 new tests red under one; the page's visible code, run by `Rscript` in an
   empty folder against the scratch install, prints the page's estimates. Lint found 2 lines `main` does not
   have, both fixed. On the site's page the printed table ran off its box, so it lost its `visit` column
+- `/code-check branch`, four rounds (`review-round1.md` to `review-round4.md`): 1, 3, 2 and 0 findings, all
+  fixed. Most were a sentence or a guard over all sites that the four cut-short ones break. Round 3 found one
+  inside round 2's fix, a `CLAUDE.md` sentence on what the test holds, cut rather than reworded again, so the
+  loop ended on a walk of the 131 sentences the branch wrote, listed by script from the diff
