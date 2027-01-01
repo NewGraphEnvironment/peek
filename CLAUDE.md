@@ -50,7 +50,9 @@ first user is the private learning repo it was split from.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
-  with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
+  with its checks as an attribute. `pk_records_pcr_long()` and `pk_records_pcr_wide()` (peek#27)
+  read eDNA PCR results, a row or a column for each PCR, from a CSV or a workbook. The rest is in
+  this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public and indexed, and the repository is public from the flip** (#8;
   the site was published from 2026-11-16, peek#3, and kept out of search engines until #8's
@@ -117,7 +119,12 @@ units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visit
 `pk_records_pool()` (peek#161): records with several taxa read as one species. All five are listed in
 `records_steps` (`R/records-columns.R`), outside every model's digest, as the readers are in
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
-files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
+files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle; and
+`pk_records_pcr_long()` and `pk_records_pcr_wide()` (peek#27) read PCR results, one reader to a file
+shape and not to a dataset, on `R/records-pcr.R`, whose `pcr_table()` any later PCR reader ends in.
+`pk_history_build(replicate = TRUE)` numbers a site's visits and a visit's replicates by position
+(owner, 2026-11-27), so a reader keeps the ids its source wrote; their labels are the array's
+attributes `visits` and `replicates`.
 `pk_records_read()` in the table shows the shape; each other reader is named in its own issue.
 
 **The detection-record table** (peek#2): its columns are written once, in
@@ -231,9 +238,11 @@ one pull request per model, so the pattern is read on one model before it is cop
   **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no
   `articles:` block, so pkgdown lists every article in the navbar's Articles dropdown, by file
   name, with no index page between; never add one. The pipeline article is `vignettes/peek.Rmd`,
-  which pkgdown links as Get started. A model article carries a one-line `description:` in its
-  front matter, and its title says what you get from what you collected ("Occupancy from Repeat
-  Visits").
+  which pkgdown links as Get started. It is built on `inst/extdata/records_start.rds`, drawn by
+  `data-raw/records_start.R` from occupancy's `long_weak` design: run that script again after a change
+  to the design, and read the page against the new survey. A model article carries a one-line
+  `description:` in its front matter, and its title says what you get from what you collected
+  ("Occupancy from Repeat Visits").
   **Numbers in an article** (owner, 2026-11-19, peek#45): a share is a percent in prose, tables
   and figure axes, never a decimal or "6 in 10". A gap between a truth and an estimate is shown
   as the two numbers side by side ("the estimates average 51% where the truth is 50%"), never as

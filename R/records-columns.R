@@ -127,7 +127,10 @@ records_unit_label <- function(x, row, cols = c("survey", "site", "visit", "repl
 # R/recovery.R, which every model's code digest reads, so adding a reader there would call for
 # every logged recovery run again. `tests/testthat/test-recovery-bundle.R` reads both lists.
 # Unlike the columns above, it stays here when the schema moves to crate: it is peek's own.
-records_readers <- c("R/pk_records_fdis.R", "R/pk_records_wi.R", "R/records-wi.R", "R/records-wi-checks.R")
+records_readers <- c(
+  "R/pk_records_fdis.R", "R/pk_records_wi.R", "R/records-wi.R", "R/records-wi-checks.R", "R/pk_records_pcr_long.R",
+  "R/pk_records_pcr_wide.R", "R/records-pcr.R"
+)
 
 # The steps after the read that were added once every model had a logged run, and are on no
 # fit's path: each turns the table into an estimator's input, which a caller then passes to
