@@ -318,7 +318,7 @@ moves, and #9 points here.
 | - [ ] 26 | #65 | 31: the recovery notes, cut to what holds (1 issue) | open | D | — | opus then sonnet |
 | - [ ] 27 | #104 | 32: a digital PCR laboratory's results (1 issue) | open | A | 22 | opus |
 | - [x] 28 | #56 | 33: activity overlap against the two books (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/184 | C | — | fable |
-| - [ ] 29 | #80 | 34: richness against the two books (1 issue) | open | C | 28 | fable |
+| - [x] 29 | #80 | 34: richness against the two books (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/199 | C | 28 | fable |
 | - [ ] 30 | #185 | 35: the lessons notes, under their line again (1 issue) | open | D | — | sonnet |
 | - [ ] 31 | #196 | 36: what two fits take as given, and what their checks cannot see (4 issues) | open | C | 29 | opus |
 | - [ ] 32 | #197 | 37, 38: overlap, then richness, measured where what each takes as given breaks (2 issues) | open | C | 31 | opus |
@@ -970,7 +970,7 @@ Members: #56.
 
 ### 34. Richness against the two books
 
-- [ ] Carried by move 29, #80
+- [x] Carried by move 29, #80 (merged in https://github.com/NewGraphEnvironment/peek/pull/199)
 
 **Touches:** a new `research/bayesian_alignment_richness.md`, `research/bayesian_alignment.md`, `research/README.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/bayesian_alignment_check-model.R`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `CLAUDE.md`
 

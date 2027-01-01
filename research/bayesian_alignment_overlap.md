@@ -160,13 +160,14 @@ says what pooling places with different patterns does; no design measures it (#1
 
 ### Which of the pattern's rows hold here?
 
-Of the pattern's 58 rows, 11 are made again in this estimate's own code and are in the table below
+Of the pattern's 60 rows, 11 are made again in this estimate's own code and are in the table below
 under their names. Fourteen are made in code every model shares and hold of an overlap fit as the
 pattern reads them: the bar and what it measures, the logged run, the rows a fit comes back with,
-and the four that say what a fit with no optimiser, no design or no check gets. Five are shared and
-have nothing to read here: the three convergence checks, which are rows not run, the boundary check,
-which gives no row, and the bar for a count. The other 28 have nothing to hold, since there is no
-likelihood, no search, no covariate and no unseen state: the Wald interval and its delta-method
+and the four that say what a fit with no optimiser, no design or no check gets. Seven are shared
+with nothing to read: the three convergence rows, not run; the boundary check, with no row; the
+bars for a count and for an estimate with no interval; and a wrapped package's version. The other
+28 have nothing to hold, since there is no likelihood, no search, no covariate and no unseen state:
+the Wald interval and its delta-method
 standard error, the two starts, the seven goodness-of-fit rows, the designs' covariates, and the
 rows on a site's state.
 
