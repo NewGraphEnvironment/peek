@@ -143,8 +143,8 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
       for this change)
 - [x] `/code-check branch` clean
 - [x] PWF checkboxes match landed work
-- [ ] The tree scan `CLAUDE.md` describes for private names, before `/planning-archive`
-- [ ] `/planning-archive` on completion
+- [x] The tree scan `CLAUDE.md` describes for private names, before `/planning-archive`
+- [x] `/planning-archive` on completion
 
 Each change is proved by the Phase 3 script (nothing lost, counts, tags, headings), the research
 check (the line), and the fresh reader (meaning kept, which no script sees).
