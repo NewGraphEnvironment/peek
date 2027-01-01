@@ -11,7 +11,7 @@ a sentence on a fit with no design; the rows `no_false_positive`, `bar_refuses` 
 `standard_rule` were read again on 2027-01-01, each page open (#83) · **Issues:** #18 (the review); #3
 built what it reads; #19, #20, #21 and #22 changed the six rows it found should change, and #23
 made the measurement it asked for; #83 asked two verdicts again, and the owner answered both on
-2027-01-01; #38 and #33 are what is open · **Produced by:** the code at
+2027-01-01; #33 was measured at #70, and #38 and #107 are what is open · **Produced by:** the code at
 this file's commit, read line by line; knowledge's `statistics` store as it was on 2026-11-16
 (McElreath 2020 and Gelman et al. 2013; md5 `75f15d9af1d6de482b73dc8330343135`, 4 documents,
 6,579 chunks), searched to find each passage; every passage then read on its printed page, and every quote,
@@ -131,7 +131,7 @@ measured for this review). So the check reads every fitted value too (#19; what 
 measured to catch is in `research/recovery.md`). Holding recovery to the parameter a survey was
 simulated from is **aligned** (`estimand_parameter`).
 
-### Is not detected the same as absent? (Rethinking ch. 12, 15; BDA3 ch. 22)
+### Is not detected the same as absent? (Rethinking ch. 1, 3, 8, 12, 15; BDA3 ch. 1, 9, 22)
 
 *The principle.* A zero that can arise two ways is a mixture:
 
@@ -261,7 +261,7 @@ reads the history and is not run where the visits look stopped (#21). That readi
 and not the protocol, and `research/recovery.md` has what was measured at its edges. Whether a
 fit should name a stopping rule is #38.
 
-### Is the bar a fair test of a fit? (Rethinking ch. 3; BDA3 ch. 4, 10)
+### Is the bar a fair test of a fit? (Rethinking ch. 3, 4, 10, 17; BDA3 ch. 4, 10)
 
 *The principle.* Both books test a fitting procedure the way peek does:
 

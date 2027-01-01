@@ -290,7 +290,8 @@ for `#81`, `#83`, "outside the books", "help pages", "question it file" and six,
 | where | the claim | checked against | |
 |---|---|---|---|
 | `R/pk_diag_gof.R`, `R/pk_fit_multiscale.R`, their `man/` pages, `NEWS.md` | the check does not see DNA likelier in some sites' samples where the fit gives every site one value; the statistic counts over all the sites together; measured on equal samples and replicates; failed no more often | `multiscale_chisq()` run both ways; `research/recovery_gof.csv` | written |
-| the pattern's header | three rows read again on 2027-01-01; #83 answered; #38 and #33 open | the rows; both issues open on GitHub | changed |
+| the pattern's header | three rows read again on 2027-01-01; #83 answered; #33 measured at #70; #38 and #107 open | the rows; GitHub on 2027-01-01, after round 1 of the review found the first wording wrong: #33 closed on 2026-11-29, #70 closed, #38 and #107 open | changed, twice |
+| the pattern's two part headings, "Is not detected the same as absent?" and "Is the bar a fair test of a fit?" | the chapters each part cites | a script that lists the chapters each part's body cites beside the ones its heading names, over the three files this branch touched; quotes' pages by hand (p. 9 is ch. 1, p. 555 ch. 17) | changed in round 1 of the review |
 | the pattern's "In brief" | "Ten more rows differ ... none of those ten" | the check: differs 10, differs by design 4 | changed from nine |
 | the pattern's "In brief", "Six rows did" and "What should change", "Six rows were" | the rows that should change after #18 | not a count of verdicts today | kept |
 | the pattern's "nine checks returned with every fit", "Five of the nine" | checks, not rows | | kept |
