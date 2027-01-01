@@ -66,9 +66,10 @@ Each number is a run of that day on the tree at `cb34b47`; `findings.md` has the
 
 ## Decided at the gate
 
-No plan gate ran in this pane: the plan was drafted for the coordinator's plan gate, and the two
-questions the backlog's gate names are under "Open decisions". What follows is mechanism, decided
-in the plan on 2027-01-01, each with its reason.
+No plan gate ran in this pane: the plan was drafted for the coordinator's plan gate, with the two
+questions the backlog's gate names under "Open decisions". The owner answered the first in this
+pane on 2027-01-01 (item 12); the second is still open. Items 1 to 11 are mechanism, decided in
+the plan on 2027-01-01, each with its reason.
 
 1. **One pull request for the three members.** They edit the same five files and the same check,
    and one run of the check and of its planted defects serves them (the backlog's reason). It is
@@ -120,14 +121,17 @@ in the plan on 2027-01-01, each with its reason.
 11. **BDA3's chapter 21 is read to its end for #183,** pp. 502 to 516, not to p. 510: section
     21.5 sets a Gaussian process for a density beside a kernel estimate, which bears on the row
     more directly than the births example. #183 and the backlog name pp. 502 to 510 as the least.
+12. **The check fails when a model's files gain or change a constant that no row of its read
+    explains (the owner, 2027-01-01: "(a) yes", to the first of the two questions as parked).**
+    Such a change fails the check until a row of that model's read says what the constant is, so
+    each later design that adds one owes a row. The reads gain two rows now, and three constants
+    that hold no choice (two lists of file names and a second name for a function) are passed by
+    name with a reason. Nothing a fit computes changes, and reverting the pull request undoes it.
+    The option not taken: the check left as it is, and #186 closed as decided against.
 
 ## Open decisions
 
-1. **Should the check fail when a model's files gain or change a constant that no row of its read explains?** Today a floor, a grid or a margin set at the top of a model's file can change, or a new one appear, and the check passes.
-   - (a) Recommended: yes. Such a change fails the check until a row of that model's read says what the constant is, so each later design that adds one owes a row. The reads gain two rows now, and three constants that hold no choice (two lists of file names and a second name for a function) are passed by name with a reason. Nothing a fit computes changes, and reverting the pull request undoes it.
-   - (b) no. The check stays as it is, its header keeps saying that it does not see such a constant, and #186 is closed as decided against. This move then reads the passages of #182 and #183 only.
-   If not answered: the build adds the check on constants, as (a).
-2. **If it does: must a row also cover the line that only names a constant, or only the lines that hold its values?** A constant written over several lines starts with a line that holds its name and no value.
+1. **Must a row also cover the line that only names a constant, or only the lines that hold its values?** The check on constants is decided (item 12 above). A constant written over several lines starts with a line that holds its name and no value.
    - (a) Recommended: only the lines that hold a value. Nine lines need a row today. A value changed, added or wrapped in a function still fails; what can pass unseen is a constant given a new name with its values untouched, which is so for three of today's constants. It can be tightened to (b) later by covering seven more lines.
    - (b) the naming lines too. Sixteen lines need a row, and a renamed constant fails until its row is read again. It can be loosened to (a) later with nothing lost.
    If not answered: only the lines that hold a value, as (a).
@@ -164,7 +168,7 @@ would otherwise meet one at a time are listed; the baseline is run from a tree a
       brackets. Every other line holds a value, so a line that wraps its values in another
       function (`sizes = rev(c(`) holds a value. `enumeration/constants_count.R` is this rule,
       and gives the table above.
-- [ ] Each line that holds a value (and, under open decision 2's (b), each line that opens) is
+- [ ] Each line that holds a value (and, under the open decision's (b), each line that opens) is
       an anchor of a row of this entry, or held in `constants` one item to one line (decision 5),
       or its constant is in `constants_excused` (decision 6). An item of either is checked by
       parsing the file it names. One `say()` line gives the counts, among them the lines that
@@ -182,7 +186,7 @@ would otherwise meet one at a time are listed; the baseline is run from a tree a
       as `pattern` and `csvs_own` are, and sit outside the `# nolint start` to `# nolint end`
       block: the fixture and the counting script read `choices` by those two marker lines.
 - [ ] Run the check one model at a time and record in `findings.md` the lines it fails on: they
-      are the 9 of the table above under open decision 2's (a), or the 16 under (b), and on the
+      are the 9 of the table above under the open decision's (a), or the 16 under (b), and on the
       pattern's run the shared files' three constants. Any other line is read before Phase 2.
 
 ## Phase 2: Batch 39, a row for each line (#186)
@@ -205,7 +209,7 @@ named; the by-hand red is made in a clone, since the check reads `R/` at the pac
       row carries it all and no word is added outside the table.
 - [ ] The pattern's entry: the anchor of decision 7's last row and the three excuses of
       decision 6, each reason one sentence a reader can check against the constant.
-- [ ] Under open decision 2's (b) only: the seven lines that open, each an anchor of the row
+- [ ] Under the open decision's (b) only: the seven lines that open, each an anchor of the row
       that holds its constant's values, and richness's `list(` in `constants`.
 - [ ] Every copy of a count of rows that changed, in words and in figures: multi-scale's and
       removal's own sentence ("Thirty-six choices ... twelve are its own"; "... nineteen are its
@@ -300,7 +304,7 @@ still cannot see is spelled out.
       denominator says what the walk asks and of which files; "a guard and its count" names the
       walk among the guards that are closed; "what it cannot see" says what is left: a constant
       inside a function body, the logged run's script, a constant in a file under `R/` that no
-      model lists, an excused constant, a line that only opens (under open decision 2's (a)),
+      model lists, an excused constant, a line that only opens (under the open decision's (a)),
       and whether a row's words are true of the line it holds.
 - [ ] The header of `data-raw/bayesian_alignment_check-model.R`, which says what the body reads
       from an entry.
@@ -345,10 +349,9 @@ opens the pull request was missing.
       in that log to its file.
 - [ ] `/planning-archive`, with Measurement and Evidence in the archive README; then the scan
       once more.
-- [ ] `/gh-pr-push`: the body names #198, #182, #183 and #186 as closed by it (under open
-      decision 1's (b), #186 as decided against), carries `Bump: none`, says which of the two
-      open pull requests had merged when it was opened, and, under decision 8, opens with the
-      verdict that waits on the owner.
+- [ ] `/gh-pr-push`: the body names #198, #182, #183 and #186 as closed by it, carries
+      `Bump: none`, says which of the two open pull requests had merged when it was opened,
+      and, under decision 8, opens with the verdict that waits on the owner.
 
 ## Owed at the end (reported, done after merge)
 
