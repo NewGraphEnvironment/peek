@@ -711,16 +711,16 @@ bundle; the order of changes in #14's archived plan and findings.
 
 What was wrong, by kind:
 
-- **A sentence wider than its source (7).** An iNEXT interval "wholly above the truth" for
+- **A sentence wider than its source (8).** An iNEXT interval "wholly above the truth" for
   every survey that found every species, true only where the estimate still adds one; "nothing
   where none, or one alone, was detected in exactly one", which dropped the condition on those
   detected in exactly two; "three changes" on a record that has more; "the first designs
   missed a count's bar" where it was the bar set at the gate, a lower bound's, by its coverage;
   iNEXT's lower end "at a level of 0.5 starts above" the species observed, true of two surveys
   run and not in general; "two detections in a unit count as one" of a fit that refuses a 2;
-  and the book's exercise read as "answered" with a model, on "data of the kind this estimate
-  uses", and "ending" in a check: the exercise gives the model and asks the reader for the
-  interval, the check and then the sensitivity, and its data count animals caught.
+  the book's exercise read as on "data of the kind this estimate uses", where its data count
+  animals caught; and the exercise read as the book's "answer" that "ends" in a check, where it
+  gives the model and asks the reader for the interval, the check and then the sensitivity.
 - **A number of another quantity (1).** A root mean square error offered for "the estimates
   lie further apart"; the spread is the bundle's `sd` (6.0 and 11.3 against 4.7 and 6.7), now
   given beside it.
@@ -735,8 +735,9 @@ What was wrong, by kind:
 
 Each fix was written from the code, the cell, the page or the archive. The copies of the
 exercise's account were found by a grep for "exercise" and "answer" over the research files:
-the brief, the section, the rows `unseen_counted` and `gof_none`, `research/references.md` and
-the research index. A closed list ("The other passages found are each") was opened, since the
+the brief, the section, the rows `unseen_counted` and `gof_none`, and `research/references.md`.
+The research index's row had neither word ("where the books do count what was never seen"),
+and was found by reading the index's row for this file. A closed list ("The other passages found are each") was opened, since the
 pages reader found one more passage of the same kind (BDA3 pp. 227-228, a count of weighings
 given a prior), which changes no verdict.
 
@@ -746,4 +747,39 @@ exercise, and "Other passages found"); the section on the interval ("where the e
 adds one"); the section on the range (its first sentence and the record's changes); the
 section on the checks ("and 60 units"); rows `unseen_counted`, `gof_none`, `interval_level`,
 `interval_none_added`, `interval_missing`, `sample_checks`, `unit_is_visit`, `incidence_only`;
-`research/references.md`'s paragraph; the research index's row. No guard was patched.
+`research/references.md`'s paragraph; the research index's row. Shortened for the file's
+length, with no change in what they say: "What this is not", the sentence under "The
+questions, one at a time", and the first of the limits. No guard was patched.
+
+## Phase 6, round 2 of the review (2027-01-01 UTC)
+
+One reader, in a clone named `peek` at `f6f42de`: `review-round2.md`, 4 findings, each
+reproduced before its fix. Two are inside round 1's fixes, so the review ends on the list
+(`review-enumeration.md`) and not on a clean round.
+
+- **Inside round 1's fix: the root mean square error (`unit_is_visit`).** Round 1 found it
+  offered for the spread; the fix kept it as "further from the truth", which holds by that
+  column alone: with 15 sites the bundle's mean is 29.06 of 30 with a site as the unit against
+  24.13 with a visit. Found short twice, the clause is cut; the standard deviation stays.
+- **Inside round 1's fix: iNEXT's interval "wholly above the truth".** Narrowed at round 1 to
+  surveys where the estimate still adds a species, it fails where iNEXT's rounding to 3 decimals
+  puts its lower end at the species observed (the reader's survey: 28 observed, an estimate of
+  28.02, a lower end of 28). Found short twice, the clause is cut. The sentence before it, and
+  the row `interval_from_observed`, now say the interval starts above the species observed
+  "before iNEXT rounds it": by the paper's formula, which the package's tests write out, the
+  lower end is the species observed plus a positive share of what the estimate adds, and
+  `enumeration_facts.R` holds the reader's survey to both.
+- **A copy a fix left: the brief.** `unit_is_visit` became `differs` at round 1 and the brief
+  still had "measured both ways" under what stands, with nothing under where it differs. The
+  first now says the assumption is measured, and the second that sites visited again are fitted
+  at one level where the book would model each.
+- **This file's account of round 1.** Its counts by kind came to 12 for 13 findings (one item
+  folded two), it said a grep found the research index's row, which had neither word, and its
+  list of reworded sentences left out three shortened for length. Corrected above.
+
+Sentences reworded at round 2: the brief's "The one assumption a design breaks" and its new
+sentence on sites visited again; the section on the interval's second sentence; rows
+`interval_from_observed` and `unit_is_visit`. The mechanism both inside-a-fix findings share: a
+fix that kept a number or a clause and changed only the words round it, so the new words were
+again wider than the cell or the run behind them. The remedy taken: cut what was found short
+twice, and hold what is left by a run or a cell in the list's scripts.
