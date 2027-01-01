@@ -105,8 +105,8 @@
 #'     history as it was built.
 #'   \item **A closed gap stands at the end of its sample,** where [pk_fit_multiscale()] reads a
 #'     replicate that was not run as one left when the laboratory stopped. It matters only where
-#'     no sample had a replicate run after its first positive: the goodness-of-fit check is then
-#'     not run, and its row says why.
+#'     no sample had a replicate run after its first positive and a gap closed in a sample with a
+#'     positive: the goodness-of-fit check is then not run, and its row says why.
 #'   \item **A fit names a sample by its column.** The label of a row of `fit$states$sample` is
 #'     read from `visits` at that row's `site` and `sample`.
 #' }
@@ -196,10 +196,12 @@
 #' h[, , "1"]
 #' attr(h, "visits") # which sample each column is, at each pond
 #'
-#' # a covariate of the samples, known by sample: put in the array's order by the labels
+#' # a covariate of the samples, known by sample: each put in the column its label has at its site
 #' litres <- data.frame(site = c("b", "b", "a", "a"), visit = c("s1", "s2", "s1", "s2"), litres = c(2, 1, 1.5, 2))
-#' at <- match(paste(rownames(h)[row(h[, , 1])], attr(h, "visits")), paste(litres$site, litres$visit))
-#' volume <- array(litres$litres[at], dim(h)[1:2])
+#' labels <- attr(h, "visits")
+#' column <- mapply(function(site, visit) match(visit, labels[site, ]), litres$site, litres$visit)
+#' volume <- array(NA_real_, dim(labels))
+#' volume[cbind(match(litres$site, rownames(labels)), column)] <- litres$litres
 #' volume
 #'
 #' # the same of the replicates, where a visit's two are a PCR and a seine haul and one visit had
