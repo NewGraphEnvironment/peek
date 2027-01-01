@@ -97,6 +97,15 @@ test_that("an offset the place cannot have is found", {
   expect_identical(dwca_check(read_dwca(event = e), "time_offset_longitude")$n, 0)
 })
 
+test_that("a record and its event row written in two zones are one instant", {
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T00:00:00Z")
+  x <- read_dwca(o)
+  expect_identical(x$start[1], utc("2020-03-01 00:00:00"))
+  expect_identical(x$utc_offset[1], 0)
+  expect_identical(dwca_check(x, "rec_event_other_date")$n, 0)
+  expect_identical(dwca_check(x, "rec_event_missing")$n, 0)
+})
+
 test_that("one name for two events stops, saying which and what to do", {
   expect_error(
     pk_records_dwca(dwca_write(dwca_campaigns_fish(), dwca_campaigns()), "s"),
@@ -182,6 +191,9 @@ test_that("a site is the coordinates in full, other terms where named, or the ev
   # half a position is none
   o <- dwca_set(dwca_instants(), 5, decimalLatitude = NA)
   expect_identical(read_instants(o)$site[4], "SR_D18_2")
+  # and where the event row has a whole one, it is that, never half of each
+  o <- dwca_set(dwca_fish(), 1:3, decimalLongitude = "151")
+  expect_identical(unique(read_dwca(o)$site), c("150_-20", "C", "150_-20.5"))
   e <- dwca_set(dwca_events(), 1, locality = "B")
   expect_error(read_dwca(event = e, site = "locality"), "B has no `locality`.*another event's place")
 })
@@ -257,6 +269,12 @@ test_that("a record outside its event's dates stops, where each record has its o
   expect_identical(unique(read_dwca(o, e, dates = "record")$end[1:2]), utc("2020-03-01 01:00:00"))
   o <- dwca_set(o, 2, eventDate = "2020-03-01T11:00:01+10:00")
   expect_error(read_dwca(o, e, dates = "record"), "1 record is dated outside its event's `eventDate`, for example o2")
+  # a record with no occurrenceID is named by its row
+  expect_error(read_dwca(dwca_set(o, 2, occurrenceID = NA), e, dates = "record"), "for example row 2 ")
+  # two event rows under one name have two intervals
+  reef <- dwca_set(dwca_events(), 1:3, locality = "reef")
+  expect_error(pk_records_dwca(dwca_write(dwca_fish(), reef), "s", event = "locality", dates = "record"),
+               "1 event holds more than one `eventDate` in its event file, for example reef")
   # read by the event's date, a record dated inside its event's is not that event's date
   expect_error(read_dwca(o, e), "dated inside their event's `eventDate` or across it.*`dates = \"record\"`")
 })
@@ -411,6 +429,65 @@ test_that("meta.xml says what each file holds: its separator, quotes, encoding, 
   expect_identical(read_dwca(fish)$taxon[2], "Pagrus \"auratus")
 })
 
+test_that("what meta.xml leaves out has the value the standard gives it", {
+  want <- bare(read_dwca())
+  strip <- function(m) {
+    for (a in c("encoding", "fieldsTerminatedBy", "linesTerminatedBy", "fieldsEnclosedBy")) {
+      m <- gsub(paste0(" ", a, "=\"[^\"]*\""), "", m)
+    }
+    m
+  }
+  expect_identical(bare(read_dwca(write = list(sep = ",", quote = "\"", meta = strip))), want)
+  # no header is passed over unless it says so: the first drop's own line is read
+  none <- list(sep = ",", quote = "\"", header = 0, meta = function(m) gsub(" ignoreHeaderLines=\"0\"", "", m))
+  expect_identical(bare(read_dwca(write = none)), want)
+})
+
+test_that("a term two vocabularies share is Darwin Core's, and one given twice stops", {
+  field <- function(uri) {
+    list(meta = function(m) sub("</extension>", paste0("<field index=\"1\" term=\"", uri, "\"/></extension>"), m))
+  }
+  other <- field("http://example.org/terms/scientificName")
+  expect_identical(bare(read_dwca(write = other)), bare(read_dwca()))
+  expect_error(read_dwca(write = field("http://rs.tdwg.org/dwc/terms/scientificName")), "a term twice.*scientificName")
+})
+
+test_that("a table in several files is their rows in order", {
+  dir <- dwca_write(dwca_fish(), dwca_events())
+  path <- file.path(dir, "occurrence.txt")
+  v <- readLines(path)
+  writeLines(v[c(1, 4, 5)], file.path(dir, "more.txt"))
+  writeLines(v[1:3], path)
+  meta <- file.path(dir, "meta.xml")
+  two <- "<location>occurrence.txt</location><location>more.txt</location>"
+  writeLines(sub("<location>occurrence.txt</location>", two, readLines(meta), fixed = TRUE), meta)
+  expect_identical(bare(pk_records_dwca(dir, "dwca")), bare(read_dwca()))
+})
+
+test_that("line ends and a byte-order mark are no part of a value, and a NUL byte stops", {
+  want <- bare(read_dwca())
+  rewrite <- function(f, meta = identity) {
+    dir <- dwca_write(dwca_fish(), dwca_events())
+    for (n in c("event.txt", "occurrence.txt")) {
+      path <- file.path(dir, n)
+      writeBin(f(readBin(path, "raw", file.size(path))), path)
+    }
+    m <- file.path(dir, "meta.xml")
+    writeLines(meta(readLines(m)), m)
+    pk_records_dwca(dir, "dwca")
+  }
+  text <- function(f) function(b) charToRaw(f(rawToChar(b)))
+  expect_identical(bare(rewrite(text(function(v) gsub("\n", "\r\n", v)))), want)
+  cr <- function(m) gsub("linesTerminatedBy=\"\\\\n\"", "linesTerminatedBy=\"\\\\r\"", m)
+  expect_identical(bare(rewrite(text(function(v) gsub("\n", "\r", v)), cr)), want)
+  # with no header to hide it, the mark would be the first id's
+  dir <- dwca_write(dwca_fish(), dwca_events(), header = 0)
+  path <- file.path(dir, "event.txt")
+  writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), readBin(path, "raw", file.size(path))), path)
+  expect_identical(bare(pk_records_dwca(dir, "dwca")), want)
+  expect_error(rewrite(function(b) c(b, as.raw(0L))), "NUL byte")
+})
+
 test_that("a name is read in the file's encoding, and a file not in it stops", {
   fish <- dwca_set(dwca_fish(), 1:2, scientificName = "Decapterus russelli (R\u00fcppell, 1830)")
   for (encoding in c("UTF-8", "latin1", "ISO-8859-1")) {
@@ -454,6 +531,13 @@ test_that("an archive that is not one stops, by name", {
   expect_error(read_dwca(write = edit("occurrence.txt", "../gone.txt")), "outside the archive")
   expect_error(read_dwca(write = edit("index=\"3\"", "index=\"30\"")), "names column 31")
   expect_error(read_dwca(write = edit("fieldsTerminatedBy=\"\\t\"", "fieldsTerminatedBy=\"ab\"")), "fieldsTerminatedBy")
+  expect_error(read_dwca(write = edit("fieldsEnclosedBy=\"\"", "fieldsEnclosedBy=\"ab\"")), "fieldsEnclosedBy")
+  expect_error(read_dwca(write = edit("linesTerminatedBy=\"\\n\"", "linesTerminatedBy=\"x\"")), "linesTerminatedBy")
+  expect_error(read_dwca(write = edit("ignoreHeaderLines=\"1\"", "ignoreHeaderLines=\"one\"")), "ignoreHeaderLines")
+  expect_error(read_dwca(write = edit("index=\"3\"", "index=\"three\"")), "an index is not a whole number")
+  expect_error(read_dwca(write = edit(" term=\"", " name=\"")), "a field names no term")
+  expect_error(read_dwca(write = list(others = "<core rowType=\"x\"/>")), "it has 2 cores")
+  expect_error(read_dwca(write = edit("<location>event.txt</location>", "")), "names no file for its Event table")
   expect_error(read_dwca(dwca_fish()[-3]), "no `scientificName`")
   twice <- dwca_set(dwca_events(), 2, id = "A")
   expect_error(read_dwca(event = twice), "1 id of its events is used more than once: A")
@@ -487,8 +571,8 @@ test_that("`event` names terms both files hold, or for occurrences alone is a fu
   expect_error(pk_records_dwca(dwca_write(dwca_fish(), dwca_events()), "s", event = "occurrenceID"),
                "no `occurrenceID` in its event file")
   expect_error(pk_records_dwca(dwca_write(dwca_fish(), dwca_events()), "s", event = dwca_drop), "function.*event file")
-  expect_error(read_instants(event = "eventID"), "no `eventID`.*`event`")
-  expect_error(read_instants(event = "recordedBy"), "no `recordedBy`")
+  expect_error(read_instants(event = "eventID"), "occurrences have no `eventID`.*`event`")
+  expect_error(read_instants(event = "recordedBy"), "occurrences have no `recordedBy`")
   expect_error(read_instants(dwca_set(dwca_instants(), 1, recordedBy = "me"), event = "recordedBy"),
                "4 records have no `recordedBy`.*`event`")
   expect_error(read_instants(event = function(o) "one"), "one name for each of the 5 records")

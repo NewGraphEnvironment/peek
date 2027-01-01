@@ -107,7 +107,8 @@ cat("records with no offset in the archive:", sum(blind), "; less those added in
 miss("records whose offset is missing on one side alone", abs(n_blind - sum(is.na(x$utc_offset))))
 # 09:43:02+10:00 on 27 April 2004, 17:15:46+9:30, 09:24:32+9:30, and 09:36:23 with no offset
 typed(x, c("2279_3", "TS_3_2", "DAR9_5", "WL1_1"),
-      c("Echeneis naucrates Linnaeus, 1758", "Aprion virescens Valenciennes, 1830", "Cephalopholis boenak (Bloch, 1790)",
+      c("Echeneis naucrates Linnaeus, 1758", "Aprion virescens Valenciennes, 1830",
+        "Cephalopholis boenak (Bloch, 1790)",
         "Chlorurus sordidus (Forssk\u00e5l, 1775)"),
       c("2004-04-26 23:43:02", "2002-05-27 07:45:46", "2003-08-20 23:54:32", "1999-12-03 09:36:23"), "time")
 

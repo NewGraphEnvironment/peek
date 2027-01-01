@@ -298,7 +298,7 @@ dwca_lines <- function(a, event, site, dates) {
     if (any(across)) {
       dwca_abort(
         dwca_n(sum(across), "record is", "records are"), " dated inside their event's `eventDate` or across it, for ",
-        "example ", dwca_record(occ, a, across), " (", own[across][1], " in ", frame[link][across][1],
+        "example ", dwca_record(occ, across), " (", own[across][1], " in ", frame[link][across][1],
         "). Where each record has its own date, read it with `dates = \"record\"`."
       )
     }
@@ -361,8 +361,6 @@ dwca_lines <- function(a, event, site, dates) {
   # a place is one pair: a record with half of one takes its event row's whole
   coordinate <- function(term) {
     whole <- !is.na(dwca_value(occ, "decimalLongitude")) & !is.na(dwca_value(occ, "decimalLatitude"))
-    v <- dwca_value(occ, term)
-    v[!whole] <- NA
     num <- dwca_num(c(dwca_value(occ, term), of_events(term)), term)
     c(ifelse(whole, num[seq_len(n)], num[n + used]), num[n + lone])
   }
@@ -382,7 +380,7 @@ dwca_lines <- function(a, event, site, dates) {
     depth_max_m = dwca_num(value("maximumDepthInMeters"), "maximumDepthInMeters"), locality = value("locality"),
     sampling_protocol = value("samplingProtocol"), size_value = value("sampleSizeValue"),
     size_unit = value("sampleSizeUnit"), occurrenceID = pad(dwca_value(occ, "occurrenceID"), NA),
-    taxon = pad(occ$scientificName, NA), count = pad(count, NA), absent = pad(dwca_absent(occ, a, count), NA),
+    taxon = pad(occ$scientificName, NA), count = pad(count, NA), absent = pad(dwca_absent(occ, count), NA),
     stringsAsFactors = FALSE
   )
   if (!is.null(site)) {
@@ -394,7 +392,7 @@ dwca_lines <- function(a, event, site, dates) {
 }
 
 # The first of the occurrences `which` picks, as a message names it: its occurrenceID, or its row.
-dwca_record <- function(occ, a, which) {
+dwca_record <- function(occ, which) {
   i <- which(which)[1]
   id <- dwca_value(occ, "occurrenceID")[i]
   if (is.na(id)) paste("row", i) else id
@@ -412,7 +410,7 @@ dwca_count <- function(occ) {
 
 # Whether each occurrence is an absence: its status says so, or its count is 0. An empty status is
 # `present`, as Darwin Core has it.
-dwca_absent <- function(occ, a, count) {
+dwca_absent <- function(occ, count) {
   status <- dwca_value(occ, "occurrenceStatus")
   odd <- !is.na(status) & !tolower(status) %in% c("present", "absent")
   if (any(odd)) {
@@ -423,7 +421,7 @@ dwca_absent <- function(occ, a, count) {
   both <- absent & (count > 0) %in% TRUE
   if (any(both)) {
     dwca_abort(dwca_n(sum(both), "record is", "records are"), " absent with a count above 0, for example ",
-               dwca_record(occ, a, both), ".")
+               dwca_record(occ, both), ".")
   }
   absent | count %in% 0
 }

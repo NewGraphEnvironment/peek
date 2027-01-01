@@ -49,8 +49,9 @@ first user is the private learning repo it was split from.
   `recovery_in_rule_multiscale()`.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
-  files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
-  with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
+  files, the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
+  with its checks as an attribute, and the third, `pk_records_dwca()` (peek#28), a Darwin Core
+  archive, such as baited video, by what its `meta.xml` says (xml2, in Suggests). The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public and indexed, and the repository is public from the flip** (#8;
   the site was published from 2026-11-16, peek#3, and kept out of search engines until #8's
@@ -117,7 +118,8 @@ units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visit
 `pk_records_pool()` (peek#161): records with several taxa read as one species. All five are listed in
 `records_steps` (`R/records-columns.R`), outside every model's digest, as the readers are in
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
-files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
+files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle; the
+third is `pk_records_dwca()` (peek#28), a Darwin Core archive.
 `pk_records_read()` in the table shows the shape; each other reader is named in its own issue.
 
 **The detection-record table** (peek#2): its columns are written once, in

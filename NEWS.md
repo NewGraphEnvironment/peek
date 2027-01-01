@@ -1,3 +1,11 @@
+# peek (development version)
+
+* `pk_records_dwca()` reads a survey published as a Darwin Core archive, such as drops of a baited
+  underwater camera, into detection records. A drop the archive lists with no fish is a visit that
+  found nothing, and the checks that come back say how many there are, which times were never placed
+  in UTC and which `Z` cannot be true
+  ([#28](https://github.com/NewGraphEnvironment/peek/issues/28)).
+
 # peek 0.11.2
 
 * [Get started](https://newgraphenvironment.github.io/peek/articles/peek.html) opens with what it is
