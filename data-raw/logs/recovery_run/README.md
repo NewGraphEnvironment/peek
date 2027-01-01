@@ -235,7 +235,8 @@ always, four tests noticed it already.
 ## Whole runs of the mutation table, before the notes were split (peek#65)
 
 Each file is `<name>.txt` here, and every count below is the log's own. Rows left unnoticed would
-be said; in each whole run every row was noticed.
+be said; in each whole run every row was noticed. The whole runs of peek#63, peek#68 and peek#92
+are described above and have no row here, so a count can step up by more than its row added.
 
 | file | commit | rows noticed | tests turned red | what the run added |
 |---|---|---:|---|---|
@@ -243,15 +244,15 @@ be said; in each whole run every row was noticed.
 | `20261116_02_recovery_mutate_occupancy` | `c87d6e4` | 83 | 98 of 105 | three rows of peek#22 |
 | `20261116_03_recovery_mutate_occupancy` | `401dad3` | 96 | 116 of 123 | thirteen rows of peek#19; 48 minutes |
 | `20261117_recovery_mutate_occupancy` | `75317ab` | 197 | 166 of 173 | 101 rows of peek#2, the detection-record table and the steps after the read; 74 minutes |
-| `20261117_02_recovery_mutate_occupancy` | `a89daa1` | 224 | 187 of 196 | 29 rows of peek#20, the state of a site; 89 minutes |
-| `20261118_recovery_mutate_occupancy` | `39f26ef` | 230 | 191 of 198 | four rows of peek#35, the machine a run records; 108 minutes on the Apple M4 Max |
+| `20261117_02_recovery_mutate_occupancy` | `a89daa1` | 224 | 187 of 196 | 27 rows of peek#20, the state of a site; 89 minutes |
+| `20261118_recovery_mutate_occupancy` | `39f26ef` | 230 | 191 of 198 | four rows of peek#35, the machine a run records, and two of peek#20's added after the run above; 108 minutes on the Apple M4 Max |
 | `20261118_02_recovery_mutate_occupancy` | `b7b5038` | 232 | 193 of 200 | six rows of peek#21 on its branch; 3 hours 29 minutes on the Apple M1 Max beside other work |
 | `20261120_recovery_mutate_occupancy` | `7cf4d3e` | 236 | 195 of 202 | peek#35's and peek#21's rows together; 122 minutes on the Apple M4 Max |
 | `20261118_recovery_mutate_multiscale` | `801745d` | 323 | 263 of 272 | 97 rows of peek#11; 187 minutes. Its rows run by id first, at `e87e84e`, found one unnoticed (`ms-state-inputs-own`) and one test no row could turn red, which was replaced |
 | `20261121_recovery_mutate_multiscale` | `5ae5bc9` | 338 | 275 of 284 | peek#21's branch and peek#11's together, and five rows for the multi-scale check that does not apply; 211 minutes |
 | `20261122_i12_recovery_mutate_removal` | `22c0a06` | 388 | 316 of 328 | 50 rows of peek#12; 3 hours 37 minutes. Two rows added after it, run by id at `088255d` (`20261122_i12_02_…`) |
 | `20261122_i13_recovery_mutate_overlap` | `910b471` | 466 | 374 of 387 | 76 rows of peek#13; 4 hours 7 minutes |
-| `20261123_i14_recovery_mutate_richness` | `115ab9c` | 536 | 420 of 436 | 71 rows of peek#14, 70 in this run; 4 hours 10 minutes. Two tests had no reason to be left green and each got a row, with one more, run by id at `51552a4` |
+| `20261123_i14_recovery_mutate_richness` | `115ab9c` | 536 | 420 of 436 | 71 rows of peek#14, 70 in this run; 4 hours 10 minutes. Two tests had no reason to be left green: a new row reaches one, and a row widened to run the bundle's tests the other, run by id at `51552a4` |
 | `20261128_i93_recovery_mutate_occupancy` | `24a3cd0` | 693 | 529 of 544 | 27 rows of peek#93; 3 hours 46 minutes at 4 workers beside another session's jobs |
 | `20261201_i8_recovery_mutate_flip` | `fb2d3ca` | 694 | 530 of 547 | the run before the flip (peek#8), with peek#70's row; 2 hours 12 minutes. Two tests of peek#94 were left green and shown red by hand at `fb2d3ca` |
 | `20261202_i109_recovery_mutate_table` | `7ff5213` | 761 | 566 of 582 | 35 rows of peek#109; 2 hours 17 minutes. Its rows run by id first, at `25b2851` (`20261202_i109_recovery_mutate_rows`): 37 of 39 noticed, and both the others once their tests were strengthened |

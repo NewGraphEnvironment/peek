@@ -18,7 +18,7 @@ What is known about peek's design, kept current. Each file is one topic, revised
 | [`recovery_removal.md`](recovery_removal.md) | Removal: the likelihood, capture that falls by pass or differs among sites, and its two goodness-of-fit statistics |
 | [`recovery_overlap.md`](recovery_overlap.md) | Activity overlap: the estimator, how its smoothing, detections floor and interval were chosen, and where it runs low |
 | [`recovery_richness.md`](recovery_richness.md) | Richness and sample coverage: the estimator, what iNEXT's intervals did, the range of sizes, and a site as the unit |
-| [`recovery_search.md`](recovery_search.md) | How the two likelihood fits search: the two starts, and the orthogonal form of a design's columns |
+| [`recovery_search.md`](recovery_search.md) | How the two occupancy fits search: the two starts, and the orthogonal form of a design's columns |
 | [`recovery_penalised.md`](recovery_penalised.md) | Occupancy fitted with a weak penalty, measured and not taken: three scales, the bootstrap interval, and how far a penalty moves one survey |
 | [`recovery_guards.md`](recovery_guards.md) | Each guard shown red: the last whole mutation run, the tests no row turns red and why, and how to read a row |
 | [`recovery_designs.csv`](recovery_designs.csv), [`recovery.csv`](recovery.csv), [`recovery_flags.csv`](recovery_flags.csv), [`recovery_gof.csv`](recovery_gof.csv), [`recovery_starts.csv`](recovery_starts.csv), [`recovery_states.csv`](recovery_states.csv) | The measurements behind the tables of the `recovery_<model>.md` files and `recovery_search.md`, written by `data-raw/recovery_run.R`. `data-raw/recovery_tables.R` rewrites the notes' tables from them |

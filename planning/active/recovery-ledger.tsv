@@ -76,7 +76,7 @@ Occupancy/A penalised fit	**The penalty.** It is a Normal(0,	kept	research/recov
 Occupancy/A penalised fit	**The three scales,** fixed before any	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
 Occupancy/A penalised fit	**The interval** is the normal approximation	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
 Occupancy/A penalised fit	**A fit flagged at a boundary	condensed	research/recovery_penalised.md	A penalised fit on simulated surveys	
-Occupancy/A penalised fit	**On `covariates`, `split` and `falling_p_by_pass` the	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**On `covariates`, `split` and `falling_p_by_pass` the	condensed	research/recovery_penalised.md	A penalised fit on simulated surveys	
 Occupancy/A penalised fit	**Two designs were added for this.**	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
 Occupancy/A penalised fit	**Checked first.** At a penalty of	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
 Occupancy/A penalised fit	The share of fits each fit	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
@@ -119,7 +119,7 @@ Multi-scale occupancy/The likelihood, and what it is held to	`goccu()` of unmark
 Multi-scale occupancy/The likelihood, and what it is held to	It is held three ways in	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
 Multi-scale occupancy/The likelihood, and what it is held to	**A loop over sites and samples**,	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
 Multi-scale occupancy/The likelihood, and what it is held to	**`goccu()` 1.5.2 at 8 samples**, on	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
-Multi-scale occupancy/The likelihood, and what it is held to	**A test at 23 samples that	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	**A test at 23 samples that	condensed	research/recovery_multiscale.md	The likelihood, and what it is held to	
 Multi-scale occupancy/The likelihood, and what it is held to	The code-check reviewers also held the	condensed	research/recovery_multiscale.md	The likelihood, and what it is held to	
 Multi-scale occupancy/The likelihood, and what it is held to	Fit time, on surveys of 39	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
 Multi-scale occupancy/The likelihood, and what it is held to	Where both ran, the coefficients agreed	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
@@ -278,6 +278,6 @@ What this does not show/What this does not show	**Richness beyond the communitie
 -	title	new	research/recovery.md	What each model is measured to do on simulated surveys
 -	title	new	research/recovery_guards.md	Each guard shown red
 -	title	new	research/recovery_multiscale_rule.md	What multi-scale occupancy's rule for a standard design rests on
--	title	new	research/recovery_search.md	How the likelihood fits search
+-	title	new	research/recovery_search.md	How the two occupancy fits search
 -	heading	new	research/recovery.md	The files
 -	heading	new	research/recovery.md	Where each old section went

@@ -17,7 +17,7 @@ sends its reader here for, is in `research/recovery_occupancy.md`, "Outside it".
 | richness and sample coverage | inside the bar on every standard design, 600 to 2,000 units; at 60 units or fewer, or with many rare species, richness can be far off | 3 and 10 | `vignettes/richness.Rmd` | [`recovery_richness.md`](recovery_richness.md) |
 
 Three parts belong to more than one model or would outgrow their model's file:
-[`recovery_search.md`](recovery_search.md) (how the two likelihood fits search),
+[`recovery_search.md`](recovery_search.md) (how the two occupancy fits search),
 [`recovery_penalised.md`](recovery_penalised.md) (occupancy fitted with a weak penalty) and
 [`recovery_guards.md`](recovery_guards.md) (each guard shown red, and the tests no mutation row
 turns red).
@@ -47,15 +47,14 @@ fitted (`research/recovery_search.md`, "Occupancy: the default start").
 - **Logged:** `data-raw/recovery_run.R` runs 2,000 of each and refuses to write if a standard
   design misses the bar or has a fit that raised an error (`recovery_refused()`). Each
   model's file holds that run's tables.
-- **Who is counted.** Every fit returned counts toward bias and coverage. A fit with no
-  interval counts as not covering, and an estimate the boundary check flags has none (#19;
-  `research/recovery_occupancy.md`, "The boundary, and what a fit reports there"). A fit that raised an error is counted apart and left out,
-  which on a standard design stops the logged run. "Among the rest" is the fits with no failed
-  check. A share of fits with a failed check is over the checks the fits ran: the
-  goodness-of-fit check is not run in recovery, since its power is measured apart, in each
-  model's file, so
-  it has no share, and each model's flags table lists it as not run, not as a check that never
-  failed.
+- **Who is counted.** Every fit returned counts toward bias and coverage. A fit with no interval
+  counts as not covering, and an estimate the boundary check flags has none (#19;
+  `research/recovery_occupancy.md`, "The boundary, and what a fit reports there"). A fit that
+  raised an error is counted apart and left out, which on a standard design stops the logged
+  run. "Among the rest" is the fits with no failed check. A share of fits with a failed check is
+  over the checks the fits ran: the goodness-of-fit check is not run in recovery, since its
+  power is measured apart, in the file of each model that has it, so it has no share, and each
+  model's flags table lists it as not run, not as a check that never failed.
 - **A count, and an estimate with no interval.** A count (removal's abundance, #12; the
   species of a richness fit, #14) is held to its bias as a share of its truth, 5%, with the
   same coverage. An estimate a fit reports with no interval (a richness fit's sample coverage)

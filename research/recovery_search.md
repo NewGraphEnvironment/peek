@@ -1,6 +1,6 @@
-# How the likelihood fits search
+# How the two occupancy fits search
 
-**Verified:** 2026-12-02 (the starts tables; the two searches counted 2026-11-27, the form measured 2026-11-25 for multi-scale occupancy and 2026-11-27 for occupancy) · **Issues:** #17 (the default start, nothing sent); #40 and #85 (the search on a design's form); #89 (the count of the two starts) · **Produced by:** `data-raw/recovery_run.R` for the two starts tables, written by `data-raw/recovery_tables.R` from `recovery_starts.csv`; `data-raw/multiscale_starts.R` for the count near a theta of 1 · **Log:** `data-raw/logs/recovery_run/*_recovery_run_occupancy.txt`, `data-raw/logs/multiscale_starts/`
+**Verified:** 2026-12-02 (the starts tables; the two searches counted 2026-11-27, the form measured 2026-11-25 for multi-scale occupancy and 2026-11-27 for occupancy) · **Issues:** #17 (the default start, nothing sent); #40 and #85 (the search on a design's form); #89 (the count of the two starts) · **Produced by:** `data-raw/recovery_run.R` for the two starts tables, written by `data-raw/recovery_tables.R` from `recovery_starts.csv`; `data-raw/multiscale_starts.R` for the count near a theta of 1 · **Log:** `data-raw/logs/recovery_run/*_recovery_run_occupancy.txt`, `*_recovery_run_multiscale.txt` beside it, `data-raw/logs/multiscale_starts/`
 
 ## Occupancy: the default start
 
@@ -137,5 +137,5 @@ model with x divided by 30); columns that repeat one another; and a covariate wh
 tiny share of its distance from zero, beside its square, which are one column to `qr()`'s
 tolerance of 1e-7 (x around 10,000 with a standard deviation of 1 is such; around 3,000 it is
 not). The last two fail the Hessian check: for occupancy, at a spread of 1e-4 of the mean all
-120 fits measured failed it, where at 1e-3 the form reaches the top. No occupancy fit was
-found short of its best with every check passing.
+120 fits measured failed it, where at 1e-3 the form reaches the top. No occupancy fit of these
+four kinds was found short of its best with every check passing.

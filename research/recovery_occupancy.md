@@ -118,16 +118,17 @@ do not flag surveys the model fits well.
   alone flags 0.766, and the optimiser's code 0.992. Detection is recovered: bias 0.000,
   coverage 0.951.
 
-  **This is the one design whose numbers are the machine's** (#35). Two machines with the same
-  R, unmarked and BLAS, an Apple M4 Max and an Apple M1 Max, and the same code and seed, give
-  the same numbers on every other design. Fitted on both and compared fit by fit
-  (`data-raw/recovery_run-fits.R`;
-  `data-raw/logs/recovery_run/20261118_recovery_run-fits_occupancy_split*.txt`), 579 of the
-  2,000 `split` fits differ in something printed: with no finite best slope the search climbs
-  until its limit of steps, and where it stands then carries every last-digit difference of
-  the steps before. The two machines differ in OS and in CPU, and which of the two matters was
-  not isolated. The comparison was made before #85 searched `split`'s design on its form, to a
-  limit of 1,000 steps, and was not made again.
+**This is the one design whose numbers are the machine's** (#35). Two machines with the same R,
+unmarked and BLAS, an Apple M4 Max and an Apple M1 Max, and the same code and seed, give the
+same numbers on every other design. Fitted on both and compared fit by fit
+(`data-raw/recovery_run-fits.R`;
+`data-raw/logs/recovery_run/20261118_recovery_run-fits_occupancy_split*.txt`), 579 of the 2,000
+`split` fits differ in something printed: with no finite best slope the search climbs until its
+limit of steps, and where it stands then carries every last-digit difference of the steps
+before. What differs in the last digits between the two machines was not isolated: the OS (macOS
+26.6.2 and 15.6.1) and the Accelerate it ships, or the CPU. The comparison was made before #85
+searched `split`'s design on its form (`research/recovery_search.md`), to a limit of 1,000
+steps, and was not made again.
 
   So the difference cannot be removed without changing how the model is fitted, and rounding
   what is written would not make two machines agree. The run records its machine instead
@@ -181,14 +182,14 @@ read one value a parameter.
   the parameter.** `predict()` holds each value it returns to the same rule. A level of a
   factor that has run away has no interval and the other levels keep theirs.
 
-The rule was the second tried: the first, a slope's standard error times the standard
-deviation of its column of the design held to 4.6, caught a continuous covariate that splits
-the sites and missed a runaway level of a factor, since a dummy column's spread falls with the
-level's share of the survey. The table and the three points under it were measured for #19,
-before #85 searched a design of two or more columns on its form, which climbs farther along a
-separation: they record why the rule was chosen, not what the fit does today.
-Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites, 100 for the quadratic); in the
-factor rows another check failed in 1 fit of 450:
+The rule was the second tried: the first, a slope's standard error times the standard deviation
+of its column of the design held to 4.6, caught a continuous covariate that splits the sites and
+missed a runaway level of a factor, since a dummy column's spread falls with the level's share
+of the survey. The table and the three points under it were measured for #19, before #85
+searched a design of two or more columns on its orthogonal form (`research/recovery_search.md`),
+which climbs farther along a separation: they record why the rule was chosen, not what the fit
+does today. Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites, 100 for the quadratic);
+in the factor rows another check failed in 1 fit of 450:
 
 | surveys | fits | first rule | headline row | rule kept |
 |---|---|---|---|---|
@@ -285,11 +286,13 @@ numbers. A site with no interval is a miss.
 - **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.995 of
   those sites have no interval, since the occupancy behind each is where the search stopped.
   Coverage reads 0 because an interval on the logit cannot hold a truth of exactly 0.
-- **Calibration adds a check, not a second measurement.** It adds the simulator's own states,
-  with no formula between, and caught nothing the bias did not on these designs. A plot of
-  sites binned by the probability given was planned and dropped: on a design with one true
-  probability the spread of the estimates across surveys is estimation error, so the plot would
-  read as miscalibration.
+- **Calibration adds a check, not a second measurement.** Where a design's truth is the
+  probability of the state the simulator drew, calibration has the bias's expectation and more
+  noise; what it adds is the simulator's own states, with no formula between. It caught nothing
+  the bias did not, on these designs. A plot of sites binned by the probability given was
+  planned and dropped: on a design with one true probability the spread of the estimates across
+  surveys is estimation error, so the sites "given 0.3" hold the species at the constant, and
+  the plot would read as miscalibration.
 
 **Which sites lose their interval.** A site with a detection never does. If the boundary check
 flags the estimate of occupancy or of detection, every site with no detection does. In any

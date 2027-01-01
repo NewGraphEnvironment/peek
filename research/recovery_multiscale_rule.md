@@ -2,6 +2,9 @@
 
 **Verified:** 2026-12-02 (the floor above occupancy 0.5; the floor's grid, the share with three samples, the range and sites that share water 2026-11-27) · **Issues:** #49 (the floor on site detection); #50 and #90 (sites that share water); #86 (the range of occupancy); #88 and #92 (the rule read on three samples a site); #102 and #109 (the floor above 0.5) · **Produced by:** `data-raw/multiscale_samples.R` for surveys at the rule's floors and the grids its answers were chosen on; `data-raw/multiscale_shared.R` for sites that share water · **Log:** `data-raw/logs/multiscale_samples/`, `data-raw/logs/multiscale_shared/`
 
+The rule itself, and the designs it admits, are in `research/recovery_multiscale.md`, "The
+designs, and the rule".
+
 ## The floor on site detection
 
 The rule's floor on site detection was 0.8 when #11's plan wrote it. No standard design sat
@@ -233,6 +236,7 @@ hard case and no row of the sample check; #90 added the two designs and changed 
   0.3 it is +0.118 and +0.070, and 2,974 and 1,220 fail one.
 - **A first measurement, kept.** `20261120_multiscale_samples_occupancy.txt` and `_02_` are the
   script before it ran on the harness, its own tally of occupancy alone, 2,000 surveys for the
-  kinds with theta 0.3: they put five samples a site with theta 0.3 inside the bar (+0.014,
-  Monte Carlo error 0.0027). At 10,000 surveys, with the states held, the miss comes with that
-  site detection and not only with two samples a site.
+  kinds with theta 0.3: they put five samples a site with theta 0.3, a site detection of 0.808,
+  inside the bar (+0.014, Monte Carlo error 0.0027), so the miss at that detection seemed to
+  come with two samples a site alone. At 10,000 surveys, with the states held, it comes with
+  five samples too.

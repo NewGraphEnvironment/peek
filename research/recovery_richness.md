@@ -66,15 +66,18 @@ It is held two ways in `tests/testthat/test-pk_fit_richness.R`:
 - **iNEXT 3.0.2:** the estimate, the standard error and the upper end are `ChaoRichness()`'s
   number for number, and the coverage is `DataInfo()`'s at its 4 decimals.
 
-Five papers were read: Chao (1987) in full, and the parts this estimate rests on of Colwell et al.
-(2012), Chao et al. (2014), Chao and Jost (2012) and Hsieh, Ma and Chao (2016). Chao et al.
-(2009), on how much sampling the estimator needs, is not in the group library and its
-publisher refused an automated read: nothing is taken from it. Appendices G and H of Chao et
-al. (2014), which hold the bootstrap and the derivations for sampling units, were not read
-either. No paper read gives a floor on sample coverage or on `Q1` and `Q2`, so the two limits
-of the sample check are ours, the first as written at the gate: an estimated coverage of at
-least 0.9, and a species detected in exactly two units where two or more were detected in
-exactly one.
+Five papers were read: Chao (1987) in full, and the parts this estimate rests on of Colwell et
+al. (2012), Chao et al. (2014), Chao and Jost (2012) and Hsieh, Ma and Chao (2016). Chao et al.
+(2009), on how much sampling the estimator needs, is not in the group library and its publisher
+refused an automated read: nothing is taken from it. Appendices G and H of Chao et al. (2014),
+which hold the bootstrap and the derivations for sampling units, were not read either. No paper
+read gives a floor on sample coverage or on `Q1` and `Q2`, so the two limits of the sample check
+are ours, the first as written at the gate: an estimated coverage of at least 0.9, and a species
+detected in exactly two units where two or more were detected in exactly one. The second was two
+rows at first, one for each count, each failing at 0; the range run showed both failing on the
+best surveys, where nothing is left to find (in every survey of 600 units and more with equal
+detection, each estimated exactly), so the check now fails only where the estimate uses its
+second form.
 
 The simulator, `pk_sim_richness()`, draws which sites hold each species and then each visit's
 detection of a species its site holds, so a unit is one visit to one site. With one visit a
@@ -98,7 +101,7 @@ that is kept (`data-raw/richness_range.R`, next section):
   two), the estimate is the species observed and the interval a short normal one, cut off
   below at the species observed, which none of the papers read gives. On the camera spread
   iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at 250, 0.825 at
-  600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the third branch.
+  600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the third branch (on 400 surveys).
 - **The estimate is no lower bound from about 150 units.** Its mean is 2 to 4% above the truth
   from 150 to 1,000 units of the camera spread, by up to 12 Monte Carlo errors: it divides by
   the number of species detected in exactly two units, which is small there.
@@ -178,14 +181,14 @@ size run. The camera spread chooses; the other three are reported.
 | `even` | 2000 | 30 | 30.0 | 30.00 | 0.0000 | 0.0000 | 1.000 | 0.0000 | 1.000 | 0.0000 | yes | 0.000 | 0.000 |
 <!-- end table -->
 
-**It chose 600 to 2,000 units** (`data-raw/logs/richness_range/20261123_i14_*`), on the M1
-Max and again on the M4 Max. The floor's cell is 3.5 Monte Carlo errors inside on the mean
-and 10 on the interval. At 400 units the mean is 4.2% above the truth: inside the bar, and
-half an error short of the two to spare (0.0420 + 2 x 0.0052 = 0.0524), so 400 is outside
-and the sizes below it do not count, though 150 and 250 are each inside on their own. **Not
-taken, and the owner's alone to take:** a floor of 150, which the rule gives only if 400 is
-let in. Read with no errors to spare the floor is 100. Either changes a rule written before
-its run.
+**It chose 600 to 2,000 units** (`data-raw/logs/richness_range/20261123_i14_*`), on the M1 Max
+and again on the M4 Max. The floor's cell is 3.5 Monte Carlo errors inside on the mean and 10 on
+the interval. At 400 units the mean is 4.2% above the truth: inside the bar, and half an error
+short of the two to spare (0.0420 + 2 x 0.0052 = 0.0524), so 400 is outside and the sizes below
+it do not count, though 150 and 250 are each inside on their own. The exploratory runs before it
+had pointed to a floor of about 150, and the owner was told so with the result. **Not taken, and
+the owner's alone to take:** a floor of 150, which the rule gives only if 400 is let in. Read
+with no errors to spare the floor is 100. Either changes a rule written before its run.
 
 The second camera spread (62 species, 20 of them at 0.001) is inside from 400 units, so with
 both spreads choosing, as the owner was offered at the gate of the rule, the floor is still

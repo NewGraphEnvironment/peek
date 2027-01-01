@@ -32,14 +32,14 @@ It is held three ways in `tests/testthat/test-pk_fit_multiscale.R`:
   coefficients to 1e-3 and the standard errors to 1e-2. Two optimisers stop at slightly
   different places; the likelihood is one function.
 - **A test at 23 samples that skips** unless the installed unmarked is newer than 1.5.2, since
-  1.5.2 cannot run it. unmarked's development version has the product form (read 2026-11-16);
-  no release did on 2026-11-18. The test has not run, and cannot be shown red until one does.
-  The mutation script names it in `expected_skips`, and it is on the list of tests no row
-  turned red for that reason.
+  1.5.2 cannot run it. unmarked's development version has the product form (read 2026-11-16); no
+  release did on 2026-11-18. The test has not run, and cannot be shown red until one does. The
+  mutation script names it in `expected_skips`, and it is on the list of tests no row turned red
+  (`research/recovery_guards.md`) for that reason.
 
-The likelihood and both state tables were also held to a full enumeration of every site state
-and sample pattern, and the gradient to `numDeriv` (2e-9); the reports are in #11's archive
-under `planning/archive/`.
+In review at #11, by probes no test repeats, the likelihood and both state tables were also held
+to a full enumeration of every site state and sample pattern, and the gradient to `numDeriv`
+(2e-9); the reviewers' reports are in #11's archive under `planning/archive/`.
 
 Fit time, on surveys of 39 sites and 6 replicates drawn from the `goby_like` design's values
 (`data-raw/logs/multiscale_time/20261118_multiscale_time_goccu.txt`, at `445f2ec`; peek's time
@@ -162,10 +162,9 @@ Every quantity on every standard design meets the bar. The largest bias is +0.00
 check among the ten run (eleven with the covariate).
 
 `stop_after_positive` runs a sample's replicates only to its first positive. What is skipped
-depends only on what earlier replicates showed, so the likelihood of what was run is the
-model's own, and the estimates are as sound as with every replicate run: biases of +0.000,
-+0.004 and +0.003, coverage 0.949 or more. Measured for this model here, and for occupancy
-apart from this (`research/recovery_occupancy.md`).
+depends only on what earlier replicates showed, so the likelihood of what was run is the model's
+own, and the estimates are as sound as with every replicate run: biases of +0.000, +0.004 and
++0.003, coverage 0.949 or more. Measured for this model here, and for occupancy in #18's review.
 
 ## Outside it
 

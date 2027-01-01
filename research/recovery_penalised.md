@@ -33,17 +33,17 @@ unpenalised fits reproduce
   coverage under a penalty that takes those fits off the edge: on `low_p`, 0.635 against 0.916
   at sd 10.
 - **On `covariates`, `split` and `falling_p_by_pass` the penalty acts on the form's
-  coefficients** (owner, 2026-11-28, #70), since #85 `pk_fit_occupancy()` searches each design of
-  two or more independent columns on its form and occuPEN stands in for `occu()` there. The form's
-  covariate columns are centred with a mean square of 1, so an sd of 1, and its intercept is the
-  logit at the covariates' means; for a factor such as the passes, at the mean of its dummy
-  columns, which is no one pass. BDA3 sets its scale of 2.5 on inputs centred and scaled to an sd
-  of 0.5 (p. 415), so sd 2.5 on the form's columns is BDA3's scale on an input of sd 1, the same as
-  sd 5 on BDA3's inputs: about half as strong. A rescaling or a shift of a covariate leaves the
-  form, and so the penalised fit, where it was (`tests/testthat/test-penalty-units.R`); on the
-  columns as written it would not. Measured on the form, 34 of these three designs' 40 rows
-  moved, ML rows among them (now `recovery.csv`'s since #93); none of the other designs' 84 rows
-  did.
+  coefficients** (owner, 2026-11-28, #70), since #85 `pk_fit_occupancy()` searches each design
+  of two or more independent columns on its form and occuPEN stands in for `occu()` there. The
+  form's covariate columns are centred with a mean square of 1, so an sd of 1, and its intercept
+  is the logit at the covariates' means; for a factor such as the passes, at the mean of its
+  dummy columns, which is no one pass. BDA3 sets its scale of 2.5 on inputs centred and scaled
+  to an sd of 0.5 (p. 415), so sd 2.5 on the form's columns is BDA3's scale on an input of sd 1,
+  the same as sd 5 on BDA3's inputs: about half as strong. A rescaling or a shift of a covariate
+  leaves the form, and so the penalised fit, where it was
+  (`tests/testthat/test-penalty-units.R`); on the columns as written it would not. Against the
+  run before it, on the columns as written, 34 of these three designs' 40 rows moved, ML rows
+  among them (now `recovery.csv`'s since #93); none of the other designs' 84 rows did.
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every

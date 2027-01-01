@@ -82,10 +82,10 @@ refusals, are each shown red by hand when written. Where some are recorded, unde
 
 ## How to read a row
 
-- **A row that edits a file a bundle's digest reads also turns the digest test red**, so it is
-  read by its `red:` lines, which must name the test it is for: the row for the machine a run
-  records (#35), the two for the floor on site detection (#68) and the one that holds richness's
-  coverage against 1 (#14) are such.
+- **A row that names a bundle's tests and edits a file its digest reads also turns the digest
+  test red**, so it is read by its `red:` lines, which must name the test it is for: among them
+  the row for the machine a run records (#35), the two for the floor on site detection (#68) and
+  the one that holds richness's coverage against 1 (#14).
 - **The recovery tests' floor is 0.90**, so a 90% interval returned as a 95% one is noticed by
   the tests that compare an interval with `unmarked`'s, and not by the recovery tests.
 - **Six of #2's rows go red on a message's wording**: a later line refuses the same input in
