@@ -37,7 +37,8 @@ Suggests:
     overlap,
     rmarkdown,
     testthat (>= 3.2.0),
-    unmarked
+    unmarked,
+    xml2
 VignetteBuilder: knitr
 Remotes:
     NewGraphEnvironment/knowledge

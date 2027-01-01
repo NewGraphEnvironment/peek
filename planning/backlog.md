@@ -248,7 +248,8 @@ design and logged runs of its own; and #139 waits on the owner's choice among th
 text, which costs no logged run, to a term in the fit, which needs a design and logged runs · the research check flagged `research/recovery.md` (24,282 words, #65),
 `research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md` (3,221), both as at
 earlier passes, and, for the first time, `research/lessons_results.md` (3,069, 69 over the line since move 20 added
-to it): recorded here, no issue filed · no closure proposed · this pass is #176.
+to it): recorded here, no issue filed · no closure proposed · this pass is #176. Since this pass, #28's plan gate (2027-01-01) split
+the weir and the underwater camera trap out of move 24 as #193 and #194; neither is placed in this file.
 
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.

@@ -127,6 +127,26 @@ count of a second with one picture. The report counts
 effort in whole dates, so the reader's effort is 0.16 to 1.57 days less a deployment where the
 bundle writes real times, and one second less where it writes dates.
 
+### A Darwin Core archive (baited video)
+
+Read by `pk_records_dwca()` (#28) from an archive as unzipped: the files its `meta.xml` names, which
+says what each column is. Two published archives of baited video shaped it: one whose core is its
+occurrences, and one with an event file and its occurrences as an extension.
+
+| column | from |
+|---|---|
+| `survey` | the dataset's name, given by the caller |
+| `site` | `decimalLongitude` and `decimalLatitude`, in full, as `longitude_latitude`; other terms where the caller names them; an event with neither is its own site, named by its visit |
+| `visit` | the event: `eventID`, other terms joined by `:`, or a function of the occurrences |
+| `replicate` | `NA` |
+| `start`, `end` | `eventDate`, a date alone running to its last second; where each record has its own (`dates = "record"`), the event file's interval or else the first and last of the event's records; moved to UTC by the offset |
+| `effort`, `effort_unit` | `sampleSizeValue` and `sampleSizeUnit`, where both are filled |
+| `time` | `NA`, or with `dates = "record"` the record's own `eventDate` |
+| `taxon` | `scientificName`, as written |
+| `detected` | 0 where `occurrenceStatus` is `absent` or the count is 0, otherwise 1; an event with no record is one no-taxon row of 0, or `NA` if the caller says so |
+| `count` | `individualCount`, else `organismQuantity` where its type is `individuals`, added up over an event's records of a taxon |
+| `utc_offset` (beyond the table's columns) | the caller's, else the offset `eventDate` is written with; `NA` where it has none |
+
 ### Electrofishing passes
 
 Read by `pk_records_fdis()` (#26) from the files knowledge writes from the provincial export

@@ -1,8 +1,8 @@
 # The packages peek could build on: use, wrap or build
 
 **Verified:** 2026-12-17, every row measured again with flick's repo and knowledge's row (#15); what peek imports read from
-`DESCRIPTION` 2026-12-30 (#137) · **Issues:** #7 (first worked example of the dependency rule proposed in
-the conventions repo); verdicts settled at #3, #11 to #14 and #26 · **Produced by:** `data-raw/dependencies_measure.R` over
+`DESCRIPTION` 2026-12-30 (#137); xml2 measured alone 2026-12-31 (#28) · **Issues:** #7 (first worked example of the dependency rule proposed in
+the conventions repo); verdicts settled at #3, #11 to #14, #26 and #28 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261217_*` (the survey and the rule's mutation run) and
@@ -26,6 +26,15 @@ histories and simulations are our own.
 knowledge, our own, is in Suggests for the electrofishing reader (#26), which calls one of its
 functions, `knw_fdis_species()`, for the species a catch code hides. It is suggested rather than
 imported for its weight: it installs 56 packages and GDAL for that one call.
+
+xml2 is in Suggests for the Darwin Core reader (#28): an archive names its files and columns in an
+XML file, `meta.xml`, and nothing else peek uses reads XML. The verdict is to wrap it, with one
+function reading `meta.xml` and no other calling the package. Measured alone on 2026-12-31 it
+installs 2 packages and passes every clause but one: CRAN's checks show an ERROR on one of 13
+machines, the development version of R on Windows, where it did not install
+(`data-raw/logs/dependencies_measure/20261231_i28_dependencies_measure_xml2.txt`). Its row joins
+`dependencies.csv` and the tables at the next full survey, since every row there is measured on one
+day, so the counts below leave it out.
 
 The rule below bars 22 of the 48 packages measured from being used directly; its table says
 which. None that peek takes or wraps is among them, and each of the three marked "use" passed

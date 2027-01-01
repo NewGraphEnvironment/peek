@@ -74,7 +74,7 @@ Mechanism, decided in this plan (one line of why each):
    `individuals`, else `NA`; the zero test of 7 reads the same field. Rows of one taxon in one event
    (and one instant, with `"record"`) are added: each Darwin Core record is a different set of
    animals. One unknown count makes the sum `NA`.
-9. **An event row with no occurrence is a visit that found nothing** (open decision 4). The match is
+9. **An event row with no occurrence is a visit that found nothing** (18). The match is
    on the event's id **and** its date where both files hold one. An event that is another's
    `parentEventID` and has no occurrence of its own is not a visit; one with occurrences is *(G1)*.
 10. **`drop` names visits to leave out** (one archive has two called "failed"); each must exist, and
@@ -110,32 +110,22 @@ Mechanism, decided in this plan (one line of why each):
     core is neither Event nor Occurrence, stops the read. Extensions other than Occurrence are not
     read, and the checks name them.
 
-## Open decisions
+Owner, 2027-01-01 (the plan gate, as #28's body holds them):
 
-1. **Build all three readers in one pull request, or one each?** They share no code: one reads an archive, one a CSV, one a workbook.
-   - (a) Recommended: one each. This issue keeps the archive reader, which covers both baited video sets; the weir and the underwater camera become two new issues with your 2026-11-27 decisions copied in. You review three small pull requests instead of one large one.
-   - (b) all three here. One review, about three times the size, and the archive reader waits for the other two.
-   If not answered: the build does one each, as (a).
-2. **What is the archive reader called?** The name is what people type, and changing it later breaks their scripts.
-   - (a) Recommended: `pk_records_dwca()`. It is the short name the format's own files and tools use.
-   - (b) `pk_records_darwin()`. Easier to say, but the format is not known by that word alone.
-   If not answered: it is `pk_records_dwca()`, as (a).
-3. **May the archive reader ask users to install the xml2 package?** An archive describes its own columns in an XML file, and nothing peek uses reads XML.
-   - (a) Recommended: yes, as an optional package. Only people reading these archives need it; it is on CRAN and brings two small packages with it. Any archive in the format then reads correctly.
-   - (b) no, go by each file's header line. Nothing to install, but an archive with unusual file names, or with values kept only in the XML file, is refused or misread.
-   If not answered: xml2 is optional, as (a).
-4. **When an archive lists a camera drop with no fish recorded, does that count as "no fish seen"?** One baited video set has 144 such drops beside 567 with fish, and its event list is known to have lost rows, so a few may be missing data and not empty water.
-   - (a) Recommended: yes, as peek already treats a camera with no pictures. The read reports how many there are, and one argument turns them to "unknown". Occupancy estimates come out lower than without them.
-   - (b) no, "unknown" unless the user says otherwise. No absence is ever assumed, but these drops add nothing to an estimate until the user decides.
-   If not answered: they count as no fish seen, as (a).
+15. **One reader a pull request.** This issue keeps the archive reader; the weir is #193 and the
+    underwater camera trap #194.
+16. **The reader is `pk_records_dwca()`.**
+17. **xml2 joins Suggests:** an archive without it installed stops with what to install.
+18. **A drop listed with no fish counts as no fish seen** (`empty = "none"`, the default), the checks
+    say how many there are, and `empty = "unknown"` turns them to `NA`.
 
 ## Phase 1: Settle the scope and write the mapping
 
-- [ ] Read the answers in the issue body; record them above and take them out of `## Open decisions`
-- [ ] With (a) on decision 1: file the weir issue and the underwater camera issue from the drafts in `findings.md`, label them as #28 is, and edit #28's title and body to the archive reader, linking both
-- [ ] `planning/backlog.md`: name both new issues in a `**Verified:**` paragraph only, so the next sweep places them
-- [ ] With (a) on decision 3: measure xml2 alone, with `DEPENDENCIES_ONLY=xml2` **and** `DEPENDENCIES_OUT` set to a scratch directory, since without the second the script replaces the whole survey with one row *(review G8)*. Add its row (role `reading`) to `data-raw/dependencies_candidates.csv` and `research/dependencies.csv`, its verdict ("wrap", as it is in Suggests) to `data-raw/dependencies_tables.py`, rebuild the tables, correct the counts in `research/dependencies.md`'s prose, commit the log. Then `Suggests` in `DESCRIPTION`
-- [ ] `research/records.md`: "A Darwin Core archive (baited video)", the column table by the decisions above
+- [x] Read the answers in the issue body; record them above (15 to 18)
+- [x] File the weir issue (#193) and the underwater camera issue (#194) from the drafts in `findings.md`, and edit #28's title and body to the archive reader, linking both
+- [x] `planning/backlog.md`: name both new issues in a `**Verified:**` paragraph only, so the next sweep places them
+- [x] Measure xml2 alone, `DEPENDENCIES_OUT` set to a scratch directory *(review G8)*; its row in `data-raw/dependencies_candidates.csv`, its log, its verdict ("wrap") in `research/dependencies.md`'s prose, and `Suggests` in `DESCRIPTION`. *Corrected at the build:* no row in `research/dependencies.csv` or the tables until the next full survey, as #26 did for knowledge, since the survey's check refuses rows measured on two days
+- [x] `research/records.md`: "A Darwin Core archive (baited video)", the column table by the decisions above
 
 ## Phase 2: Tests first
 
