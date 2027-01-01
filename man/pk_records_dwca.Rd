@@ -119,7 +119,9 @@ With \code{dates = "event"} the date is the event's: \code{start} and \code{end}
 \code{time}. With \code{dates = "record"} each record's \code{eventDate} is the instant it was seen, its
 \code{time}; \code{start} and \code{end} are then the event row's, or where no row dates the event the first
 and last of its records, so the event ran for that long at least. A time is as wide as it is
-written: a record at 10:20:30 is in an event that ended at 10:20, whose \code{end} it then is.
+written: a record at 10:20:30 is in an event that ended at 10:20, whose \code{end} it then is. An event
+row that gives only when its event began is read as the whole event, so a later record of it stops
+the read: nothing tells it from another event's record under the same id.
 
 Times are moved to UTC by the offset each is written with. \strong{Some archives write \code{Z}, which says
 UTC, on a local clock's time.} The check \code{time_offset_longitude} finds events whose offset is

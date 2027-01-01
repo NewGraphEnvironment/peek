@@ -118,6 +118,9 @@ Owner, 2027-01-01 (the plan gate, as #28's body holds them):
 17. **xml2 joins Suggests:** an archive without it installed stops with what to install.
 18. **A drop listed with no fish counts as no fish seen** (`empty = "none"`, the default), the checks
     say how many there are, and `empty = "unknown"` turns them to `NA`.
+19. **An event row with one time is that long** (owner, 2027-01-01, after review round 5). With `dates = "record"`, a row
+    that gives only when a drop began refuses its later records, and the help page says so: an id another campaign used
+    again looks the same, and one of the two published archives has 3,261 such records.
 
 ## Phase 1: Settle the scope and write the mapping
 

@@ -205,6 +205,10 @@ test_that("an event dated to the minute holds its records to the second, and is 
     expect_identical(x$time[1], utc("2020-03-01 00:20:30"), info = to)
     expect_identical(x$end[1], utc("2020-03-01 00:20:30"), info = to)
   }
+  expect_error(
+    read_dwca(o, dwca_set(dwca_events(), 1, eventDate = "2020-03-01T10:00+10"), dates = "record"),
+    "in event A, dated 2020-03-01T10:00\\+10\\). An event row with one time is that long"
+  )
   for (to in c("2020-03-01T10:19+10", "2020-03-01T10:20:29+10", "2020-03-01T10:20:29.5+10")) {
     expect_error(read_dwca(o, dwca_set(dwca_events(), 1, eventDate = to), dates = "record"), "dated outside", info = to)
   }

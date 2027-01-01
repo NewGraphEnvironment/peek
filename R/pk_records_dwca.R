@@ -67,7 +67,9 @@
 #' `time`. With `dates = "record"` each record's `eventDate` is the instant it was seen, its
 #' `time`; `start` and `end` are then the event row's, or where no row dates the event the first
 #' and last of its records, so the event ran for that long at least. A time is as wide as it is
-#' written: a record at 10:20:30 is in an event that ended at 10:20, whose `end` it then is.
+#' written: a record at 10:20:30 is in an event that ended at 10:20, whose `end` it then is. An event
+#' row that gives only when its event began is read as the whole event, so a later record of it stops
+#' the read: nothing tells it from another event's record under the same id.
 #'
 #' Times are moved to UTC by the offset each is written with. **Some archives write `Z`, which says
 #' UTC, on a local clock's time.** The check `time_offset_longitude` finds events whose offset is
@@ -587,7 +589,9 @@ dwca_when <- function(line, k, visit, dates, offset) {
     if (any(outside)) {
       dwca_abort(dwca_n(sum(outside), "record is", "records are"), " dated outside ",
                  if (sum(outside) == 1) "its event's" else "their events'", " `eventDate`, for example ",
-                 dwca_line_id(line, outside), " (", line$own[outside][1], " in event ", line$visit[outside][1], ").")
+                 dwca_line_id(line, outside), " (", line$own[outside][1], " in event ", line$visit[outside][1],
+                 ", dated ", line$frame[outside][1], "). An event row with one time is that long, even if it means ",
+                 "when the event began.")
     }
     first <- dwca_edge(own$start, k, n, min)
     last <- dwca_edge(own$end, k, n, max)
