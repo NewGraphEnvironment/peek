@@ -182,8 +182,7 @@ park), multi-scale's 2,759, overlap's 2,995.
   number of replicates run, and sums the expected counts over the same samples: no site is in the
   table. Run: on a survey of 40 sites, 5 samples and 6 replicates fitted with one value each, the
   statistic was 1.982111, and 1.982111 with the 200 samples dealt to other sites at random (the
-  survey drawn after `set.seed(3)`; the probe's script is not kept, and rounds 1 to 3 of the review
-  each showed the same on a survey of their own); with
+  survey drawn after `set.seed(3)`; the probe's script is not kept); with
   replicates 4 to 6 not run at half the sites, 3.510723 both ways when samples were dealt within
   each number run.
 - The sentence is scoped to a fit that gives every site one value, and to the surveys measured:
@@ -295,7 +294,7 @@ for `#81`, `#83`, "outside the books", "help pages", "question it file" and six,
 |---|---|---|---|
 | `R/pk_diag_gof.R`, `R/pk_fit_multiscale.R`, their `man/` pages, `NEWS.md` | the check does not see DNA likelier in some sites' samples where the fit gives every site one value; the statistic counts over all the sites together; measured on equal samples and replicates; failed no more often | `multiscale_chisq()` run both ways; `research/recovery_gof.csv` | written |
 | the pattern's header | three rows read again on 2027-01-01; #83 answered by the owner that day | the rows; #177's body | changed |
-| the pattern's header, "... are what is open" | cut. It listed the issues open about the file, and was found short twice: round 1 of the review found #33 in it, closed since 2026-11-29; its rewording named #38 and #107, and round 2 found #182 open and not in it. A list of what is open is GitHub's to give | GitHub, asked at each round that found it short (`review-round1.md` to `review-round4.md` hold what each saw). No list is kept here: round 4 found the one this cell held short too, of an issue filed twenty minutes before | cut in round 2, and its list here cut in round 4 |
+| the pattern's header, "... are what is open" | cut. It listed the issues open about the file, and was found short twice: round 1 of the review found #33 in it, closed since 2026-11-29; its rewording named #38 and #107, and round 2 found #182 open and not in it. A list of what is open is GitHub's to give | GitHub, asked at each round that found it short (`review-round1.md` to `review-round4.md` hold what each saw). No list is kept here: round 4 found the one this cell held short too | cut in round 2, and its list here cut in round 4 |
 | the pattern's two part headings, "Is not detected the same as absent?" and "Is the bar a fair test of a fit?" | the chapters each part cites | a script that lists the chapters each part's body cites beside the ones its heading names, over the three files this branch touched; quotes' pages by hand (p. 9 is ch. 1, p. 555 ch. 17) | changed in round 1 of the review |
 | the pattern's "In brief" | "Ten more rows differ ... none of those ten" | the check: differs 10, differs by design 4 | changed from nine |
 | the pattern's "In brief", "Six rows did" and "What should change", "Six rows were" | the rows that should change after #18 | not a count of verdicts today | kept |
@@ -339,8 +338,7 @@ below, taken once its last fix was committed.
 
 ## After the review (2027-01-01)
 
-Written before the review's last round, so that round reads it; each line names the commit it
-was measured at.
+Written before the review's fifth round, so that round read it.
 
 - **The second merge.** Origin's default branch moved to 0.12.0 while the review ran, and was
   merged at `48dd47b`. `NEWS.md` conflicted: the development section sits above `# peek 0.12.0`,
@@ -374,7 +372,7 @@ was measured at.
 - **`data-raw/references_check.R`** was not run: no row of `research/references.csv` changed its
   page or its quote (three rows changed a line number in their claim).
 - **The public-text scan** (`data-raw/public_scan.py --only tree`, the terms rebuilt outside the
-  repository) at `e346474` and at origin's default branch, side by side: the counts by kind are
+  repository) at `e346474` and at origin's default branch as it was then, `0821878`, side by side: the counts by kind are
   the same, and no kind has a file on the branch that the default branch lacks.
 - **Words outside tables** at `e346474`: the pattern's 5,345 (4,865 at the merge-base, so up
   480); multi-scale's 2,848; overlap's 2,998.
