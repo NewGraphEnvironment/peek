@@ -141,9 +141,9 @@ hold(len(quotes) == int(re.search(r"n_quotes <- (\d+)L", entry).group(1)), "the 
 # written since is credited by what is recorded, not by its round: a page I printed whole and read again for a
 # fix (AGAIN, each recorded in the read's findings under its round), or a clause that cites the page and is word
 # for word the one round 1b's reader read. A changed clause on a page not read again stops the run.
-AGAIN = {
-    ("BDA3", 211): "round 1's", ("BDA3", 349): "round 1's", ("BDA3", 350): "round 1's",
-    ("BDA3", 233): "round 3's",
+AGAIN = {   # the round of the read, and the commit that holds the words written from it
+    ("BDA3", 211): ("round 1's", "f6f42de"), ("BDA3", 349): ("round 1's", "f6f42de"), ("BDA3", 350): ("round 1's", "f6f42de"),
+    ("BDA3", 233): ("round 3's", "4e16a37"),
 }
 one_cite = re.compile(r"(Rethinking|BDA3) ch\. [0-9]+, pp?\. ([0-9]+)(?:-([0-9]+))?|\((mcelreath2020StatisticalRethinking|gelman_etal2013Bayesiandata), pp?\. ([0-9]+)\)")
 
@@ -154,8 +154,8 @@ def clauses(text):
     out, last = [], 0
     for m in one_cite.finditer(text):
         pre = text[last:m.start()]
-        cut = max(pre.rfind(". "), pre.rfind("; "), pre.rfind(": "))
-        clause = (pre[cut + 2:] if cut >= 0 else pre).lstrip(");,. ") + m.group(0)
+        cut = pre.rfind(". ")   # the whole sentence up to the citation: a colon or a semicolon does not end it
+        clause = (pre[cut + 2:] if cut >= 0 else pre).lstrip(");,.:; ") + m.group(0)
         if m.group(1):
             pages = {(m.group(1), n) for n in range(int(m.group(2)), int(m.group(3) or m.group(2)) + 1)}
         else:
@@ -172,8 +172,8 @@ def prov(f, text, st):
         for pg in pages:
             if st == 1 or clause in at[(ROUNDS[0][0], f)]:
                 held.add(pg)
-            elif pg in AGAIN:
-                again.setdefault(AGAIN[pg], set()).add(pg)
+            elif pg in AGAIN and clause in at[(AGAIN[pg][1], f)]:
+                again.setdefault(AGAIN[pg][0], set()).add(pg)
             else:
                 problems.append(f"{pg[0]} p. {pg[1]} is cited in words changed since round 1b's reader read it, and no read of it again is recorded: {clause[-110:]}")
     name = lambda ps: ", ".join(f"{b_} p. {n}" for b_, n in sorted(ps))
@@ -387,8 +387,9 @@ ov_pattern = re.findall(r"\"(\w+)\"", re.search(r"  pattern <- c\((.*?)\n  \)", 
 ov_read = [k for k in SHARED_READ if k not in ("bar_count", "bar_point", "backend_version")]
 ov_none = SHARED_NONE + ["bar_count", "bar_point", "backend_version"]
 ov_flat = " ".join(open(OV, encoding="utf-8").read().split())
-hold(len(ov_pattern) == 11 and len(ov_read) == 14 and len(ov_none) == 7 and not (set(ov_pattern) & set(ov_read + ov_none))
-     and 60 - 11 - 14 - 7 == 28, "the sorting for an overlap fit")
+ov_rest = [k for k in pattern_ids if k not in set(ov_pattern + ov_read + ov_none)]
+hold(len(ov_pattern) == 11 and set(ov_pattern) <= set(pattern_ids) and len(ov_read) == 14 and len(ov_none) == 7
+     and not (set(ov_pattern) & set(ov_read + ov_none)) and len(ov_rest) == 28, f"the sorting for an overlap fit: {len(ov_rest)} left")
 for phrase in ("Of the pattern's 60 rows, 11 are made again", "Fourteen are made in code every model shares", "Seven are shared with nothing to read",
                "The other 28 have nothing to hold"):
     hold(ov_flat.count(phrase) == 1, f"the overlap file does not have, once: {phrase}")
@@ -427,9 +428,17 @@ WORDS = [
     ("The three standard designs are the choosing spread at 600, 1,000 and 2,000 units",
      all(f'"camera", {n}),' in code for n in (600, 1000, 2000)) and len(standard) == 3),
     ("And a fit can pass both checks while its estimate is half the community", True),
+    ("Inside the range the fits the second check flags do run higher than the rest", all(a_ > b_ for a_, b_ in zip(flagged, rest))),
+    ("With 15 units the fits that pass both checks are further from the truth than all fits are", abs(float(fu["bias_rest"])) > abs(float(fu["bias"]))),
+    ("Two break the independence of units", len(visits_again) == 2),
+    ("Two designs break this on purpose", len(visits_again) == 2),
+    ("the two designs that visit sites again are read at this one", len(visits_again) == 2),
+    ("The range run holds three other spreads, which chose nothing", len(F["spreads"].split(",")) - 1 == 3),
+    ("Three more spreads are run and choose nothing", len(F["spreads"].split(",")) - 1 == 3),
+    ("but for one that is a whole line of its file five times", open("R/recovery-richness.R", encoding="utf-8").read().split("\n").count("  list(") == 5),
     ("with 30 species each detected in two of 200 units and five in twenty, it runs from 35 to 43.5 with both checks passing",
      F["none_added.wide"] == "35,35,43.547" and F["none_added.wide.checks_pass"] == "TRUE"),
-    ("a test holds the first form's between Chao's (1987) by the units' factor and by its square",
+    ("a test holds the first form's variance between the same expression with no factor for the units, by that factor and by its square",
      "expect_true(est$se^2 < plain * 19 / 20 && est$se^2 > plain * (19 / 20)^2)" in open("tests/testthat/test-pk_fit_richness.R", encoding="utf-8").read()),
 ]
 for phrase, fact in WORDS:
@@ -532,7 +541,7 @@ E = [
  ("The bar is such an evaluation, at the sizes a survey has", "the designs' sizes are 15 to 2,000 units (`R/recovery-richness.R`); the bar is `recovery_bar`"),
  ("It is the bar a count from a model meets, with one test fewer", lambda st: "richness's rows have `scale` `count`, as removal's abundance has; the goodness-of-fit row is not run (`gof_none`; " + RUN + "); " + prov(f_unit, text_unit, st)),
  ("A fit comes back with its goodness-of-fit row and three convergence rows not run", RUN + ": six checks, `gof` and the three convergence rows not run; each with its reason by the check's small fit and round 1's reader"),
- ("What stands in for trust in the package is a second derivation", "written again at round 3, when round 3's reader found the variance in the tests is iNEXT's own arrangement and no paper's: the code of `chao2_by_hand()`, and the test's assertion that the fit's variance lies between Chao's by the units' factor and by its square (held here to the test's line)"),
+ ("What stands in for trust in the package is a second derivation", "written again at round 3, and at round 4 when its reader found the second form of coverage is iNEXT's too: which is a paper's is the rows of `research/references.csv` (the two forms of the estimate, the log-normal interval, coverage with a species in exactly two units), and the rest is the code of the tests' by-hand functions"),
  ("The book asks the same of a gradient programmed by hand", lambda st: prov(f_unit, text_unit, st)),
  # ---- never seen
  ("### Is counting what was never seen in the books?", "a heading; counted here: the chapters it names are the chapters its part cites"),
@@ -663,18 +672,18 @@ ROW_NOTE = {
  "estimator_no_model": "`richness_core()` computes both estimates from the number of units that detected each species; `loglik` and `aic` are `NA` (" + RUN + "); the plan of #14 approved 2026-11-23",
  "unseen_counted": "the three forms " + RUN + " (the third form's condition restored at round 1 from the code); the exercise written again at round 1 from the page",
  "undetected_species": "a row of zeros changes nothing (Phase 2's run); the simulator's truth counts species with some chance of detection",
- "wrapped_package": "the three calls are the row's anchors; iNEXT's 3 and 4 decimals " + RUN + "; what the tests write out is read from their code (`chao2_by_hand()`, `coverage_by_hand()`, `no_trace_by_hand()`), and the papers' formulas are the rows of `research/references.csv`; the sentence on the variance written again at round 3 from the test's own assertion, held here to its line",
+ "wrapped_package": "the three calls are the row's anchors; iNEXT's 3 and 4 decimals " + RUN + "; what the tests write out is read from their code (`chao2_by_hand()`, `coverage_by_hand()`, `no_trace_by_hand()`), and the papers' formulas are the rows of `research/references.csv`; the sentence on the variance written again at round 3 from the test's own assertion, held here to its line, and at round 4 without the paper's name, which in the repository is the test's comment alone (round 4's reader read the paper and found the sentence true); coverage where no species is in exactly two units given to iNEXT at round 4, since `research/references.csv` has a row for the other form alone",
  "inext_version": RUN + ": `3.0.0`; `tests/testthat/test-utils.R` holds it to DESCRIPTION",
  "aic": RUN + ": `NA` and `NA`",
  "convergence_none": RUN + ": the three rows not run",
  "gof_none": "the fit asks for 1 simulated survey (its second anchor); `nsim = 0` gives another reason (Phase 2's run, and round 1's reader); its last clause written again at round 1 from BDA3 p. 350, parts (e) and (f)",
  "interval_level": RUN + ": one lower end and three upper ends at three levels; its last clause added at round 1 and " + NUM + " over the 32 cells",
  "interval_from_observed": "the positions read are the anchor's; " + NUM + "; \"before that rounding\" written at round 2 and held as the section's sentence is (iNEXT's source in both branches that add; " + f"{sweep[1]:,} of {sweep[0]:,}" + " by the papers' form, " + RUN + "; the lower end iNEXT returns is the species observed where the estimate adds 0.02); what is a whole number written again at round 3 (" + RUN + ": an estimate of 5 where none is added); the help's sentence is at the fit's help, and #187 has it since round 3",
- "interval_none_added": RUN + ": the estimate is the species observed in both cases; its clause on iNEXT's lower end written again at round 1 from a run (at the species observed at a level of 0.5); the centre written again at round 3 from the code of the tests' `no_trace_by_hand()`, when round 3's reader found \"short\" and \"a little above\" true of the surveys run and not in general; the survey of 35 species " + RUN + "; the help's words are at the fit's help, and #187 has them since round 3",
+ "interval_none_added": RUN + ": the estimate is the species observed in both cases; its clause on iNEXT's lower end written again at round 1 from a run (at the species observed at a level of 0.5); the centre written again at round 3 from the code of the tests' `no_trace_by_hand()`, when round 3's reader found \"short\" and \"a little above\" true of the surveys run and not in general; a clause on when the formula gives them was found short at round 4 and cut; the survey of 35 species " + RUN + "; the help's words are at the fit's help, and #187 has them since round 3",
  "interval_missing": RUN + ": 16 of 4,000 from the seed and the draws the findings record, none with a species in exactly one unit; no cell of the range run has a fit with no interval",
  "coverage_no_interval": NUM + "; decision 20 of " + P14,
  "sample_checks": RUN + ": the two floors; " + NUM + "; the floors at the gate by decision 14 of #14's plan (round 1's reader)",
- "check_changed": "the anchor's condition; the change is " + ORDER,
+ "check_changed": "the anchor's condition; that the row was two rows at first, and why it changed, is decision 27 of " + P14 + "; the change is " + ORDER,
  "lower_bound": "the bound's bar and its withdrawal are decisions 7 and 19 of " + P14 + "; " + NUM,
  "standard_rule": RUN + ": 600, 2,000 and 1 visit",
  "range_rule": RUN + " for what the run was given; " + NUM + " for the floor's margins; the prototype, the exploratory runs and the floor of 150 left to the owner are " + P14,
@@ -686,14 +695,14 @@ ROW_NOTE = {
  "second_truth": "the anchor's closed form; `richness_sites` in the simulator's truth",
  "units_not_independent": NUM + ": `repeat_visits` meets the bar, `repeat_few` does not",
  "unit_is_visit": NUM + " from the bundle (the standard deviation put in at round 1, when round 1's reader found the root mean square error offered for the spread; the root mean square error cut at round 2, found short a second time); the verdict changed at round 1 from aligned to differs, on BDA3 p. 211 read again",
- "hard_designs": "counted here in the code: ten hard designs, two with sites visited again; " + NUM,
+ "hard_designs": "counted here in the code: ten hard designs, two with sites visited again; " + NUM + "; that none has units of two kinds, a misnamed detection or a changing community is the simulator's code, which draws each species apart and every unit alike (row `sim_limits`), and the ten designs' lines, which change only units, visits and the spread",
  "hard_case_measured": "the anchor's assertion against `at_sites`",
  "recovery_live": "the anchor's 1,000 and its seed, which is not the logged run's; " + RUN + ": a fit leaves the seed as it was",
  "recovery_false_alarm": NUM + "; the limit-0 line is a whole line of its file four times (Phase 3's count)",
  "unflagged_worse": NUM,
  "sim_truth": "the simulator's formals and its truth list (the anchors); the check holds the two defaults",
  "sim_limits": "the anchors: one draw for each species at each site, and the refusal of a survey too large",
- "incidence_only": RUN + ": a 2, one unit and no detection each refused (its first sentences written again at round 1 from the code)",
+ "incidence_only": RUN + ": a 2, one unit and no detection each refused (its first sentences written again at round 1 from the code); the two kinds of data are iNEXT's own `datatype` values, abundance and incidence (its source's `TYPE` line)",
  "missing_visit": RUN + ": a missing value refused",
  "visits_independent": "#187; the help's sentence is the anchor",
 }
@@ -758,10 +767,12 @@ index and `CLAUDE.md`: {len(out)} units, taken from the branch's diff against it
 on words (`enumeration/sentences_list.py`), each with what it rests on and the round whose readers read it as it
 stands (`enumeration/enumeration_write.py`, which stops unless every unit has an entry and every entry is used).
 An entry is found by the words its unit opens with, so a unit changed after the last round keeps its entry and is
-marked as read by no one: the last column is what says a unit was read as it stands. The numbers the summary
-below names are computed by the script and held at every copy in the file, inside a phrase that says what each
-is of; the counts in words it names are held the same way. A number or a count it does not name is held by its
-unit's entry alone. No unit rests on a comment in the code or on the prose of `research/recovery.md` alone.
+marked as read by no one: the last column is what says a unit was read as it stands. What the script holds is
+what it names: a number given to `said()` is held at every copy in the file, inside a phrase that says what it is
+of, and a phrase of `WORDS` or of the sorting is held to be in the file once and true of what is computed. Other
+words, a count in words that no phrase holds among them, rest on their unit's entry and on the readers. No entry
+is meant to rest on a comment in the code or on the prose of `research/recovery.md` alone; round 4's reader found
+one that did, since corrected.
 
 ## What was counted and computed from the files
 
@@ -774,7 +785,8 @@ unit's entry alone. No unit rests on a comment in the code or on the prose of `r
 - From `recovery.csv` and `recovery_flags.csv`, richness's rows: 13 designs, 3 standard and 10 hard; the standard designs' means {", ".join(f"{a:.2f}%" for a in above)} above the truth; the fits `seen_twice` flags average {", ".join(f"{v:.3f}" for v in flagged)} species above it and the rest {", ".join(f"{v:.3f}" for v in rest)}; the coverage estimate's mean is within {max(gaps):.5f} of the surveys' own.
 - From the bundle of a visit against a site as the unit: coverage {F["units.repeat_visits.site.cover"]} and {F["units.repeat_few.site.cover"]} with a site, {F["units.repeat_visits.visit.cover"]} and {F["units.repeat_few.visit.cover"]} with a visit; standard deviations {u("repeat_visits", "site", "sd"):.2f} and {u("repeat_few", "site", "sd"):.2f} against {u("repeat_visits", "visit", "sd"):.2f} and {u("repeat_few", "visit", "sd"):.2f}; root mean square errors {u("repeat_visits", "site", "rmse"):.2f} and {u("repeat_few", "site", "rmse"):.2f} against {u("repeat_visits", "visit", "rmse"):.2f} and {u("repeat_few", "visit", "rmse"):.2f}.
 - Run again by `enumeration_facts.R`: the three forms of the estimate; the level moving the upper end alone; iNEXT's own lower end; a fit leaving the seed as it was; {F["no_interval.of_4000"]} of 4,000 small surveys with no interval, none with a species in exactly one unit; the four refusals; the six checks and which run; the four spreads; what the range run was given.
-- Words beside a number and counts in words, each held to what is computed: {len(WORDS)} phrases, among them the range run's surveys, sizes and spreads, the hard designs and the two that visit sites again, the spreads' species and smallest shares, what iNEXT rounds, and the sorting of the pattern's 60 rows for a richness fit (12, 17, 4 and 27) and for an overlap fit (11, 14, 7 and 28).
+- Words beside a number and counts in words, each held to what is computed: {len(WORDS)} phrases of `WORDS`, among them the range run's surveys, sizes and spreads, the hard designs and the two that visit sites again, the spreads' species and smallest shares, and what iNEXT rounds.
+- The sorting of the pattern's 60 rows, typed in the script and held to the pattern's table, each row once: 12, 17, 4 and 27 for a richness fit and 11, 14, 7 and 28 for an overlap fit, with ten phrases of the two files held to those counts.
 - iNEXT's lower end where the estimate adds a species, by the papers' log-normal form in both forms of the estimate: above the species observed in {sweep[1]:,} of {sweep[0]:,} random small surveys, each iNEXT's own to its 3 decimals, {sweep[3]} of them in the second form.
 - `constants_anchored.R`: {const_lines[-2].strip()}; {const_lines[-1].strip()}.
 - Units by the round that read them as they stand: {"; ".join(f"{by_stage[k]} {stage_words(k)}" for k in sorted(by_stage))}.

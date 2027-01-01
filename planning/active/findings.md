@@ -821,7 +821,7 @@ iNEXT's rounding breaks where little is added; "short"). Nothing under `R/` chan
 that sentence in the row misread the help, which has the condition "where iNEXT's estimate
 adds species"; it was written again from the help's lines before it was committed.
 
-In the list and its scripts (7):
+In the list and its scripts (8; one of them, on the numbers held to no words, is the limit above seen from the list's side, so 12 findings in all):
 
 - The splitter joined two sentences where the second opens "iNEXT" in lower case; it splits
   there now, the list has 191 units, and the script stops on a unit that may hold two.
@@ -857,3 +857,46 @@ its sentence on the second derivation; rows `wrapped_package`, `interval_from_ob
 `interval_none_added`; the limit on the numbers the check does not hold; "What this is not",
 shortened for length (its clause on the two rows this read added is said under "Which of the
 pattern's rows hold here?").
+
+## Phase 6, round 4 of the review (2027-01-01 UTC)
+
+One reader, in a clone named `peek` at `2b52f48`: `review-round4.md`, 9 findings, none a bug,
+all but one inside round 3's fixes. The rebuilt guard stopped on each of the ten changes round
+3 had found passing, and `stage()` and `prov()` on the commits made to try them. Each finding
+was reproduced before its fix. The loop ends here on the list, not on a clean round: the
+units written in these fixes are marked in the list as read by no one, and rest on their
+entries.
+
+- **Row `wrapped_package` and the section beside it.** "Both forms of coverage from the
+  papers' formulas" holds of one: the tests' coverage where no species is in exactly two units
+  is iNEXT's arrangement, and `research/references.csv` has a row for the other form alone.
+  "Their variance" reached coverage, which has none. Written again: which is a paper's is what
+  has a row of the references file.
+- **"between Chao's (1987) by the units' factor and by its square".** True (the reader read the
+  paper), and in the repository it rests on the test's comment. The row now says what the
+  test's line asserts, without the paper's name.
+- **Row `interval_none_added`, "and not otherwise".** Found short a second time (99 species
+  each in fifty of 200 units and one in two: 100 to 100.8). Cut.
+- **#187's new section** said the article has the hedged form; it has both. It said the width
+  grows with the species detected in two or three units, which iNEXT's own interval does not
+  always do. Edited, and the copies of the three sentences in files this branch does not
+  change are named there for the fix: the article, `research/recovery.md`, `CLAUDE.md`'s line
+  on iNEXT's interval, the header of `data-raw/richness_range.R`, the comment above
+  `richness_core()`, and the header comment of the tests.
+- **The list's head** said every number and count the summary names is held at every copy. A
+  phrase of `WORDS` is held once. The head now says what `said()` holds, what a phrase holds,
+  and that other words rest on their entry and the readers. Eight more phrases are held (the
+  counts of designs and spreads in words, "do run higher", "further from the truth"), and four
+  entries now carry what their rows say.
+- **`prov()`** credited a page in its table of reads whenever the words changed, and cut a
+  clause at a colon or a semicolon. A read is now credited only where the clause is word for
+  word the one in the commit written from that read, and the clause is the whole sentence up
+  to the citation.
+- **The summary's count of phrases** put the sorting's ten among the 19 of `WORDS`; they are
+  counted apart now, the overlap entry's 11 names are held to be rows of the pattern, and the
+  28 is counted from the table.
+- **This file's account of round 3** had "(7)" over eight items. Corrected above.
+
+The review in all: four rounds, five readers, 38 findings (10 and 3, 4, 12, 9), none a bug in
+code, since the branch changes none: each was a sentence, an entry or a guard saying more than
+its source.
