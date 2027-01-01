@@ -482,13 +482,15 @@ test_that("line ends and a byte-order mark are no part of a value, and a NUL byt
   expect_identical(bare(rewrite(crlf, sep = ",", quote = "\"")), want)
   cr <- function(m) gsub("linesTerminatedBy=\"\\\\n\"", "linesTerminatedBy=\"\\\\r\"", m)
   expect_identical(bare(rewrite(text(function(v) gsub("\n", "\r", v)), cr)), want)
-  # with no header to hide it, the mark would be the first id's
-  dir <- dwca_write(dwca_fish(), dwca_events(), header = 0)
-  path <- file.path(dir, "event.txt")
-  writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), readBin(path, "raw", file.size(path))), path)
-  x <- pk_records_dwca(dir, "dwca")
-  expect_identical(bare(x), want)
-  expect_identical(dwca_check(x, "rec_event_missing")$n, 0)
+  # with no header to hide it, the mark would be the first id's, and before a quote a stray one
+  for (quote in c("", "\"")) {
+    dir <- dwca_write(dwca_fish(), dwca_events(), sep = ",", quote = quote, header = 0)
+    path <- file.path(dir, "event.txt")
+    writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), readBin(path, "raw", file.size(path))), path)
+    x <- pk_records_dwca(dir, "dwca")
+    expect_identical(bare(x), want)
+    expect_identical(dwca_check(x, "rec_event_missing")$n, 0)
+  }
   expect_error(rewrite(function(b) c(b, as.raw(0L))), "NUL byte")
 })
 
