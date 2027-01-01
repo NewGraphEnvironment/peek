@@ -31,9 +31,9 @@ more. Default \code{"visit"}.}
 levels of repeats, such as water samples (the table's visits) each run as several PCR
 replicates. It needs \code{visit = "visit"}, and a \code{replicate} for every survey unit. Default
 \code{FALSE}. Visits are numbered within their site and replicates within their visit, and the
-labels come back as attributes: see "Replicates kept apart". The matrices \code{visit} gives
-otherwise are named by label, so there an id unique to each sample gives a column for every
-sample in the survey, nearly all of it \code{NA}.}
+labels come back as attributes: see "Replicates kept apart". With \code{FALSE} and
+\code{visit = "visit"} a column is still a label, so there an id unique to each sample gives a
+column for every sample in the survey.}
 
 \item{count}{\code{TRUE} gives the number caught in each cell, from the table's \code{count}, for a
 model of counts such as removal: the passes of an electrofishing visit as the columns. It
@@ -168,7 +168,7 @@ samples 1, 2, 3 at each site or gives every sample in the survey an id of its ow
 
 The labels come back as two attributes of the array: \code{visits}, a matrix of sites by visits,
 and \code{replicates}, an array of the history's own shape. Each holds text, and \code{NA} where there
-is no visit or replicate. Four things follow:
+is no visit or replicate. Three things follow:
 \itemize{
 \item \strong{Gaps are closed.} A sample of which only PCRs 4, 5 and 6 were run fills slices 1 to
 3, so a slice is not the same well, or the same gear, in every sample. A covariate of the
@@ -177,10 +177,6 @@ number: see the examples.
 \item \strong{A subset of the array loses its labels,} as any subset of an R array loses its
 attributes. A fit that leaves out a site with no sample subsets it too, so keep the
 history as it was built.
-\item \strong{A closed gap stands at the end of its sample,} where \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}} reads a
-replicate that was not run as one left when the laboratory stopped. It matters only where
-no sample had a replicate run after its first positive and a gap closed in a sample with a
-positive: the goodness-of-fit check is then not run, and its row says why.
 \item \strong{A fit names a sample by its column.} The label of a row of \code{fit$states$sample} is
 read from \code{visits} at that row's \code{site} and \code{sample}.
 }
@@ -231,9 +227,10 @@ attr(h, "visits") # which sample each column is, at each pond
 # a covariate of the samples, known by sample: each put in the column its label has at its site
 litres <- data.frame(site = c("b", "b", "a", "a"), visit = c("s1", "s2", "s1", "s2"), litres = c(2, 1, 1.5, 2))
 labels <- attr(h, "visits")
-column <- mapply(function(site, visit) match(visit, labels[site, ]), litres$site, litres$visit)
+row <- match(litres$site, rownames(labels))
+column <- mapply(function(i, visit) match(visit, labels[i, ]), row, litres$visit)
 volume <- array(NA_real_, dim(labels))
-volume[cbind(match(litres$site, rownames(labels)), column)] <- litres$litres
+volume[cbind(row, column)] <- litres$litres
 volume
 
 # the same of the replicates, where a visit's two are a PCR and a seine haul and one visit had

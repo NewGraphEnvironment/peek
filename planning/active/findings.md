@@ -101,3 +101,9 @@ the files are untracked, so a clone does not have them.
 `NA` by `visit = "visit"` if the blank is an `NA` row, and 0 if it has no row. Two species in wells of their
 own, all negative, read 0 for each with no `NA` rows, wells of the other species included, and `NA` for each
 with them. The four pike species lack 2, 10, 1 and 2 of the 179 station-dates.
+
+**Cut from the help, after two wordings each found false (rounds 1 and 2 of Phase 1's review, 2026-12-31).** What
+closing a gap does to the multi-scale fit's goodness-of-fit check. By label, a sample run as (not run, 0, 1) has
+no empty place after its positive; by position it may have one, and a sample run in places 4 to 6 may lose the one
+it had. So `multiscale_stopped()` can go either way, and only where no sample had a replicate run after its first
+positive. `?pk_fit_multiscale` says when the check is not run, and that is read on the array as it is given.
