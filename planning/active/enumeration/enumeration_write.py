@@ -46,7 +46,7 @@ def hold(ok, what):
 ROUNDS = [
     ("16f6129", "as it stood at `16f6129`, where round 1's two readers read it"),
     ("f6f42de", "written in round 1's fixes and read as it stands by round 2's reader at `f6f42de`"),
-    ("ROUND3", "written in round 2's fixes and read as it stands by round 3's reader at `ROUND3`"),
+    ("c88eb14", "written in round 2's fixes and read as it stands by round 3's reader at `c88eb14`"),
 ]
 LAST = "written after the last round's reader read; no reader has read it as it stands, and its entry says what it rests on"
 files = sorted({u[1] for u in units})
