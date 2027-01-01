@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); several taxa as one species 2026-12-29 (#161); pictures filed twice 2026-12-29 (#162); eDNA 2026-12-31 (#27) · **Issues:** #2, #26, #25, #27, #55, #121, #126, #148, #153, #159, #161, #162 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); several taxa as one species 2026-12-29 (#161); pictures filed twice 2026-12-29 (#162); eDNA 2026-12-31 (#27); Darwin Core archives 2027-01-01 (#28) · **Issues:** #2, #26, #25, #27, #28, #55, #121, #126, #148, #153, #159, #161, #162 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -9,10 +9,13 @@ by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R
 `pk_records_wi()` and `data-raw/records_wi_compare.R` (logs
 `data-raw/logs/records_wi_compare/20261125_i25_*`); for eDNA, the readers `pk_records_pcr_wide()`
 and `pk_records_pcr_long()` and `data-raw/records_pcr_compare.R` (log
-`data-raw/logs/records_pcr_compare/20270101_i27_*`) · **Status:** columns settled at #2's plan
+`data-raw/logs/records_pcr_compare/20270101_i27_*`); for Darwin Core archives, the reader
+`pk_records_dwca()` and `data-raw/records_dwca_compare.R` (log
+`data-raw/logs/records_dwca_compare/20270101_i28_*`) · **Status:** columns settled at #2's plan
 gate (owner, 2026-11-16). Electrofishing is read by `pk_records_fdis()`, Wildlife Insights
-bundles by `pk_records_wi()` and PCR results by the two `pk_records_pcr_*()`; the hourly video
-counts are on paper until their reader's issue confirms or corrects them.
+bundles by `pk_records_wi()`, PCR results by the two `pk_records_pcr_*()` and Darwin Core archives by
+`pk_records_dwca()`; the hourly video counts are on paper until their reader's issue confirms or
+corrects them.
 
 ## What a row is
 
@@ -128,6 +131,55 @@ pictures, the pictures dropped and merged, each taxon's detections in each deplo
 count of a second with one picture. The report counts
 effort in whole dates, so the reader's effort is 0.16 to 1.57 days less a deployment where the
 bundle writes real times, and one second less where it writes dates.
+
+### A Darwin Core archive (baited video)
+
+Read by `pk_records_dwca()` (#28) from an archive as unzipped: the files its `meta.xml` names, which
+says what each column is. Two published archives of baited video shaped it: one whose core is its
+occurrences, and one with an event file and its occurrences as an extension.
+
+| column | from |
+|---|---|
+| `survey` | the dataset's name, given by the caller |
+| `site` | `decimalLongitude` and `decimalLatitude`, in full, as `longitude_latitude`; other terms where the caller names them; an event with neither is its own site, named by its visit |
+| `visit` | the event: `eventID`, other terms joined by `:`, or a function of the occurrences |
+| `replicate` | `NA` |
+| `start`, `end` | `eventDate`, a date alone running to its last second; where each record has its own (`dates = "record"`), the event file's interval or else the first and last of the event's records; moved to UTC by the offset |
+| `effort`, `effort_unit` | `sampleSizeValue` and `sampleSizeUnit`, where both are filled, both from the record or both from its event row, as a place and a depth range are |
+| `time` | `NA`, or with `dates = "record"` the record's own `eventDate` |
+| `taxon` | `scientificName`, as written |
+| `detected` | 0 where `occurrenceStatus` is `absent` or the count is 0, otherwise 1; an event with no record is one no-taxon row of 0, or `NA` if the caller says so |
+| `count` | `individualCount`, else `organismQuantity` where its type is `individuals`, added up over an event's records of a taxon; a quantity of another type is not read |
+| `utc_offset` (beyond the table's columns) | the caller's, else the offset `eventDate` is written with; `NA` where it has none |
+
+Each rule comes from what the two archives hold (read 2026-12-31):
+
+- **`eventID` does not always name an event.** One archive leaves it empty and holds the drop inside
+  `occurrenceID`; the other's 514 ids are 567 drops, since its campaigns numbered theirs alike. So
+  the caller says what names one, and a name with two dates, places or clocks, or with two rows of
+  the event file, stops the read. So do two names whose dates may be one time written more and less
+  finely, where no event row says they are two: read as two, each fish one half lacks would be a
+  false absence.
+- **An event file can have lost rows.** It keeps one row an id, so 74 of the 567 drops have none at
+  their own date, and 3,261 records carry the id of another campaign's row. A record is matched to its
+  row by id and date. 144 drops are listed with no fish, and 21 of them have an id that another
+  campaign's fish are under, which a match by id alone misses. Empty drops may be lost the same way,
+  and nothing in the archive can say.
+- **An empty event is an absence** (owner, 2027-01-01), as a camera with no pictures is, unless the
+  caller says it is unknown. An archive of occurrences alone lists none.
+- **A `Z` is not always true.** One archive writes it on every date, at hours 06 to 15 in Western
+  Australia: a clock 8 hours ahead. The other has no offset on 4,839 of its 33,851 records.
+- **The author stays in the name.** `scientificNameAuthorship` is filled on 23,713 of 43,049 rows, so
+  taking it off by that column made 154 names 217.
+
+**Checked against the tables the first user reads now** (`data-raw/records_dwca_compare.R`, 2027-01-01),
+row by row: every drop's place and date, and every drop, taxon, clock time and count, agree, 33,850
+rows in one archive and 4,002 in the other. The one difference is the 21 empty drops above, which
+those tables lack.
+
+**And against archives drawn with a known answer** (`data-raw/records_dwca_random.R`): in 2,542 whose dates, places,
+ids and offsets were each written a random way, 1,407 were read as they are, 1,135 stopped and none was read wrong.
+Many are drawn to disagree with themselves, so the share that stops says nothing of real archives.
 
 ### Electrofishing passes
 

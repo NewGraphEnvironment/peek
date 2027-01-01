@@ -327,12 +327,13 @@ kept beside the array.
 
 ## What does it not do?
 
-- **It reads three sources so far.** `pk_records_fdis()` reads electrofishing passes from the
+- **It reads four sources so far.** `pk_records_fdis()` reads electrofishing passes from the
   files the knowledge package writes from the provincial electrofishing export.
-  `pk_records_wi()` reads a camera-trap project's Wildlife Insights download. And eDNA results, as
-  a CSV or a workbook, are read by `pk_records_pcr_long()` where the file has a row for each PCR and
-  by `pk_records_pcr_wide()` where it has a column for each. For anything else the table is the
-  starting point.
+  `pk_records_wi()` reads a camera-trap project's Wildlife Insights download.
+  `pk_records_dwca()` reads a survey published as a Darwin Core archive, such as drops of a baited
+  underwater camera. And eDNA results, as a CSV or a workbook, are read by `pk_records_pcr_long()`
+  where the file has a row for each PCR and by `pk_records_pcr_wide()` where it has a column for
+  each. For anything else the table is the starting point.
 - **It does not know whether a site's visits are repeats of one state.** A multi-scale or an
   occupancy fit takes them to be. A station sampled for eDNA on dates months apart, or before and
   after a treatment meant to remove the species, may have changed in between, and the records look
@@ -340,7 +341,7 @@ kept beside the array.
 - **It does not guess a zero.** A unit in the table was surveyed, and a taxon it does not
   name was not detected there. Where a survey could not have recorded a species (an assay
   not run, a catch too mixed to tell), the table needs a row for that species with `detected`
-  `NA`. The readers write it; whoever builds the table by hand has to.
+  `NA`. The readers write it where their source says so; whoever builds the table by hand has to.
 - **It does not leave out a short visit unless told to.** A camera set two days before a period
   ends has a first visit of two days, and it is a visit like the others. `min_share` in
   `pk_history_build()` leaves out a visit shorter than the share of the period you give, and

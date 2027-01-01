@@ -40,7 +40,7 @@ in \code{sites}.
 
 Each \code{time} an instant in UTC. A camera writes its own clock, so a reader whose source does
 not say the clock's offset from UTC marks its table with a column \code{utc_offset}, \code{NA} where
-not known, as \code{\link[=pk_records_wi]{pk_records_wi()}} does when its \code{utc_offset} is not given. A timed detection
+not known, as \code{\link[=pk_records_wi]{pk_records_wi()}} and \code{\link[=pk_records_dwca]{pk_records_dwca()}} do. A timed detection
 whose \code{utc_offset} is \code{NA} stops this step, since its time, read as UTC and moved by the
 site's longitude, would be moved twice. A table with no \code{utc_offset} column is read as UTC.
 }

@@ -123,7 +123,13 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
 - **Hold a rule that refuses files to a brute-force version on random files before its review:** the one
   on species run in PCRs of their own was wrong in four review rounds, each by a file nobody had thought
   of, and right once 1,000 random surveys agreed with a version written from the help page's words.
-  (#27, 2026-12-31)
+  The Darwin Core reader's five rounds went the same way: `data-raw/records_dwca_random.R` draws archives whose
+  drops are known, and says what no reader could tell. It passed the last round's bug by never drawing the
+  argument at fault, so plant a defect in each column the table has before trusting its 0. (#27, #28, 2027-01-01)
+- **Whether two written values are one fact is one rule, in one function:** settled a step at a time (link, match,
+  name, place, date), each fix left the next step's gap. What could be one and is not known to be stops. (#28, 2027-01-01)
+- **A file whose line ends are not what its description says reads as all header,** and every event as an absence:
+  refuse a line end of the other kind, in the header lines too. (#28, 2027-01-01)
 - **A count of a source's units is taken on the property, not a label that stands in for it:** passes
   are numbered across a visit's methods, so "a pass numbered 3" is not three passes of one method.
   (#26, 2026-11-25)

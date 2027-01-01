@@ -236,3 +236,7 @@ always, four tests noticed it already.
 of the PCR readers (`pcr-*`) among them, and every other row on `R/pk_history_build.R`, `wi_csv_read()`
 and the Get started survey. At `51edd94`, with 6 workers on the 16 cores of the Apple M4 Max, 139 of 139
 were noticed in 2 minutes 17 seconds.
+
+`20270101_i28_recovery_mutate_dwca.txt` is 169 rows, run by id: every row of the Darwin Core reader (`dwca-*`, peek#28) and
+`records-readers-missing`. At `db775c4`, with 6 workers on the 16 cores of the Apple M4 Max, busy with other work, 169
+of 169 were noticed in 10 minutes 26 seconds, and every test of the reader turned red under at least one.

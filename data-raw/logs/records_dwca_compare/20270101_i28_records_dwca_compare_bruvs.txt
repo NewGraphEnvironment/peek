@@ -1,0 +1,75 @@
+records_dwca_compare 2027-01-01T16:56:29Z 
+peek at db775c4 ; xml2 1.6.0 
+aims_meta         sha256 d0f115a9b6fad908333a48513a5870e52baad230d3f9f033b3e3fa0c6d54494f
+aims_occurrence   sha256 d00f16dc91108af93778ec520a99e97e1a1752aad789a39aee7478b7d77437ed
+swc_meta          sha256 1cac67ab7c76159b906e7736b97306b62199739774e3f0ffc590091c6c0d0f73
+swc_event         sha256 cbaeafab9f0157564620664b886e49ff4765039e060c81c1ebf399b7386b4b99
+swc_occurrence    sha256 e66594837ec75f936dbca0bfc8533f821947f91fbca366fb544875996c6dcfe8
+aims_deployments  sha256 cf116b75cd1494b9df8ecbdf6808abcf9123af100d8ef43b189d08f293dc0ef7
+aims_images       sha256 9683b1ad717e91af5d44179c37cd5b7186b4de9efa588315ece5c331cef5f10b
+swc_deployments   sha256 dd6004ca423898d2920bfc81666cef64020fb091be62dd12cc944ff16a14d15f
+swc_images        sha256 5e38835b92b8482fd58e4ab36d3d7b0f995ec54326f7e9b33c19ab071093a251
+
+== 1. aims_bruvs: an archive of occurrences, each record its own instant
+the reader's checks:
+  read_rows              info   33851  33,851 / no event file
+  read_extensions        info       0  0
+  read_event_time        pass       0  0
+  time_no_date           pass       0  0 of 2,922 events
+  time_utc_offset        found    351  351 of 2,922 events, 4,839 records
+  time_offset_longitude  pass       0  0 of 2,571 events with an offset and a longitude
+  rec_event_other_date   pass       0  0
+  rec_event_other_id     pass       0  0
+  rec_event_missing      info       0  no event file
+  rec_event_empty        found      0  no event file, so an event that found nothing is not in the archive
+  rec_event_parent       info       0  0
+  rec_drop               info       0  0
+  rec_no_name            pass       0  0
+  rec_repeated_id        pass       0  0
+  rec_absent_merged      pass       0  0
+  rec_zero_quantity      pass       0  0
+  rec_count_unknown      pass       0  0
+  rec_added              info       1  1
+  rec_effort             info       0  0 of 2,922 events; 0 with one of the two missing
+drops, with their place and date                               reader   2922  tables   2922  only in one: 0 / 0
+sites: 2888 ; places in the tables: 2888 
+records of a taxon at a second its drop already has: 1 ; rows the reader added: 1 
+drop, taxon, clock time and count, those seconds added up      reader  33850  tables  33850  only in one: 0 / 0
+records with no offset in the archive: 4839 ; less those added into another's row: 4838 ; rows whose `utc_offset` is NA: 4838 
+times worked out by hand: 4 of 4 are in the table
+
+== 2. sw_corner: an archive of events, its `Z` on a clock 8 hours ahead of UTC
+the reader's checks:
+  read_rows              info   43049  43,049 / 639
+  read_extensions        info       1  1: extendedmeasurementorfact.txt
+  read_event_time        pass       0  0
+  time_no_date           pass       0  0 of 711 events
+  time_utc_offset        pass       0  0 of 711 events, 0 records
+  time_offset_longitude  pass       0  0 of 711 events with an offset and a longitude
+  rec_event_other_date   found   3261  3,261
+  rec_event_other_id     pass       0  0
+  rec_event_missing      found     74  74 of 567 events with records: 1:2020-11-08T09:18:18Z, 110:2020-11-04T13:03:03Z, 113:2020-11-08T08:21:21Z, 115:2020-11-08T08:31:31Z, 117:2020-11-08T08:11:11Z
+  rec_event_empty        found    144  144, read as nothing seen: 109:2021-03-10T08:39:39Z, 113:2021-03-10T15:40:40Z, 141:2021-03-10T11:43:43Z, 145:2021-03-10T08:53:53Z, 152:2020-10-30T08:39:39Z
+  rec_event_parent       info       0  0
+  rec_drop               info       2  2: 08 - failed:2020-06-02T11:36:36Z, 11 - failed:2020-06-02T11:55:55Z
+  rec_no_name            pass       0  0
+  rec_repeated_id        pass       0  0
+  rec_absent_merged      pass       0  0
+  rec_zero_quantity      pass       0  0
+  rec_count_unknown      pass       0  0
+  rec_added              info   39047  39,047
+  rec_effort             info       0  0 of 711 events; 0 with one of the two missing
+drops with fish, by id, place and date                         reader    567  tables    567  only in one: 0 / 0
+drop, clock time, taxon and count                              reader   4002  tables   4002  only in one: 0 / 0
+empty drops: reader 144 ; tables 123 
+empty drops the tables lack: 21 ; of them, an id that another campaign's fish are under: 21 
+  113:2021-03-10T15:40:40Z, 17:2021-03-10T07:59:59Z, 40:2021-03-10T08:11:11Z, 49:2021-03-10T11:29:29Z,
+  77:2021-03-10T11:05:05Z, FH106:2020-10-20T12:06:06Z, FH110:2020-10-20T11:17:17Z, FH18:2020-10-20T11:55:55Z,
+  FH20:2020-10-20T13:17:17Z, FH21:2020-10-20T11:41:41Z, FH27:2020-10-20T09:32:32Z, FH34:2020-10-20T12:51:51Z,
+  FH44:2020-10-20T13:46:46Z, FH48:2020-10-20T11:30:30Z, FH52:2020-10-30T09:28:28Z, FH56:2020-10-20T10:00:00Z,
+  FH57:2020-10-20T12:18:18Z, FH60:2020-10-20T10:54:54Z, FH7:2020-10-20T13:04:04Z, FH92:2020-10-20T08:34:34Z,
+  FH93:2020-10-20T13:32:32Z
+failed drops in the event file: 2 ; left out: 2 
+times worked out by hand: 1 of 1 are in the table
+
+every difference has a cause

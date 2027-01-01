@@ -1,7 +1,7 @@
 # Where peek stops: its boundary with the rest of the ecosystem
 
 **Verified:** 2026-11-15; flick's row, the registry counts and crate's photo schemas re-read 2026-12-17 (#15); what is
-built, against `NAMESPACE`, 2026-12-30 (#137), and the PCR readers 2026-12-31 (#27) · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
+built, against `NAMESPACE`, 2026-12-30 (#137), the PCR readers 2026-12-31 (#27) and the Darwin Core reader 2027-01-01 (#28) · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
 the `kind: tool` rows of the conventions repo's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
 plan gate. Question 5 below was settled at #3's gate (2026-11-15), and questions 1 and 2 at
@@ -82,14 +82,15 @@ files into detection records. #2 built the steps after the read.
 
 The first-user repo's scripts held the functions peek began from. Each group below goes to one of the
 seven families (CLAUDE.md, "Names and families"), out of peek, or to the owner as a question. Of those
-that go to a family, all are built but two: the readers of the three other sources wait on #28, and the
-Bayesian checks on a Bayesian backend. Read from the first-user repo's `origin/main` at `9f3efd3`, by the
+that go to a family, all are built but three: the readers of a weir's counts (#193) and of an underwater
+camera trap's workbook (#194), and the Bayesian checks, which wait on a Bayesian backend. Read from the first-user repo's `origin/main` at `9f3efd3`, by the
 functions each script defines.
 
 | the first-user repo script | what it does | goes to |
 |---|---|---|
 | `wi_bundle_read.R`, `wi_checks.R` (`wi_checks`, `wi_dms_res`) | read and check a Wildlife Insights bundle | `records`: `pk_records_wi()` (#25) |
-| `andreafsky_to_wi.R`, `bruv_to_wi.R`, `lhoste_to_wi.R` | read three other sources into the same shape | `records`, not built: #28 |
+| `bruv_to_wi.R` | read two Darwin Core archives of baited video into the same shape | `records`: `pk_records_dwca()` (#28) |
+| `andreafsky_to_wi.R`, `lhoste_to_wi.R` | read a weir's counts and an underwater camera trap's videos into the same shape | `records`, not built: #193, #194 |
 | `goby_occupancy.R`, `pike_occupancy.R` (the reading) | read PCR results, a column or a row for each PCR | `records`: `pk_records_pcr_wide()`, `pk_records_pcr_long()` (#27) |
 | `fdis_passes.R` | read electrofishing passes | `records`: `pk_records_fdis()` (#26), from knowledge's per-pass files |
 | `wi_course_tables.R` | independent events, effort and detection histories by season | `events`, `effort`, `history` |

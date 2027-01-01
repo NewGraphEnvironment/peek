@@ -34,8 +34,8 @@
 # units and short visits' (peek#79), then the cameras' clock's (peek#121), then those for what the
 # Wildlife Insights reader drops, for a clock that reset and for pictures filed under the wrong
 # deployment (peek#126, peek#153, peek#162), the calendar's (peek#130), the species by units
-# matrix's (peek#59), the pool's of several taxa (peek#161), the Get started survey's, which is
-# held to the design it was drawn from (peek#47), and the PCR readers' (peek#27).
+# matrix's (peek#59), the pool's of several taxa (peek#161), the Darwin Core reader's (peek#28), the Get
+# started survey's, which is held to the design it was drawn from (peek#47), and the PCR readers' (peek#27).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -5531,7 +5531,8 @@ mutations <- list(
     edits = list(c(
       paste0(
         "records_readers <- c(\n  \"R/pk_records_fdis.R\", \"R/pk_records_wi.R\", \"R/records-wi.R\", ",
-        "\"R/records-wi-checks.R\", \"R/pk_records_pcr_long.R\",\n  \"R/pk_records_pcr_wide.R\", \"R/records-pcr.R\"\n)"
+        "\"R/records-wi-checks.R\", \"R/pk_records_pcr_long.R\",\n  \"R/pk_records_pcr_wide.R\", ",
+        "\"R/records-pcr.R\", \"R/pk_records_dwca.R\", \"R/records-dwca.R\"\n)"
       ),
       "records_readers <- character()"
     )),
@@ -9225,6 +9226,1522 @@ mutations <- list(
       "\"Few sites visited again\", \"camera\", 16, visits = 10"
     )),
     tests = "recovery-bundle"
+  ),
+  # ---- the Darwin Core reader (peek#28): the rules, then the archive's files, dates and checks
+  list(
+    id = "dwca-empty-unknown-zero", what = "an empty event read as nothing seen where the caller says unknown",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "ifelse(silent %in% none & empty == \"none\", 0L,",
+      "ifelse(silent %in% none, 0L,"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-nameless-zero", what = "an event left with records that name nothing read as empty",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "ifelse(silent %in% none & empty == \"none\", 0L,",
+      "ifelse(silent %in% silent & empty == \"none\", 0L,"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-counts-first", what = "the first count of a taxon kept, its event's others lost",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "total <- if (nrow(found)) rowsum(found$count, match(key, unique(key)))",
+      "total <- found$count[!duplicated(key)]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-absent-kept", what = "an absence kept beside a detection of the same taxon",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "absent <- r[!seen & !duplicated(pair), , drop = FALSE]",
+      "absent <- r[r$absent, , drop = FALSE]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-absent-timed", what = "an absent taxon as many rows as its records",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "absent <- r[!seen & !duplicated(pair), , drop = FALSE]",
+      "absent <- r[!seen, , drop = FALSE]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-instants-added", what = "a taxon's instants in one event added into one row",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "key <- paste(pair[!r$absent], match(found$time, unique(found$time)))",
+      "key <- pair[!r$absent]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-utc-unmoved", what = "the times left on the clock they were written on",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "as.POSIXct(secs - ifelse(is.na(off), 0, off) * 3600",
+      "as.POSIXct(secs - ifelse(is.na(off), 0, off) * 0"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-utc-sign", what = "the times moved the wrong way",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "as.POSIXct(secs - ifelse(is.na(off), 0, off) * 3600",
+      "as.POSIXct(secs + ifelse(is.na(off), 0, off) * 3600"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-drop-ignored", what = "an event named in `drop` read",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "out <- l$line$visit %in% drop",
+      "out <- l$line$visit %in% character()"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-drop-unknown", what = "a `drop` that names no event let by",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "odd <- setdiff(drop, known)",
+      "odd <- character()"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-drop-reason", what = "a record of an event left out listed as naming nothing",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "lost$reason <- rep(\"drop\", nrow(lost))",
+      "lost$reason <- rep(\"no_name\", nrow(lost))"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-nameless-unlisted", what = "a record that names nothing left out and not listed",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "dropped <- rbind(lost, nameless[names(lost)])",
+      "dropped <- lost"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-check-verdict", what = "a count that is only a measurement given as something found",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "wi_f0(r$added), r$added,\n      \"info\")",
+      "wi_f0(r$added), r$added)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-two-rows", what = "two rows of the event file under one name read as one event",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  two <- dwca_one(line$event_row, k, n)$two\n",
+      "  two <- integer()\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-parent-read", what = "a parent with no record read, its date a year",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    ev[alone, setdiff(names(ev), c(\"eventID\", \"parentEventID\"))] <- NA_character_\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-early", what = "a record to the minute timed before its event",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "pmax(own$start, start[k])",
+      "own$start"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-row-date", what = "an event dated by its record's spelling and not by its event row",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    d <- frame\n    d[is.na(line$frame), ] <- own[is.na(line$frame), ]\n",
+      "    d <- own\n    d[is.na(line$own), ] <- frame[is.na(line$own), ]\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-zero-uncounted", what = "a quantity of 0 read as a detection and not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "zero = sum(r$zero)",
+      "zero = 0"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-zero-status", what = "a quantity of 0 with a status counted as unexplained",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "quantity %in% 0 & is.na(count) & is.na(dwca_value(occ, \"occurrenceStatus\"))",
+      "quantity %in% 0 & is.na(count)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-extension-held", what = "an extension the reader does not read held to what it reads",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (extension && !type %in% \"Occurrence\") {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-term-foreign", what = "another vocabulary's term read as Darwin Core's",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      paste0(
+        "terms$term <- ifelse(grepl(\"/dwc/terms/\", terms$uri, fixed = TRUE), dwca_local(terms$uri), ",
+        "terms$uri)"
+      ),
+      "terms$term <- dwca_local(terms$uri)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-late", what = "a record to the second refused by its event's last minute",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "late <- ifelse(unit[k] %in% 0, own$start > end[k], own$start >= end[k] + unit[k])",
+      "late <- own$start > end[k]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-short", what = "an event that ends before its last record",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    end <- pmax(end, dwca_edge(time, k, n, max), na.rm = TRUE)\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-given-instant", what = "an offset given and a date matched by the offsets it sets aside",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (any(by_offset)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-given-all", what = "an offset given for one event taken as given for all",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    (is.null(names(utc_offset)) | visit[seq_len(n)] %in% names(utc_offset))",
+      "    TRUE"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-given-none", what = "an offset given by name not read as given",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    (is.null(names(utc_offset)) | visit[seq_len(n)] %in% names(utc_offset))",
+      "    is.null(names(utc_offset))"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-pair-halves", what = "a half of a pair joined to another's half",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "with <- c(Filter(function(p) term %in% p, dwca_pairs), term)[[1]]",
+      "with <- term"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-own-second", what = "the event row's value read over the record's own",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "value <- function(term) settle(term, \"record\")",
+      "value <- function(term) settle(term, \"row\")"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-name-own", what = "an event row split where its records write its name differently",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "dwca_plain(settle(term, \"row\"), term)",
+      "dwca_plain(settle(term, \"record\"), term)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-site-text", what = "one number written two ways two sites",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "if (term == \"eventID\") event_id else dwca_plain(value(term), term)",
+      "if (term == \"eventID\") event_id else value(term)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-missing-row", what = "an event with no event row of its own not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "held <- unique(k[!is.na(line$event_row)])",
+      "held <- unique(k)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-missing-id", what = "an event whose row was read by its name counted as missing one",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "held <- unique(k[!is.na(line$event_row)])",
+      "held <- unique(k[line$record & !is.na(line$event_row)])"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-counts-disagree", what = "a record of 0 and of some read as an absence",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  odd <- ((count == 0) != (quantity == 0)) %in% TRUE\n",
+      "  odd <- FALSE\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-count-second", what = "the quantity read over the count",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  ifelse(is.na(count), quantity, count)\n",
+      "  ifelse(is.na(quantity), count, quantity)\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-eventid-from-id", what = "an event file's ids not read where it has no eventID",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    ev_id[is.na(ev_id)] <- a$event$id[is.na(ev_id)]\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-apart", what = "a time read as of another time than one written more finely",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- pmax(d[[paste0(end, \"_unit\")]], e[[paste0(end, \"_unit\")]])",
+      "unit <- rep(0, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-all", what = "times to the second matched by the minute",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- pmax(d[[paste0(end, \"_unit\")]], e[[paste0(end, \"_unit\")]])",
+      "unit <- rep(60, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-ends", what = "an interval's end matched as finely as its start is written",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- pmax(d[[paste0(end, \"_unit\")]], e[[paste0(end, \"_unit\")]])",
+      "unit <- pmax(d$start_unit, e$start_unit)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-outside", what = "a record to the minute refused as before its event's second",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "own$end < dwca_floor(start[k], own$start_unit)",
+      "own$end < start[k]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-minute-wide", what = "an event's end as wide as its start is written",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "unit <- dwca_one(frame$end_unit, k, n)$value",
+      "unit <- dwca_one(frame$start_unit, k, n)$value"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-digits", what = "the same digits with two offsets read as two events where no row names them",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  label <- join(seq_len(n), none)\n",
+      "  label <- seq_len(n)\n  none <- hours <- d$offset * 3600\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-instants", what = "one instant in two zones read as two events where no row names it",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "    label <- join(join(label, hours), none)\n",
+      "    label <- join(label, none)\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-alone", what = "two events of one moment given one spelling of it",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "paste(group, d$start - s, d$end - s)",
+      "paste(d$start - s, d$end - s)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-read", what = "two names that may be one event read as two",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "      if (length(near)) {\n",
+      "      if (FALSE) {\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-exact", what = "a date read as no wider than its first second",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "ifelse(clock, pmax(unit, 1e-6), 86400)",
+      "1"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-rows", what = "two rows of the event file held to be one event by their dates",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "free[near] | free[x[i]] else",
+      "TRUE else"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-intervals", what = "two intervals that may be one read as two",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "      apart(g[d$wide[g]], g[d$wide[g]], at$first",
+      "      apart(integer(), g[d$wide[g]], at$first"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-ends", what = "two intervals that start alike held to be one event",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "function(y, x) at$last[y] < at$last_to[x] & at$last_to[y] > at$last[x])",
+      "function(y, x) TRUE)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-record", what = "each record's own instant held to be another's",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "else free[near] != free[x[i]]]",
+      "else free[near] | free[x[i]]]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-unread", what = "a record beside its event's row read as two where each record has its own date",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "else free[near] != free[x[i]]]",
+      "else rep(FALSE, length(near))]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-near-offsets", what = "two names whose offsets make them one time read as two",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  for (s in list(none, hours)) {",
+      "  for (s in list(none)) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-number-text", what = "one number written two ways two names",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (!term %in% dwca_numbers) return(v)\n",
+      "  return(v)\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-number-not", what = "a value that is no number lost from a name",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "sprintf(\"%.15g\", number + 0), v)",
+      "sprintf(\"%.15g\", number + 0), NA)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-given", what = "two times joined by the offsets that the caller's sets aside",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  hours <- ifelse(is.na(said), d$offset, said) * 3600\n",
+      "  hours <- d$offset * 3600\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-unsaid", what = "an event whose offset is given joined with nothing by its instant",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  hours <- ifelse(is.na(said), d$offset, said) * 3600\n",
+      "  hours <- ifelse(is.na(said), d$offset, NA) * 3600\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-moved", what = "two zones of one instant put on the clock given for one of them",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (length(moved)) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-named", what = "an offset given by name not read where events are named",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "        unname(utc_offset[match(do.call(paste, c(unname(part), sep = \":\")), names(utc_offset))])\n",
+      "        rep(NA_real_, size)\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-site-joined", what = "two places whose terms join to one name read as one site",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "      dwca_abort(\"`site` gives two places one name",
+      "      if (FALSE) dwca_abort(\"`site` gives two places one name"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-none-left", what = "an archive with no event to read returned as a table",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (!nrow(line)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-events-first", what = "an event's records disagree and the first is given",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    o$value[o$two] <- NA\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-events-records", what = "an event's records counted short of those that name nothing",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "n_records = tabulate(k[line$record], n)",
+      "n_records = tabulate(r$k, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-repeated-id", what = "an occurrenceID used twice not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "repeated = sum(duplicated(",
+      "repeated = 0 * sum(duplicated("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-added-absent", what = "absences added into one row not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      " + sum(r$absent & !seen) - nrow(absent)",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-absent-uncounted", what = "absences set aside not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "absent_merged = sum(r$absent & seen)",
+      "absent_merged = 0"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-name-split", what = "an event row whose records have two names read as two events",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    if (length(split)) {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-other-id", what = "records that write another event's eventID not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "other_id <- (dwca_value(occ, \"eventID\") != ev_id[used]) %in% TRUE",
+      "other_id <- rep(FALSE, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-clocks-same", what = "the same digits with two offsets read on the record's clock",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      ", k[line$clocks])",
+      ")"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-digits-apart", what = "the same digits with two offsets read as two events",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "same <- do.call(match_up, digits) | do.call(match_up, instants)",
+      "same <- do.call(match_up, instants)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-digits-far", what = "a record near its event row by its digits alone read as another's",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "near <- do.call(meet, digits) | do.call(meet, instants)",
+      "near <- do.call(meet, instants)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-site-empty", what = "a `site` of no terms let by",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (!is.null(site)) chk::chk_not_empty(site)\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-other-date-used", what = "another campaign's event row read for a record of another day",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  used[other] <- NA\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-zones-apart", what = "one instant written in two zones read as two",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "utc <- function(v, off) v - off * 3600\n",
+      "utc <- function(v, off) v\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-across-read", what = "a record dated inside its event's interval read by the event's date",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    if (any(across)) {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-parent-kept", what = "an event that is only a parent read as an empty visit",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "only_parent <- unlinked & ev_id %in% parents",
+      "only_parent <- rep(FALSE, m)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-parent-counted", what = "a parent with records counted as left out",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "only_parent <- unlinked & ev_id %in% parents",
+      "only_parent <- ev_id %in% parents"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-parent-self", what = "an event that names itself its parent left out",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      " & !(parent == ev_id) %in% TRUE]",
+      "]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-coreid-lost", what = "an occurrence of no event row given no event",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  event_id[bare] <- a$occurrence$id[bare]\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-function-events", what = "a function for `event` given an archive with an event file",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (is.function(event) && with_events) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-function-unchecked", what = "what a function for `event` returns not checked",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "if (!is.character(visit) || length(visit) != n || any(is.na(visit) | !nzchar(visit))) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-term-not-in-events", what = "an event named by a term its event file lacks",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "if (with_events && !term %in% c(names(ev), \"eventID\")) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-term-not-in-records", what = "an event named by a term the occurrences lack",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "if (!with_events && !term %in% names(occ)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-unnamed-event", what = "a record of no named event read",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "      if (any(gone)) {",
+      "      if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-joined-names", what = "two events whose joined names agree read as one",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "if (length(two)) dwca_abort(\"`event` gives two",
+      "if (FALSE) dwca_abort(\"`event` gives two"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-site-term", what = "a `site` term the archive lacks let by",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "if (!term %in% c(names(occ), names(ev), \"eventID\")) dwca_abort",
+      "if (FALSE) dwca_abort"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-site-part", what = "a site named by the terms that are filled, and `NA`",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    line$place[Reduce(`|`, lapply(place, is.na))] <- NA\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-row-named", what = "a record with no occurrenceID named `NA` in a message",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "if (is.na(line$occurrenceID[i])) paste(\"row\", line$row[i]) else line$occurrenceID[i]",
+      "line$occurrenceID[i]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-quantity-type", what = "a quantity of something else read as a count",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  quantity[!type %in% \"individuals\"] <- NA\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-status-odd", what = "a status that is neither read as present",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (any(odd)) {\n    dwca_abort(dwca_n(sum(odd), \"record has\", \"records have\"), \" an `occ",
+      "  if (FALSE) {\n    dwca_abort(dwca_n(sum(odd), \"record has\", \"records have\"), \" an `occ"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-absent-count", what = "an absence with a count let by",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "both <- absent & (count > 0) %in% TRUE",
+      "both <- rep(FALSE, length(absent))"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-zero-present", what = "a count of 0 read as a detection",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  absent | count %in% 0\n",
+      "  absent\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-clocks-mixed", what = "an event on two clocks read on the first",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (length(mixed)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-clocks-interval", what = "an interval whose ends are on two clocks read",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      ", clock$k[clock$two], k[line$clocks])",
+      ", k[line$clocks])"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-offset-archive", what = "the archive's offset read over the caller's",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "offset <- ifelse(is.na(offset), as.numeric(written), offset)",
+      "offset <- ifelse(is.na(written), offset, as.numeric(written))"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-offset-unsettled", what = "two clocks refused though the caller gives one",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      ", which(!is.na(offset)))\n  if (length(mixed))",
+      ", integer())\n  if (length(mixed))"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-dates-two", what = "an event with two dates read by its first",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "      dwca_one(span, k, n)$two, text, k, visit",
+      "      integer(), text, k, visit"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-interval-instant", what = "a record dated by an interval read as an instant",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    if (any(wide)) {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-outside-read", what = "a record outside its event's dates read",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    if (any(outside)) {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-frame-ignored", what = "an event's interval taken from its records where its row gives one",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "bare <- is.na(start)",
+      "bare <- rep(TRUE, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-timed", what = "a record dated with no clock time given midnight",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "time <- ifelse(own$instant %in% TRUE, pmax(own$start, start[k]), NA_real_)",
+      "time <- pmax(own$start, start[k])"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-place-two", what = "an event at two places read at the first",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "dwca_one_abort(p$two, place",
+      "dwca_one_abort(integer(), place"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-place-short", what = "a place's coordinates written short",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "sprintf(\"%.15g\", v + 0)",
+      "sprintf(\"%.5g\", v + 0)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-place-clash", what = "an event with no place given another's",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (any(clash)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-effort-half", what = "a sample size with no unit kept",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  value[half] <- NA\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-effort-two", what = "an event with two sample sizes read by the first",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "dwca_one_abort(dwca_one(paste(value, unit)[!is.na(size)], k[!is.na(size)], n)$two, size",
+      "dwca_one_abort(integer(), size"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-effort-half-count", what = "events with half a sample size not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "half = length(setdiff(k[half], which(!is.na(whole))))",
+      "half = 0L"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-no-meta", what = "an archive with no meta.xml not named as one",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!file.exists(f)) dwca_abort(\"The archive has no meta.xml",
+      "if (FALSE) dwca_abort(\"The archive has no meta.xml"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-no-xml2", what = "no word on what to install without xml2",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!dwca_xml2_installed()) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-two-cores", what = "an archive with two cores read by the first",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (length(core) != 1L) bad(",
+      "if (length(core) < 1L) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-default-sep", what = "a separator meta.xml leaves out taken for a tab",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "get(\"fieldsTerminatedBy\", \",\")",
+      "get(\"fieldsTerminatedBy\", \"\\t\")"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-default-quote", what = "a quote meta.xml leaves out taken for none",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "get(\"fieldsEnclosedBy\", \"\\\"\")",
+      "get(\"fieldsEnclosedBy\", \"\")"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-default-header", what = "a header passed over that meta.xml does not say is there",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "get(\"ignoreHeaderLines\", \"0\")",
+      "get(\"ignoreHeaderLines\", \"1\")"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-header-fixed", what = "one header line passed over, whatever meta.xml says",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "passed <- seq_along(lines) <= s$header",
+      "passed <- seq_along(lines) <= 1L"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-ends-header", what = "a file all on its header line read as one with no rows",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  whole(lines[passed])\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-ends-records", what = "a line end inside a record let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  whole(unquoted)\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-no-id", what = "an event file whose ids are not placed read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (type[1] == \"Event\" && anyNA(c(meta[[1]]$id, meta[[occ]]$id))) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-format", what = "dates written in another order read as year, month and day",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!grepl(\"^(YYYY-MM-DD.*)?$\", toupper(format))) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-index-text", what = "a column index that is no number let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (any(!is.na(v) & !grepl(\"^[0-9]{1,6}$\", v))) bad(\"an index",
+      "if (FALSE) bad(\"an index"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-field-unnamed", what = "a field that names no term let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (anyNA(terms$uri)) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-term-twice", what = "a term given twice let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (anyDuplicated(terms$term)) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-header-text", what = "a count of header lines that is no number let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!grepl(\"^[0-9]{1,6}$\", header)) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-sep-long", what = "a separator of two characters let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (nchar(sep, \"bytes\") != 1L) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-quote-long", what = "a quote of two characters let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (nchar(quote, \"bytes\") > 1L) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-lines-odd", what = "a line end that is none let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!lines %in% c(\"\\n\", \"\\r\\n\", \"\\r\")) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-file-empty", what = "an empty file not named as one",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!length(bytes)) bad(\"it is empty\")",
+      "if (!length(bytes)) return(list(character()))"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-encoding-ignored", what = "a file read as UTF-8 whatever its encoding",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!toupper(s$encoding) %in% c(\"UTF-8\", \"UTF8\")) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-encoding-unknown", what = "an encoding no one knows let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (is.null(bytes)) bad(\"it is not text in \"",
+      "if (FALSE) bad(\"it is not text in \""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-not-utf8", what = "text that is not UTF-8 read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!all(validUTF8(lines))) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-nul", what = "a file with a NUL byte not named as one",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (any(bytes == as.raw(0L))) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-mark", what = "a byte-order mark read as part of the first value",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (identical(bytes[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) bytes <- bytes[-(1:3)]",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-line-cr", what = "lines ended by a carriage return read as one",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "end <- if (s$lines == \"\\r\") \"\\r\" else \"\\n\"",
+      "end <- \"\\n\""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-line-crlf", what = "the carriage return of a line end kept",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (end == \"\\n\") lines <- sub(\"\\r$\", \"\", lines, useBytes = TRUE)",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-quote-stray", what = "a stray quote let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!all(shape)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-fields-uneven", what = "records of uneven numbers of fields let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (any(off)) {\n    bad(",
+      "  if (FALSE) {\n    bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-column-past", what = "a column past the file's last let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (n_fields[1] < need) bad(",
+      "if (FALSE) bad("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-quote-in-text", what = "a quote read where meta.xml says there are none",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "src, sep = s$sep, quote = s$quote,",
+      "src, sep = s$sep, quote = \"\\\"\","
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-file-outside", what = "a file outside the archive read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (grepl(\"^(/|~|",
+      "if (FALSE && grepl(\"^(/|~|"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-file-gone", what = "a file the archive lacks not named",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!file.exists(file.path(dir, f))) dwca_abort(",
+      "if (FALSE) dwca_abort("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-file-none", what = "a table with no file read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!length(s$files)) dwca_abort(",
+      "if (FALSE) dwca_abort("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-files-first", what = "only the first of a table's files read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "parts <- lapply(file.path(dir, s$files), dwca_file_read, s = s)",
+      "parts <- lapply(file.path(dir, s$files)[1], dwca_file_read, s = s)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-na-text", what = "the text NA read as a value",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "    if (!keep_na) w[w %in% \"NA\"] <- NA\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-na-status", what = "a status written NA read as none given",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!keep_na) w[w %in% \"NA\"] <- NA",
+      "w[w %in% \"NA\"] <- NA"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-untrimmed", what = "surrounding spaces kept",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "w <- wi_trim(u)",
+      "w <- replace(u, u %in% \"\", NA)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-constant-lost", what = "a term with a value and no column lost",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "t <- s$terms[!is.na(s$terms$column) | !is.na(s$terms$default), , drop = FALSE]",
+      "t <- s$terms[!is.na(s$terms$column), , drop = FALSE]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-default-lost", what = "the empty cells of a term with a default left empty",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!is.na(t$default[i])) v[is.na(v)]",
+      "if (!is.na(t$default[i]) && all(is.na(v))) v[is.na(v)]"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-core-type", what = "an archive whose core is neither read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!type[1] %in% c(\"Event\", \"Occurrence\")) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-no-occurrences", what = "an archive with no occurrences read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (length(occ) != 1L) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-id-twice", what = "an event id used twice read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "    if (length(twice)) {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-others-unnamed", what = "the files not read not named",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "others = unlist(lapply(meta[setdiff(seq_along(meta), c(1L, occ))], `[[`, \"files\"))",
+      "others = character()"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-number-odd", what = "a number that does not parse read as missing",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (any(odd)) {\n    dwca_abort(dwca_n(sum(odd), \"value\"",
+      "  if (FALSE) {\n    dwca_abort(dwca_n(sum(odd), \"value\""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-number-below", what = "a count below 0 let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (any(out < least, na.rm = TRUE)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-odd", what = "a date of another form read as missing",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (!all(ok)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-day", what = "a date with no time ended as it began",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "ifelse(clock, 0, 86399)",
+      "ifelse(clock, 0, 0)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-minutes", what = "the minutes of an offset lost",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "substr(digits, nchar(digits) - 1L, nchar(digits)), \"\")) / 60",
+      "substr(digits, nchar(digits) - 1L, nchar(digits)), \"\")) * 0"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-west", what = "an offset west of Greenwich read as east",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "== \"-\", -hours, hours)",
+      "== \"-\", hours, hours)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-far", what = "an offset no clock is set to read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "list(ok = !is.na(at) & !far,",
+      "list(ok = !is.na(at),"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-open", what = "an interval with no end read as a date",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  n_ends[grepl(\"/$\", u)] <- 0L\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-three", what = "three dates joined read as an interval",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "n_ends %in% 1:2",
+      "n_ends > 0L"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-back", what = "an interval that ends before it starts read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (any(back)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-offset-text", what = "an `utc_offset` that is no number let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!is.numeric(utc_offset) || !length(utc_offset) || any(!is.finite(utc_offset))) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-offset-far", what = "an `utc_offset` no clock is set to let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (any(out)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-offset-unnamed", what = "two offsets with no names let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (length(utc_offset) > 1L) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-offset-twice", what = "an event given two offsets let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (anyDuplicated(nm)) dwca_abort(",
+      "if (FALSE) dwca_abort("
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-offset-stranger", what = "an offset for no event of the archive let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (length(odd)) dwca_abort(\"`utc_offset` names an event the",
+      "if (FALSE) dwca_abort(\"`utc_offset` names an event the"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-check-longitude", what = "a Z that cannot be true not found",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "%% 24 - 12) > 4",
+      "%% 24 - 12) > 12"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-check-round", what = "an offset across the date line found",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "abs(((e$utc_offset - e$longitude / 15) + 12) %% 24 - 12) > 4",
+      "abs(e$utc_offset - e$longitude / 15) > 4"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-check-clock", what = "times with no offset not found",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "lost <- r$clock & is.na(e$utc_offset)",
+      "lost <- rep(FALSE, nrow(e))"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-check-no-zeros", what = "an archive of occurrences alone passed as if it held its empty events",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "is not in the archive\", 0, \"found\")",
+      "is not in the archive\", 0, \"pass\")"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-check-no-file", what = "every event of an archive of occurrences alone found to lack an event row",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "\"no event file\", 0, \"info\")",
+      "\"no event file\", sum(e$n_records > 0))"
+    )),
+    tests = "pk_records_dwca"
   ),
   # ---- the survey Get started is built on, held to the design it was drawn from (peek#47)
   list(

@@ -1,0 +1,826 @@
+recovery_mutate
+started 2027-01-01T16:57:06Z 
+commit db775c4fe4445ed4e119452ff586611d92989740 
+ 169 mutations
+ 6 workers side by side, of 16 cores
+
+no mutation: 85 tests, 0 failed, 0 errors, 0 skipped  (2027-01-01T16:57:34Z)
+
+done 1 of 169: dwca-empty-unknown-zero NOTICED, 2 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+done 2 of 169: dwca-nameless-zero NOTICED, 4 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+done 3 of 169: dwca-counts-first NOTICED, 143 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+done 4 of 169: dwca-absent-kept NOTICED, 0 failed, 2 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+done 5 of 169: dwca-absent-timed NOTICED, 0 failed, 2 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+done 6 of 169: dwca-instants-added NOTICED, 15 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+done 7 of 169: dwca-utc-unmoved NOTICED, 140 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+done 8 of 169: dwca-utc-sign NOTICED, 144 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+done 9 of 169: dwca-drop-ignored NOTICED, 9 failed, 1 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+done 10 of 169: dwca-drop-unknown NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+done 11 of 169: dwca-drop-reason NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+done 12 of 169: dwca-nameless-unlisted NOTICED, 3 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+done 13 of 169: dwca-check-verdict NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+done 14 of 169: dwca-two-rows NOTICED, 3 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+done 15 of 169: dwca-parent-read NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+done 16 of 169: dwca-minute-early NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+done 17 of 169: dwca-row-date NOTICED, 2 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+done 18 of 169: dwca-zero-uncounted NOTICED, 2 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+done 19 of 169: dwca-zero-status NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+done 20 of 169: dwca-extension-held NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+done 21 of 169: dwca-term-foreign NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+done 22 of 169: dwca-minute-late NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+done 23 of 169: dwca-minute-short NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+done 24 of 169: dwca-given-instant NOTICED, 3 failed, 0 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+done 25 of 169: dwca-name-own NOTICED, 2 failed, 2 errors of 53  (2027-01-01T16:59:04Z, 18 s)
+done 26 of 169: dwca-given-all NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+done 27 of 169: dwca-given-none NOTICED, 2 failed, 0 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+done 28 of 169: dwca-pair-halves NOTICED, 4 failed, 0 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+done 29 of 169: dwca-own-second NOTICED, 4 failed, 0 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+done 30 of 169: dwca-site-text NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+done 31 of 169: dwca-missing-row NOTICED, 5 failed, 0 errors of 53  (2027-01-01T16:59:23Z, 18 s)
+done 32 of 169: dwca-missing-id NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+done 33 of 169: dwca-counts-disagree NOTICED, 2 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+done 34 of 169: dwca-count-second NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+done 35 of 169: dwca-eventid-from-id NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+done 36 of 169: dwca-minute-apart NOTICED, 0 failed, 2 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+done 37 of 169: dwca-minute-all NOTICED, 25 failed, 0 errors of 53  (2027-01-01T16:59:41Z, 18 s)
+done 38 of 169: dwca-minute-ends NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+done 39 of 169: dwca-minute-outside NOTICED, 0 failed, 1 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+done 40 of 169: dwca-minute-wide NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+done 41 of 169: dwca-moment-digits NOTICED, 103 failed, 1 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+done 42 of 169: dwca-moment-instants NOTICED, 3 failed, 1 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+done 43 of 169: dwca-near-rows NOTICED, 250 failed, 5 errors of 53  (2027-01-01T16:59:59Z, 16 s)
+done 44 of 169: dwca-moment-alone NOTICED, 1 failed, 0 errors of 53  (2027-01-01T16:59:59Z, 18 s)
+done 45 of 169: dwca-near-ends NOTICED, 16 failed, 0 errors of 53  (2027-01-01T17:00:01Z, 18 s)
+done 46 of 169: dwca-near-exact NOTICED, 174 failed, 0 errors of 53  (2027-01-01T17:00:03Z, 20 s)
+done 47 of 169: dwca-near-intervals NOTICED, 40 failed, 0 errors of 53  (2027-01-01T17:00:03Z, 20 s)
+done 48 of 169: dwca-near-read NOTICED, 316 failed, 0 errors of 53  (2027-01-01T17:00:05Z, 22 s)
+done 49 of 169: dwca-near-record NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:00:17Z, 18 s)
+done 50 of 169: dwca-near-unread NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:00:17Z, 18 s)
+done 51 of 169: dwca-near-offsets NOTICED, 3 failed, 0 errors of 53  (2027-01-01T17:00:19Z, 18 s)
+done 52 of 169: dwca-number-not NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:00:21Z, 18 s)
+done 53 of 169: dwca-moment-given NOTICED, 2 failed, 1 errors of 53  (2027-01-01T17:00:23Z, 18 s)
+done 54 of 169: dwca-number-text NOTICED, 3 failed, 0 errors of 53  (2027-01-01T17:00:23Z, 20 s)
+done 55 of 169: dwca-moment-unsaid NOTICED, 8 failed, 0 errors of 53  (2027-01-01T17:00:35Z, 18 s)
+done 56 of 169: dwca-moment-moved NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:00:35Z, 18 s)
+done 57 of 169: dwca-moment-named NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:00:37Z, 18 s)
+done 58 of 169: dwca-site-joined NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:00:39Z, 18 s)
+done 59 of 169: dwca-none-left NOTICED, 0 failed, 2 errors of 53  (2027-01-01T17:00:41Z, 18 s)
+done 60 of 169: dwca-events-first NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:00:41Z, 18 s)
+done 61 of 169: dwca-events-records NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:00:53Z, 18 s)
+done 62 of 169: dwca-repeated-id NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:00:55Z, 20 s)
+done 63 of 169: dwca-added-absent NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:00:57Z, 20 s)
+done 64 of 169: dwca-absent-uncounted NOTICED, 3 failed, 0 errors of 53  (2027-01-01T17:00:59Z, 20 s)
+done 65 of 169: dwca-name-split NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:01:01Z, 20 s)
+done 66 of 169: dwca-other-id NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:01:01Z, 20 s)
+done 67 of 169: dwca-clocks-same NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:01:13Z, 20 s)
+done 68 of 169: dwca-digits-apart NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:01:15Z, 20 s)
+done 69 of 169: dwca-digits-far NOTICED, 2 failed, 1 errors of 53  (2027-01-01T17:01:17Z, 20 s)
+done 70 of 169: dwca-site-empty NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:01:19Z, 20 s)
+done 71 of 169: dwca-other-date-used NOTICED, 115 failed, 3 errors of 53  (2027-01-01T17:01:21Z, 20 s)
+done 72 of 169: dwca-zones-apart NOTICED, 13 failed, 2 errors of 53  (2027-01-01T17:01:21Z, 20 s)
+done 73 of 169: dwca-across-read NOTICED, 1 failed, 1 errors of 53  (2027-01-01T17:01:33Z, 20 s)
+done 74 of 169: dwca-parent-kept NOTICED, 3 failed, 0 errors of 53  (2027-01-01T17:01:33Z, 18 s)
+done 75 of 169: dwca-parent-counted NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:01:37Z, 20 s)
+done 76 of 169: dwca-coreid-lost NOTICED, 0 failed, 4 errors of 53  (2027-01-01T17:01:39Z, 18 s)
+done 77 of 169: dwca-parent-self NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:01:39Z, 20 s)
+done 78 of 169: dwca-function-events NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:01:41Z, 20 s)
+done 79 of 169: dwca-function-unchecked NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:01:53Z, 20 s)
+done 80 of 169: dwca-term-not-in-events NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:01:53Z, 20 s)
+done 81 of 169: dwca-term-not-in-records NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:01:57Z, 20 s)
+done 82 of 169: dwca-unnamed-event NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:01:59Z, 20 s)
+done 83 of 169: dwca-joined-names NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:01:59Z, 20 s)
+done 84 of 169: dwca-site-term NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:02:01Z, 20 s)
+done 85 of 169: dwca-site-part NOTICED, 3 failed, 1 errors of 53  (2027-01-01T17:02:15Z, 22 s)
+done 86 of 169: dwca-row-named NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:02:15Z, 22 s)
+done 87 of 169: dwca-quantity-type NOTICED, 5 failed, 1 errors of 53  (2027-01-01T17:02:17Z, 20 s)
+done 88 of 169: dwca-status-odd NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:02:21Z, 22 s)
+done 89 of 169: dwca-zero-present NOTICED, 4 failed, 0 errors of 53  (2027-01-01T17:02:21Z, 20 s)
+done 90 of 169: dwca-absent-count NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:02:21Z, 22 s)
+done 91 of 169: dwca-clocks-mixed NOTICED, 6 failed, 0 errors of 53  (2027-01-01T17:02:35Z, 20 s)
+done 92 of 169: dwca-clocks-interval NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:02:35Z, 20 s)
+done 93 of 169: dwca-offset-archive NOTICED, 29 failed, 0 errors of 53  (2027-01-01T17:02:37Z, 20 s)
+done 94 of 169: dwca-offset-unsettled NOTICED, 10 failed, 3 errors of 53  (2027-01-01T17:02:41Z, 20 s)
+done 95 of 169: dwca-dates-two NOTICED, 40 failed, 1 errors of 53  (2027-01-01T17:02:43Z, 22 s)
+done 96 of 169: dwca-interval-instant NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:02:43Z, 22 s)
+done 97 of 169: dwca-frame-ignored NOTICED, 4 failed, 0 errors of 53  (2027-01-01T17:02:56Z, 20 s)
+done 98 of 169: dwca-outside-read NOTICED, 8 failed, 0 errors of 53  (2027-01-01T17:02:58Z, 22 s)
+done 99 of 169: dwca-date-timed NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:02:58Z, 20 s)
+done 100 of 169: dwca-place-two NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:03:04Z, 22 s)
+done 101 of 169: dwca-place-short NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:03:06Z, 22 s)
+done 102 of 169: dwca-place-clash NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:03:06Z, 22 s)
+done 103 of 169: dwca-effort-half NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:03:16Z, 20 s)
+done 104 of 169: dwca-effort-two NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:03:18Z, 20 s)
+done 105 of 169: dwca-effort-half-count NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:03:18Z, 20 s)
+done 106 of 169: dwca-no-meta NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:03:22Z, 18 s)
+done 107 of 169: dwca-no-xml2 NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:03:26Z, 20 s)
+done 108 of 169: dwca-two-cores NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:03:26Z, 20 s)
+done 109 of 169: dwca-default-sep NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:03:36Z, 20 s)
+done 110 of 169: dwca-default-quote NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:03:38Z, 20 s)
+done 111 of 169: dwca-default-header NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:03:38Z, 20 s)
+done 112 of 169: dwca-header-fixed NOTICED, 5 failed, 1 errors of 53  (2027-01-01T17:03:42Z, 20 s)
+done 113 of 169: dwca-ends-records NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:03:46Z, 20 s)
+done 114 of 169: dwca-ends-header NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:03:48Z, 22 s)
+done 115 of 169: dwca-no-id NOTICED, 1 failed, 1 errors of 53  (2027-01-01T17:03:58Z, 22 s)
+done 116 of 169: dwca-date-format NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:04:02Z, 24 s)
+done 117 of 169: dwca-index-text NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:04:02Z, 24 s)
+done 118 of 169: dwca-field-unnamed NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:06Z, 24 s)
+done 119 of 169: dwca-header-text NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:10Z, 22 s)
+done 120 of 169: dwca-term-twice NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:04:10Z, 24 s)
+done 121 of 169: dwca-sep-long NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:22Z, 24 s)
+done 122 of 169: dwca-quote-long NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:26Z, 24 s)
+done 123 of 169: dwca-lines-odd NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:04:26Z, 24 s)
+done 124 of 169: dwca-file-empty NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:32Z, 26 s)
+done 125 of 169: dwca-encoding-ignored NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:40Z, 30 s)
+done 126 of 169: dwca-encoding-unknown NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:40Z, 30 s)
+done 127 of 169: dwca-not-utf8 NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:54Z, 32 s)
+done 128 of 169: dwca-nul NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:04:58Z, 32 s)
+done 129 of 169: dwca-mark NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:04:58Z, 32 s)
+done 130 of 169: dwca-line-cr NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:02Z, 30 s)
+done 131 of 169: dwca-line-crlf NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:06Z, 26 s)
+done 132 of 169: dwca-quote-stray NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:06Z, 26 s)
+done 133 of 169: dwca-fields-uneven NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:16Z, 22 s)
+done 134 of 169: dwca-column-past NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:20Z, 22 s)
+done 135 of 169: dwca-quote-in-text NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:20Z, 22 s)
+done 136 of 169: dwca-file-outside NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:24Z, 22 s)
+done 137 of 169: dwca-file-gone NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:28Z, 22 s)
+done 138 of 169: dwca-file-none NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:05:28Z, 22 s)
+done 139 of 169: dwca-files-first NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:05:44Z, 28 s)
+done 140 of 169: dwca-na-text NOTICED, 4 failed, 1 errors of 53  (2027-01-01T17:05:48Z, 28 s)
+done 141 of 169: dwca-na-status NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:05:48Z, 28 s)
+done 142 of 169: dwca-untrimmed NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:05:54Z, 30 s)
+done 143 of 169: dwca-constant-lost NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:05:58Z, 30 s)
+done 144 of 169: dwca-default-lost NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:05:58Z, 30 s)
+done 145 of 169: dwca-core-type NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:06:08Z, 24 s)
+done 146 of 169: dwca-no-occurrences NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:06:12Z, 24 s)
+done 147 of 169: dwca-id-twice NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:06:12Z, 24 s)
+done 148 of 169: dwca-others-unnamed NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:06:18Z, 24 s)
+done 149 of 169: dwca-number-odd NOTICED, 1 failed, 1 errors of 53  (2027-01-01T17:06:22Z, 24 s)
+done 150 of 169: dwca-number-below NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:06:22Z, 24 s)
+done 151 of 169: dwca-date-odd NOTICED, 0 failed, 2 errors of 53  (2027-01-01T17:06:35Z, 26 s)
+done 152 of 169: dwca-date-day NOTICED, 3 failed, 1 errors of 53  (2027-01-01T17:06:37Z, 24 s)
+done 153 of 169: dwca-date-minutes NOTICED, 7 failed, 0 errors of 53  (2027-01-01T17:06:39Z, 26 s)
+done 154 of 169: dwca-date-west NOTICED, 3 failed, 0 errors of 53  (2027-01-01T17:06:43Z, 24 s)
+done 155 of 169: dwca-date-far NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:06:45Z, 22 s)
+done 156 of 169: dwca-date-open NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:06:45Z, 22 s)
+done 157 of 169: dwca-date-three NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:06:55Z, 20 s)
+done 158 of 169: dwca-date-back NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:06:57Z, 20 s)
+done 159 of 169: dwca-offset-text NOTICED, 0 failed, 1 errors of 53  (2027-01-01T17:06:59Z, 20 s)
+done 160 of 169: dwca-offset-far NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:07:03Z, 20 s)
+done 161 of 169: dwca-offset-unnamed NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:07:05Z, 20 s)
+done 162 of 169: dwca-offset-twice NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:07:05Z, 20 s)
+done 163 of 169: dwca-offset-stranger NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:07:15Z, 20 s)
+done 164 of 169: dwca-check-longitude NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:07:17Z, 20 s)
+done 165 of 169: dwca-check-round NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:07:19Z, 20 s)
+done 166 of 169: dwca-check-clock NOTICED, 3 failed, 0 errors of 53  (2027-01-01T17:07:25Z, 22 s)
+done 167 of 169: dwca-check-no-zeros NOTICED, 1 failed, 0 errors of 53  (2027-01-01T17:07:27Z, 22 s)
+done 168 of 169: dwca-check-no-file NOTICED, 2 failed, 0 errors of 53  (2027-01-01T17:07:27Z, 22 s)
+done 169 of 169: records-readers-missing NOTICED, 5 failed, 0 errors of 32  (2027-01-01T17:07:31Z, 16 s)
+
+records-readers-missing NOTICED   a reader in no list of files outside the recovery sources
+   tests: recovery-bundle; 5 failed, 0 errors of 32  (2027-01-01T17:07:31Z, 16 s)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the removal bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the richness bundle was built from the code as it is now
+dwca-empty-unknown-zero NOTICED   an empty event read as nothing seen where the caller says unknown
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+      red: test-pk_records_dwca.R: an empty event is no fish seen, or unknown where asked
+      red: test-pk_records_dwca.R: the history of an archive holds typed values, its days cut on the drop's clock
+dwca-nameless-zero     NOTICED   an event left with records that name nothing read as empty
+   tests: pk_records_dwca; 4 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+      red: test-pk_records_dwca.R: each event says what it found, its records of one fish added up
+      red: test-pk_records_dwca.R: an event row is one event, however its records write what names it
+      red: test-pk_records_dwca.R: the history of an archive holds typed values, its days cut on the drop's clock
+dwca-counts-first      NOTICED   the first count of a taxon kept, its event's others lost
+   tests: pk_records_dwca; 143 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+      red: test-pk_records_dwca.R: each event says what it found, its records of one fish added up
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: an event row is one event, however its records write what names it
+      red: test-pk_records_dwca.R: one moment written two ways is one event where no event row names it
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+      red: test-pk_records_dwca.R: a count of something else is not a count, and one unknown makes the sum unknown
+      red: test-pk_records_dwca.R: meta.xml says what each file holds: its separator, quotes, encoding, order and constants
+      red: test-pk_records_dwca.R: a number that does not parse stops
+dwca-absent-kept       NOTICED   an absence kept beside a detection of the same taxon
+   tests: pk_records_dwca; 0 failed, 2 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+      red: test-pk_records_dwca.R: meta.xml says what each file holds: its separator, quotes, encoding, order and constants
+dwca-absent-timed      NOTICED   an absent taxon as many rows as its records
+   tests: pk_records_dwca; 0 failed, 2 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+      red: test-pk_records_dwca.R: meta.xml says what each file holds: its separator, quotes, encoding, order and constants
+dwca-instants-added    NOTICED   a taxon's instants in one event added into one row
+   tests: pk_records_dwca; 15 failed, 0 errors of 53  (2027-01-01T16:57:50Z, 16 s)
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+      red: test-pk_records_dwca.R: an offset given for some events leaves the others the file's
+      red: test-pk_records_dwca.R: a site is the coordinates in full, other terms where named, or the event itself
+      red: test-pk_records_dwca.R: two places or two clocks in one event stop
+      red: test-pk_records_dwca.R: a date with no clock time has no offset to differ by, and takes its event's
+      red: test-pk_records_dwca.R: with each record's own date, a date alone is no instant and an interval is refused
+dwca-utc-unmoved       NOTICED   the times left on the clock they were written on
+   tests: pk_records_dwca; 140 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+      red: test-pk_records_dwca.R: each event says what it found, its records of one fish added up
+      red: test-pk_records_dwca.R: the events come back with what the archive says of each
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: a record and its event row written in two zones are one instant
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+      red: test-pk_records_dwca.R: an event dated to the minute holds its records to the second, and is as long as they say
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+      red: test-pk_records_dwca.R: an offset given for some events leaves the others the file's
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+      red: test-pk_records_dwca.R: a date with no clock time has no offset to differ by, and takes its event's
+      red: test-pk_records_dwca.R: a record outside its event's dates stops, where each record has its own
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+dwca-utc-sign          NOTICED   the times moved the wrong way
+   tests: pk_records_dwca; 144 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+      red: test-pk_records_dwca.R: each event says what it found, its records of one fish added up
+      red: test-pk_records_dwca.R: the events come back with what the archive says of each
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: a record and its event row written in two zones are one instant
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+      red: test-pk_records_dwca.R: an event dated to the minute holds its records to the second, and is as long as they say
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+      red: test-pk_records_dwca.R: an offset given for some events leaves the others the file's
+      red: test-pk_records_dwca.R: the history of an archive holds typed values, its days cut on the drop's clock
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+      red: test-pk_records_dwca.R: a date with no clock time has no offset to differ by, and takes its event's
+      red: test-pk_records_dwca.R: a record outside its event's dates stops, where each record has its own
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+dwca-drop-ignored      NOTICED   an event named in `drop` read
+   tests: pk_records_dwca; 9 failed, 1 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: two rows of the event file under one name stop, whatever they agree on
+      red: test-pk_records_dwca.R: an event left out takes its records with it, and they are listed
+dwca-drop-unknown      NOTICED   a `drop` that names no event let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+      red: test-pk_records_dwca.R: an event left out takes its records with it, and they are listed
+dwca-drop-reason       NOTICED   a record of an event left out listed as naming nothing
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+      red: test-pk_records_dwca.R: an event left out takes its records with it, and they are listed
+dwca-nameless-unlisted NOTICED   a record that names nothing left out and not listed
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T16:58:08Z, 18 s)
+      red: test-pk_records_dwca.R: a record that names nothing is left out and listed
+      red: test-pk_records_dwca.R: an event left out takes its records with it, and they are listed
+dwca-check-verdict     NOTICED   a count that is only a measurement given as something found
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+      red: test-pk_records_dwca.R: the checks are a table of one shape, one row an id
+dwca-two-rows          NOTICED   two rows of the event file under one name read as one event
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+      red: test-pk_records_dwca.R: two rows of the event file under one name stop, whatever they agree on
+dwca-parent-read       NOTICED   a parent with no record read, its date a year
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+      red: test-pk_records_dwca.R: a parent event with no record of its own is not a visit; one with records is
+dwca-minute-early      NOTICED   a record to the minute timed before its event
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+dwca-row-date          NOTICED   an event dated by its record's spelling and not by its event row
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+      red: test-pk_records_dwca.R: a record and its event row written in two zones are one instant
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+dwca-zero-uncounted    NOTICED   a quantity of 0 read as a detection and not counted
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T16:58:26Z, 18 s)
+      red: test-pk_records_dwca.R: a count of something else is not a count, and one unknown makes the sum unknown
+dwca-zero-status       NOTICED   a quantity of 0 with a status counted as unexplained
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+      red: test-pk_records_dwca.R: a count of something else is not a count, and one unknown makes the sum unknown
+dwca-extension-held    NOTICED   an extension the reader does not read held to what it reads
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+      red: test-pk_records_dwca.R: an extension that is not read is named
+dwca-term-foreign      NOTICED   another vocabulary's term read as Darwin Core's
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+      red: test-pk_records_dwca.R: a term two vocabularies share is Darwin Core's, and one given twice stops
+dwca-minute-late       NOTICED   a record to the second refused by its event's last minute
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+      red: test-pk_records_dwca.R: an event dated to the minute holds its records to the second, and is as long as they say
+dwca-minute-short      NOTICED   an event that ends before its last record
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+      red: test-pk_records_dwca.R: an event dated to the minute holds its records to the second, and is as long as they say
+dwca-given-instant     NOTICED   an offset given and a date matched by the offsets it sets aside
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T16:58:46Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+dwca-given-all         NOTICED   an offset given for one event taken as given for all
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+dwca-given-none        NOTICED   an offset given by name not read as given
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+dwca-pair-halves       NOTICED   a half of a pair joined to another's half
+   tests: pk_records_dwca; 4 failed, 0 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+      red: test-pk_records_dwca.R: a place, a depth range and a sample size are each from one source, whoever asks for them
+      red: test-pk_records_dwca.R: a site is the coordinates in full, other terms where named, or the event itself
+      red: test-pk_records_dwca.R: effort is the sample size where both its parts are filled
+dwca-own-second        NOTICED   the event row's value read over the record's own
+   tests: pk_records_dwca; 4 failed, 0 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+      red: test-pk_records_dwca.R: a place, a depth range and a sample size are each from one source, whoever asks for them
+      red: test-pk_records_dwca.R: an occurrence with only its core id takes its event's values, and its own come first
+      red: test-pk_records_dwca.R: effort is the sample size where both its parts are filled
+dwca-name-own          NOTICED   an event row split where its records write its name differently
+   tests: pk_records_dwca; 2 failed, 2 errors of 53  (2027-01-01T16:59:04Z, 18 s)
+      red: test-pk_records_dwca.R: an event row is one event, however its records write what names it
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+dwca-site-text         NOTICED   one number written two ways two sites
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:59:07Z, 20 s)
+      red: test-pk_records_dwca.R: a place, a depth range and a sample size are each from one source, whoever asks for them
+dwca-missing-row       NOTICED   an event with no event row of its own not counted
+   tests: pk_records_dwca; 5 failed, 0 errors of 53  (2027-01-01T16:59:23Z, 18 s)
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: an event is missing its row only where no row was read for it, by its id or its name
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: an occurrence with only its core id takes its event's values, and its own come first
+dwca-missing-id        NOTICED   an event whose row was read by its name counted as missing one
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+      red: test-pk_records_dwca.R: an event is missing its row only where no row was read for it, by its id or its name
+dwca-counts-disagree   NOTICED   a record of 0 and of some read as an absence
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+      red: test-pk_records_dwca.R: a count of something else is not a count, and one unknown makes the sum unknown
+dwca-count-second      NOTICED   the quantity read over the count
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+      red: test-pk_records_dwca.R: a count of something else is not a count, and one unknown makes the sum unknown
+dwca-eventid-from-id   NOTICED   an event file's ids not read where it has no eventID
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+      red: test-pk_records_dwca.R: `event` names terms both files hold, or for occurrences alone is a function
+dwca-minute-apart      NOTICED   a time read as of another time than one written more finely
+   tests: pk_records_dwca; 0 failed, 2 errors of 53  (2027-01-01T16:59:25Z, 18 s)
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+dwca-minute-all        NOTICED   times to the second matched by the minute
+   tests: pk_records_dwca; 25 failed, 0 errors of 53  (2027-01-01T16:59:41Z, 18 s)
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+dwca-minute-ends       NOTICED   an interval's end matched as finely as its start is written
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+dwca-minute-outside    NOTICED   a record to the minute refused as before its event's second
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+dwca-minute-wide       NOTICED   an event's end as wide as its start is written
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+dwca-moment-digits     NOTICED   the same digits with two offsets read as two events where no row names them
+   tests: pk_records_dwca; 103 failed, 1 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-moment-instants   NOTICED   one instant in two zones read as two events where no row names it
+   tests: pk_records_dwca; 3 failed, 1 errors of 53  (2027-01-01T16:59:43Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-moment-alone      NOTICED   two events of one moment given one spelling of it
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T16:59:59Z, 18 s)
+      red: test-pk_records_dwca.R: one moment written two ways is one event where no event row names it
+dwca-near-read         NOTICED   two names that may be one event read as two
+   tests: pk_records_dwca; 316 failed, 0 errors of 53  (2027-01-01T17:00:05Z, 22 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: a record of no row stops beside a row of its name and nearly its date, whichever dates are read
+dwca-near-exact        NOTICED   a date read as no wider than its first second
+   tests: pk_records_dwca; 174 failed, 0 errors of 53  (2027-01-01T17:00:03Z, 20 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: a record of no row stops beside a row of its name and nearly its date, whichever dates are read
+dwca-near-rows         NOTICED   two rows of the event file held to be one event by their dates
+   tests: pk_records_dwca; 250 failed, 5 errors of 53  (2027-01-01T16:59:59Z, 16 s)
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: an offset the place cannot have is found
+      red: test-pk_records_dwca.R: one moment written two ways is one event where no event row names it
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: a record of no row stops beside a row of its name and nearly its date, whichever dates are read
+dwca-near-intervals    NOTICED   two intervals that may be one read as two
+   tests: pk_records_dwca; 40 failed, 0 errors of 53  (2027-01-01T17:00:03Z, 20 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-near-ends         NOTICED   two intervals that start alike held to be one event
+   tests: pk_records_dwca; 16 failed, 0 errors of 53  (2027-01-01T17:00:01Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-near-record       NOTICED   each record's own instant held to be another's
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:00:17Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-near-unread       NOTICED   a record beside its event's row read as two where each record has its own date
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:00:17Z, 18 s)
+      red: test-pk_records_dwca.R: a record of no row stops beside a row of its name and nearly its date, whichever dates are read
+dwca-near-offsets      NOTICED   two names whose offsets make them one time read as two
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T17:00:19Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-number-text       NOTICED   one number written two ways two names
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T17:00:23Z, 20 s)
+      red: test-pk_records_dwca.R: a place, a depth range and a sample size are each from one source, whoever asks for them
+dwca-number-not        NOTICED   a value that is no number lost from a name
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:00:21Z, 18 s)
+      red: test-pk_records_dwca.R: a place, a depth range and a sample size are each from one source, whoever asks for them
+dwca-moment-given      NOTICED   two times joined by the offsets that the caller's sets aside
+   tests: pk_records_dwca; 2 failed, 1 errors of 53  (2027-01-01T17:00:23Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-moment-unsaid     NOTICED   an event whose offset is given joined with nothing by its instant
+   tests: pk_records_dwca; 8 failed, 0 errors of 53  (2027-01-01T17:00:35Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-moment-moved      NOTICED   two zones of one instant put on the clock given for one of them
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:00:35Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-moment-named      NOTICED   an offset given by name not read where events are named
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:00:37Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+dwca-site-joined       NOTICED   two places whose terms join to one name read as one site
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:00:39Z, 18 s)
+      red: test-pk_records_dwca.R: two places or two clocks in one event stop
+dwca-none-left         NOTICED   an archive with no event to read returned as a table
+   tests: pk_records_dwca; 0 failed, 2 errors of 53  (2027-01-01T17:00:41Z, 18 s)
+      red: test-pk_records_dwca.R: an event left out takes its records with it, and they are listed
+      red: test-pk_records_dwca.R: an archive with no occurrence rows holds empty events; one with no events either stops
+dwca-events-first      NOTICED   an event's records disagree and the first is given
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:00:41Z, 18 s)
+      red: test-pk_records_dwca.R: an occurrence with only its core id takes its event's values, and its own come first
+dwca-events-records    NOTICED   an event's records counted short of those that name nothing
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:00:53Z, 18 s)
+      red: test-pk_records_dwca.R: the events come back with what the archive says of each
+dwca-repeated-id       NOTICED   an occurrenceID used twice not counted
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:00:55Z, 20 s)
+      red: test-pk_records_dwca.R: an eventTime is not read, and an occurrenceID used twice is found
+dwca-added-absent      NOTICED   absences added into one row not counted
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:00:57Z, 20 s)
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+dwca-absent-uncounted  NOTICED   absences set aside not counted
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T17:00:59Z, 20 s)
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+dwca-name-split        NOTICED   an event row whose records have two names read as two events
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:01:01Z, 20 s)
+      red: test-pk_records_dwca.R: an event row is one event, however its records write what names it
+dwca-other-id          NOTICED   records that write another event's eventID not counted
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:01:01Z, 20 s)
+      red: test-pk_records_dwca.R: an event row is one event, however its records write what names it
+dwca-clocks-same       NOTICED   the same digits with two offsets read on the record's clock
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:01:13Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+dwca-digits-apart      NOTICED   the same digits with two offsets read as two events
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:01:15Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+dwca-digits-far        NOTICED   a record near its event row by its digits alone read as another's
+   tests: pk_records_dwca; 2 failed, 1 errors of 53  (2027-01-01T17:01:17Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+dwca-site-empty        NOTICED   a `site` of no terms let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:01:19Z, 20 s)
+      red: test-pk_records_dwca.R: the arguments are checked
+dwca-other-date-used   NOTICED   another campaign's event row read for a record of another day
+   tests: pk_records_dwca; 115 failed, 3 errors of 53  (2027-01-01T17:01:21Z, 20 s)
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: an offset the place cannot have is found
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+      red: test-pk_records_dwca.R: one name for two events stops, saying which and what to do
+dwca-zones-apart       NOTICED   one instant written in two zones read as two
+   tests: pk_records_dwca; 13 failed, 2 errors of 53  (2027-01-01T17:01:21Z, 20 s)
+      red: test-pk_records_dwca.R: a record and its event row written in two zones are one instant
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+dwca-across-read       NOTICED   a record dated inside its event's interval read by the event's date
+   tests: pk_records_dwca; 1 failed, 1 errors of 53  (2027-01-01T17:01:33Z, 20 s)
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+      red: test-pk_records_dwca.R: a record outside its event's dates stops, where each record has its own
+dwca-parent-kept       NOTICED   an event that is only a parent read as an empty visit
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T17:01:33Z, 18 s)
+      red: test-pk_records_dwca.R: a parent event with no record of its own is not a visit; one with records is
+dwca-parent-counted    NOTICED   a parent with records counted as left out
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:01:37Z, 20 s)
+      red: test-pk_records_dwca.R: a parent event with no record of its own is not a visit; one with records is
+dwca-parent-self       NOTICED   an event that names itself its parent left out
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:01:39Z, 20 s)
+      red: test-pk_records_dwca.R: a parent event with no record of its own is not a visit; one with records is
+dwca-coreid-lost       NOTICED   an occurrence of no event row given no event
+   tests: pk_records_dwca; 0 failed, 4 errors of 53  (2027-01-01T17:01:39Z, 18 s)
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: one name for two events stops, saying which and what to do
+      red: test-pk_records_dwca.R: an occurrence with only its core id takes its event's values, and its own come first
+      red: test-pk_records_dwca.R: an archive with no occurrence rows holds empty events; one with no events either stops
+dwca-function-events   NOTICED   a function for `event` given an archive with an event file
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:01:41Z, 20 s)
+      red: test-pk_records_dwca.R: `event` names terms both files hold, or for occurrences alone is a function
+dwca-function-unchecked NOTICED   what a function for `event` returns not checked
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:01:53Z, 20 s)
+      red: test-pk_records_dwca.R: `event` names terms both files hold, or for occurrences alone is a function
+dwca-term-not-in-events NOTICED   an event named by a term its event file lacks
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:01:53Z, 20 s)
+      red: test-pk_records_dwca.R: `event` names terms both files hold, or for occurrences alone is a function
+dwca-term-not-in-records NOTICED   an event named by a term the occurrences lack
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:01:57Z, 20 s)
+      red: test-pk_records_dwca.R: `event` names terms both files hold, or for occurrences alone is a function
+dwca-unnamed-event     NOTICED   a record of no named event read
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:01:59Z, 20 s)
+      red: test-pk_records_dwca.R: `event` names terms both files hold, or for occurrences alone is a function
+dwca-joined-names      NOTICED   two events whose joined names agree read as one
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:01:59Z, 20 s)
+      red: test-pk_records_dwca.R: `event` names terms both files hold, or for occurrences alone is a function
+dwca-site-term         NOTICED   a `site` term the archive lacks let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:02:01Z, 20 s)
+      red: test-pk_records_dwca.R: the arguments are checked
+dwca-site-part         NOTICED   a site named by the terms that are filled, and `NA`
+   tests: pk_records_dwca; 3 failed, 1 errors of 53  (2027-01-01T17:02:15Z, 22 s)
+      red: test-pk_records_dwca.R: the history of an archive holds typed values, its days cut on the drop's clock
+      red: test-pk_records_dwca.R: a site is the coordinates in full, other terms where named, or the event itself
+dwca-row-named         NOTICED   a record with no occurrenceID named `NA` in a message
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:02:15Z, 22 s)
+      red: test-pk_records_dwca.R: a record outside its event's dates stops, where each record has its own
+dwca-quantity-type     NOTICED   a quantity of something else read as a count
+   tests: pk_records_dwca; 5 failed, 1 errors of 53  (2027-01-01T17:02:17Z, 20 s)
+      red: test-pk_records_dwca.R: a count of something else is not a count, and one unknown makes the sum unknown
+      red: test-pk_records_dwca.R: a number that does not parse stops
+dwca-status-odd        NOTICED   a status that is neither read as present
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:02:21Z, 22 s)
+      red: test-pk_records_dwca.R: a status that is neither, and an absence with a count, stop
+dwca-absent-count      NOTICED   an absence with a count let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:02:21Z, 22 s)
+      red: test-pk_records_dwca.R: a status that is neither, and an absence with a count, stop
+dwca-zero-present      NOTICED   a count of 0 read as a detection
+   tests: pk_records_dwca; 4 failed, 0 errors of 53  (2027-01-01T17:02:21Z, 20 s)
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+dwca-clocks-mixed      NOTICED   an event on two clocks read on the first
+   tests: pk_records_dwca; 6 failed, 0 errors of 53  (2027-01-01T17:02:35Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: two places or two clocks in one event stop
+dwca-clocks-interval   NOTICED   an interval whose ends are on two clocks read
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:02:35Z, 20 s)
+      red: test-pk_records_dwca.R: two places or two clocks in one event stop
+dwca-offset-archive    NOTICED   the archive's offset read over the caller's
+   tests: pk_records_dwca; 29 failed, 0 errors of 53  (2027-01-01T17:02:37Z, 20 s)
+      red: test-pk_records_dwca.R: a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+      red: test-pk_records_dwca.R: an offset given for some events leaves the others the file's
+dwca-offset-unsettled  NOTICED   two clocks refused though the caller gives one
+   tests: pk_records_dwca; 10 failed, 3 errors of 53  (2027-01-01T17:02:41Z, 20 s)
+      red: test-pk_records_dwca.R: the same digits with two offsets are one event on a clock not settled, never an empty drop
+      red: test-pk_records_dwca.R: no way of writing a date splits a drop that no event row names
+      red: test-pk_records_dwca.R: two places or two clocks in one event stop
+dwca-dates-two         NOTICED   an event with two dates read by its first
+   tests: pk_records_dwca; 40 failed, 1 errors of 53  (2027-01-01T17:02:43Z, 22 s)
+      red: test-pk_records_dwca.R: no way of writing a drop's date twice splits it, empties it or moves it
+      red: test-pk_records_dwca.R: one name for two events stops, saying which and what to do
+dwca-interval-instant  NOTICED   a record dated by an interval read as an instant
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:02:43Z, 22 s)
+      red: test-pk_records_dwca.R: with each record's own date, a date alone is no instant and an interval is refused
+dwca-outside-read      NOTICED   a record outside its event's dates read
+   tests: pk_records_dwca; 8 failed, 0 errors of 53  (2027-01-01T17:02:58Z, 22 s)
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+      red: test-pk_records_dwca.R: an event dated to the minute holds its records to the second, and is as long as they say
+      red: test-pk_records_dwca.R: each end of an interval is as wide as it is itself written
+      red: test-pk_records_dwca.R: a record outside its event's dates stops, where each record has its own
+dwca-frame-ignored     NOTICED   an event's interval taken from its records where its row gives one
+   tests: pk_records_dwca; 4 failed, 0 errors of 53  (2027-01-01T17:02:56Z, 20 s)
+      red: test-pk_records_dwca.R: a record to the minute is its event row's to the second
+      red: test-pk_records_dwca.R: a date with no clock time has no offset to differ by, and takes its event's
+dwca-date-timed        NOTICED   a record dated with no clock time given midnight
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:02:58Z, 20 s)
+      red: test-pk_records_dwca.R: with each record's own date, a date alone is no instant and an interval is refused
+dwca-place-two         NOTICED   an event at two places read at the first
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:03:04Z, 22 s)
+      red: test-pk_records_dwca.R: two places or two clocks in one event stop
+dwca-place-short       NOTICED   a place's coordinates written short
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:03:06Z, 22 s)
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+dwca-place-clash       NOTICED   an event with no place given another's
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:03:06Z, 22 s)
+      red: test-pk_records_dwca.R: a site is the coordinates in full, other terms where named, or the event itself
+dwca-effort-half       NOTICED   a sample size with no unit kept
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:03:16Z, 20 s)
+      red: test-pk_records_dwca.R: effort is the sample size where both its parts are filled
+dwca-effort-two        NOTICED   an event with two sample sizes read by the first
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:03:18Z, 20 s)
+      red: test-pk_records_dwca.R: effort is the sample size where both its parts are filled
+dwca-effort-half-count NOTICED   events with half a sample size not counted
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:03:18Z, 20 s)
+      red: test-pk_records_dwca.R: effort is the sample size where both its parts are filled
+dwca-no-meta           NOTICED   an archive with no meta.xml not named as one
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:03:22Z, 18 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-no-xml2           NOTICED   no word on what to install without xml2
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:03:26Z, 20 s)
+      red: test-pk_records_dwca.R: without xml2 the read says what to install
+dwca-two-cores         NOTICED   an archive with two cores read by the first
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:03:26Z, 20 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-default-sep       NOTICED   a separator meta.xml leaves out taken for a tab
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:03:36Z, 20 s)
+      red: test-pk_records_dwca.R: what meta.xml leaves out has the value the standard gives it
+dwca-default-quote     NOTICED   a quote meta.xml leaves out taken for none
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:03:38Z, 20 s)
+      red: test-pk_records_dwca.R: what meta.xml leaves out has the value the standard gives it
+dwca-default-header    NOTICED   a header passed over that meta.xml does not say is there
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:03:38Z, 20 s)
+      red: test-pk_records_dwca.R: what meta.xml leaves out has the value the standard gives it
+dwca-header-fixed      NOTICED   one header line passed over, whatever meta.xml says
+   tests: pk_records_dwca; 5 failed, 1 errors of 53  (2027-01-01T17:03:42Z, 20 s)
+      red: test-pk_records_dwca.R: meta.xml says what each file holds: its separator, quotes, encoding, order and constants
+      red: test-pk_records_dwca.R: what meta.xml leaves out has the value the standard gives it
+      red: test-pk_records_dwca.R: line ends and a byte-order mark are no part of a value, and a NUL byte stops
+dwca-ends-header       NOTICED   a file all on its header line read as one with no rows
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:03:48Z, 22 s)
+      red: test-pk_records_dwca.R: line ends and a byte-order mark are no part of a value, and a NUL byte stops
+dwca-ends-records      NOTICED   a line end inside a record let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:03:46Z, 20 s)
+      red: test-pk_records_dwca.R: line ends and a byte-order mark are no part of a value, and a NUL byte stops
+dwca-no-id             NOTICED   an event file whose ids are not placed read
+   tests: pk_records_dwca; 1 failed, 1 errors of 53  (2027-01-01T17:03:58Z, 22 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-date-format       NOTICED   dates written in another order read as year, month and day
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:04:02Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-index-text        NOTICED   a column index that is no number let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:04:02Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-field-unnamed     NOTICED   a field that names no term let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:06Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-term-twice        NOTICED   a term given twice let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:04:10Z, 24 s)
+      red: test-pk_records_dwca.R: a term two vocabularies share is Darwin Core's, and one given twice stops
+dwca-header-text       NOTICED   a count of header lines that is no number let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:10Z, 22 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-sep-long          NOTICED   a separator of two characters let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:22Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-quote-long        NOTICED   a quote of two characters let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:26Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-lines-odd         NOTICED   a line end that is none let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:04:26Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-file-empty        NOTICED   an empty file not named as one
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:32Z, 26 s)
+      red: test-pk_records_dwca.R: a row with too many fields or too few stops, as a quote that closes nothing does
+dwca-encoding-ignored  NOTICED   a file read as UTF-8 whatever its encoding
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:40Z, 30 s)
+      red: test-pk_records_dwca.R: a name is read in the file's encoding, and a file not in it stops
+dwca-encoding-unknown  NOTICED   an encoding no one knows let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:40Z, 30 s)
+      red: test-pk_records_dwca.R: a name is read in the file's encoding, and a file not in it stops
+dwca-not-utf8          NOTICED   text that is not UTF-8 read
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:54Z, 32 s)
+      red: test-pk_records_dwca.R: a name is read in the file's encoding, and a file not in it stops
+dwca-nul               NOTICED   a file with a NUL byte not named as one
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:04:58Z, 32 s)
+      red: test-pk_records_dwca.R: line ends and a byte-order mark are no part of a value, and a NUL byte stops
+dwca-mark              NOTICED   a byte-order mark read as part of the first value
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:04:58Z, 32 s)
+      red: test-pk_records_dwca.R: line ends and a byte-order mark are no part of a value, and a NUL byte stops
+dwca-line-cr           NOTICED   lines ended by a carriage return read as one
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:02Z, 30 s)
+      red: test-pk_records_dwca.R: line ends and a byte-order mark are no part of a value, and a NUL byte stops
+dwca-line-crlf         NOTICED   the carriage return of a line end kept
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:06Z, 26 s)
+      red: test-pk_records_dwca.R: line ends and a byte-order mark are no part of a value, and a NUL byte stops
+dwca-quote-stray       NOTICED   a stray quote let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:06Z, 26 s)
+      red: test-pk_records_dwca.R: a row with too many fields or too few stops, as a quote that closes nothing does
+dwca-fields-uneven     NOTICED   records of uneven numbers of fields let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:16Z, 22 s)
+      red: test-pk_records_dwca.R: a row with too many fields or too few stops, as a quote that closes nothing does
+dwca-column-past       NOTICED   a column past the file's last let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:20Z, 22 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-quote-in-text     NOTICED   a quote read where meta.xml says there are none
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:20Z, 22 s)
+      red: test-pk_records_dwca.R: meta.xml says what each file holds: its separator, quotes, encoding, order and constants
+dwca-file-outside      NOTICED   a file outside the archive read
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:24Z, 22 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-file-gone         NOTICED   a file the archive lacks not named
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:28Z, 22 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-file-none         NOTICED   a table with no file read
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:05:28Z, 22 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-files-first       NOTICED   only the first of a table's files read
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:05:44Z, 28 s)
+      red: test-pk_records_dwca.R: a table in several files is their rows in order
+dwca-na-text           NOTICED   the text NA read as a value
+   tests: pk_records_dwca; 4 failed, 1 errors of 53  (2027-01-01T17:05:48Z, 28 s)
+      red: test-pk_records_dwca.R: the events come back with what the archive says of each
+      red: test-pk_records_dwca.R: the history of an archive holds typed values, its days cut on the drop's clock
+      red: test-pk_records_dwca.R: a site is the coordinates in full, other terms where named, or the event itself
+dwca-na-status         NOTICED   a status written NA read as none given
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:05:48Z, 28 s)
+      red: test-pk_records_dwca.R: a status that is neither, and an absence with a count, stop
+dwca-untrimmed         NOTICED   surrounding spaces kept
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:05:54Z, 30 s)
+      red: test-pk_records_dwca.R: surrounding spaces are no part of a value, and spaces alone are none
+dwca-constant-lost     NOTICED   a term with a value and no column lost
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:05:58Z, 30 s)
+      red: test-pk_records_dwca.R: meta.xml says what each file holds: its separator, quotes, encoding, order and constants
+dwca-default-lost      NOTICED   the empty cells of a term with a default left empty
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:05:58Z, 30 s)
+      red: test-pk_records_dwca.R: meta.xml says what each file holds: its separator, quotes, encoding, order and constants
+dwca-core-type         NOTICED   an archive whose core is neither read
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:06:08Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-no-occurrences    NOTICED   an archive with no occurrences read
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:06:12Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-id-twice          NOTICED   an event id used twice read
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:06:12Z, 24 s)
+      red: test-pk_records_dwca.R: an archive that is not one stops, by name
+dwca-others-unnamed    NOTICED   the files not read not named
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:06:18Z, 24 s)
+      red: test-pk_records_dwca.R: an extension that is not read is named
+dwca-number-odd        NOTICED   a number that does not parse read as missing
+   tests: pk_records_dwca; 1 failed, 1 errors of 53  (2027-01-01T17:06:22Z, 24 s)
+      red: test-pk_records_dwca.R: a number that does not parse stops
+dwca-number-below      NOTICED   a count below 0 let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:06:22Z, 24 s)
+      red: test-pk_records_dwca.R: a number that does not parse stops
+dwca-date-odd          NOTICED   a date of another form read as missing
+   tests: pk_records_dwca; 0 failed, 2 errors of 53  (2027-01-01T17:06:35Z, 26 s)
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+      red: test-pk_records_dwca.R: a parent event with no record of its own is not a visit; one with records is
+dwca-date-day          NOTICED   a date with no time ended as it began
+   tests: pk_records_dwca; 3 failed, 1 errors of 53  (2027-01-01T17:06:37Z, 24 s)
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+      red: test-pk_records_dwca.R: a date with no clock time has no offset to differ by, and takes its event's
+      red: test-pk_records_dwca.R: with each record's own date, a date alone is no instant and an interval is refused
+dwca-date-minutes      NOTICED   the minutes of an offset lost
+   tests: pk_records_dwca; 7 failed, 0 errors of 53  (2027-01-01T17:06:39Z, 26 s)
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+      red: test-pk_records_dwca.R: an offset given for some events leaves the others the file's
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+      red: test-pk_records_dwca.R: a taxon found at one instant and absent at another is found
+dwca-date-west         NOTICED   an offset west of Greenwich read as east
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T17:06:43Z, 24 s)
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+dwca-date-far          NOTICED   an offset no clock is set to read
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:06:45Z, 22 s)
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+dwca-date-open         NOTICED   an interval with no end read as a date
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:06:45Z, 22 s)
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+dwca-date-three        NOTICED   three dates joined read as an interval
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:06:55Z, 20 s)
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+dwca-date-back         NOTICED   an interval that ends before it starts read
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:06:57Z, 20 s)
+      red: test-pk_records_dwca.R: every form of date read is read, and no other
+dwca-offset-text       NOTICED   an `utc_offset` that is no number let by
+   tests: pk_records_dwca; 0 failed, 1 errors of 53  (2027-01-01T17:06:59Z, 20 s)
+      red: test-pk_records_dwca.R: the arguments are checked
+dwca-offset-far        NOTICED   an `utc_offset` no clock is set to let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:07:03Z, 20 s)
+      red: test-pk_records_dwca.R: the arguments are checked
+dwca-offset-unnamed    NOTICED   two offsets with no names let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:07:05Z, 20 s)
+      red: test-pk_records_dwca.R: the arguments are checked
+dwca-offset-twice      NOTICED   an event given two offsets let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:07:05Z, 20 s)
+      red: test-pk_records_dwca.R: the arguments are checked
+dwca-offset-stranger   NOTICED   an offset for no event of the archive let by
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:07:15Z, 20 s)
+      red: test-pk_records_dwca.R: the arguments are checked
+dwca-check-longitude   NOTICED   a Z that cannot be true not found
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:07:17Z, 20 s)
+      red: test-pk_records_dwca.R: an offset the place cannot have is found
+dwca-check-round       NOTICED   an offset across the date line found
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:07:19Z, 20 s)
+      red: test-pk_records_dwca.R: an offset the place cannot have is found
+dwca-check-clock       NOTICED   times with no offset not found
+   tests: pk_records_dwca; 3 failed, 0 errors of 53  (2027-01-01T17:07:25Z, 22 s)
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+dwca-check-no-zeros    NOTICED   an archive of occurrences alone passed as if it held its empty events
+   tests: pk_records_dwca; 1 failed, 0 errors of 53  (2027-01-01T17:07:27Z, 22 s)
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+dwca-check-no-file     NOTICED   every event of an archive of occurrences alone found to lack an event row
+   tests: pk_records_dwca; 2 failed, 0 errors of 53  (2027-01-01T17:07:27Z, 22 s)
+      red: test-pk_records_dwca.R: each record's own instant is its time, on its drop's clock
+
+169 of 169 mutations noticed
+
+58 of 85 tests turned red under at least one mutation; 27 under none:
+   test-recovery-bundle.R: the code digest moves with the code and with nothing else
+   test-recovery-bundle.R: the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer
+   test-recovery-bundle.R: the form and the range in the samples bundle are their rules' answers, and the package's rule is them
+   test-recovery-bundle.R: the interval bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the interval bundle's choice is of its own table, and the package's interval is that choice
+   test-recovery-bundle.R: the multiscale bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the multiscale bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the occupancy bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the overlap bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the overlap bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the range bundle was built from the richness estimate and its script as they are now
+   test-recovery-bundle.R: the range bundle's choice is of its own rows, and the package's rule is that choice
+   test-recovery-bundle.R: the removal bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the removal bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the removal goodness-of-fit bundle was built from the model and its script as they are now
+   test-recovery-bundle.R: the removal goodness-of-fit bundle's choice is of its own rows, and the package's statistic is it
+   test-recovery-bundle.R: the richness bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the richness bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the samples bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the shared-water bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the shared-water bundle's kinds are its facts', and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the smoothing bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the smoothing bundle's choice is of its own rows, and the package's smoothing and floor are that choice
+   test-recovery-bundle.R: the units bundle is of the two designs that visit sites again, and says what the article says
+   test-recovery-bundle.R: the units bundle was built from the richness estimate and its script as they are now
+finished 2027-01-01T17:07:32Z

@@ -129,7 +129,7 @@ records_unit_label <- function(x, row, cols = c("survey", "site", "visit", "repl
 # Unlike the columns above, it stays here when the schema moves to crate: it is peek's own.
 records_readers <- c(
   "R/pk_records_fdis.R", "R/pk_records_wi.R", "R/records-wi.R", "R/records-wi-checks.R", "R/pk_records_pcr_long.R",
-  "R/pk_records_pcr_wide.R", "R/records-pcr.R"
+  "R/pk_records_pcr_wide.R", "R/records-pcr.R", "R/pk_records_dwca.R", "R/records-dwca.R"
 )
 
 # The steps after the read that were added once every model had a logged run, and are on no
