@@ -5,7 +5,18 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `177-backlog-move-25-two-questions-the-reads` off origin/main
 - Scaffolded PWF baseline from issue #177 with the drafted phases
-- Next: parked 2026-12-31; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-31; paste the block under ## Session 2027-01-01
+
+- Resumed from the park: origin's default branch merged (move 28, #47 and 0.11.2 were in it), the
+  owner's three answers read from #177's body and recorded, nothing left open.
+- Phase 1, Parts A to C: the help sentence in `?pk_diag_gof` and `?pk_fit_multiscale` with its
+  NEWS bullet (#81); 27 cited lines renumbered from the check's output and three references rows'
+  line numbers corrected; `no_false_positive` now differs in both files and `bar_refuses` is
+  aligned, each with its pages, and `standard_rule` cites p. 555 in both (#83); the check's pins
+  raised to the counts it reads. All four models PASS one at a time.
+- Next: Part D (the branch review, the suite, then the check's log and the planted defects).
+
+### Resume into a fresh session
 
 ### Resume
 

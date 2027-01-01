@@ -93,6 +93,13 @@ left, as when a laboratory stops at a positive, its row says it was not run: see
 replicates that were run, and stopping on what earlier replicates showed does not change it.
 Only that pattern is read: replicates run in batches, with the next batch run only where the
 first showed nothing, keep a check that runs, and it can fail a survey the model fits.
+
+The check does not see DNA that is likelier in some sites' samples than in others' where the
+fit gives every site one \code{theta}. Its statistic counts the samples with each number of
+positive replicates over all the sites together, so which site a sample came from is not in
+it. That was measured on surveys with the same number of samples at every site and of
+replicates in every sample, which failed the check no more often than surveys the model fits
+(see \code{\link[=pk_diag_gof]{pk_diag_gof()}} and the multi-scale occupancy article).
 }
 
 \section{Was it here?}{

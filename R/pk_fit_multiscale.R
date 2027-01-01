@@ -41,6 +41,13 @@
 #' Only that pattern is read: replicates run in batches, with the next batch run only where the
 #' first showed nothing, keep a check that runs, and it can fail a survey the model fits.
 #'
+#' The check does not see DNA that is likelier in some sites' samples than in others' where the
+#' fit gives every site one `theta`. Its statistic counts the samples with each number of
+#' positive replicates over all the sites together, so which site a sample came from is not in
+#' it. That was measured on surveys with the same number of samples at every site and of
+#' replicates in every sample, which failed the check no more often than surveys the model fits
+#' (see [pk_diag_gof()] and the multi-scale occupancy article).
+#'
 #' # Was it here?
 #'
 #' The fit sums out two things nobody saw: whether each site holds the species, and whether

@@ -129,8 +129,8 @@ reviews <- list()
 # The pattern, read on single-season occupancy: research/bayesian_alignment.md.
 reviews$occupancy <- local({
   file <- "research/bayesian_alignment.md"
-  n_quotes <- 25L   # the quotes its file checks; change it with the file
-  n_pages <- 124L    # the page citations its file makes; change it with the file
+  n_quotes <- 27L   # the quotes its file checks; change it with the file
+  n_pages <- 140L    # the page citations its file makes; change it with the file
   # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
   # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
   # under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
@@ -245,7 +245,7 @@ reviews$occupancy <- local({
 reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 57L    # the page citations its file makes; change it with the file
+  n_pages <- 61L    # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV: none since #68 moved the rule's floor, when
   # the two this file took from data-raw/multiscale_samples.R at the first floor went with their sentence
   numbers_other <- character()

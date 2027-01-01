@@ -142,3 +142,173 @@ skip below 0.22.0. This move edits nothing they read.
   writes none.
 - `recovery_refused()` in `R/recovery.R` is what `data-raw/recovery_run.R` reads before it
   stops with "nothing was written".
+
+## At the resume (2027-01-01)
+
+### The owner's answers
+
+#177's body, "Answered at the plan gate, 2027-01-01", by the repository's owner: 1 (a), one
+statistic, as now; 2 (a), `no_false_positive` differs; 3 (a), `bar_refuses` aligned. Each is
+recorded in `task_plan.md` and none is left open.
+
+### What moved on the default branch since the park
+
+Move 28 (#56) and #47 merged, and 0.11.2 was released. Of the files this plan names:
+`NEWS.md`, `data-raw/bayesian_alignment_check.R`, `-check-model.R`, `bayesian_alignment_mutate.py`,
+two logs, `planning/backlog.md`, `research/README.md`, `research/bayesian_alignment.md` and
+`research/lessons.md`. Read against the phase: the check has a fourth model; the pattern's file
+has 58 rows; `research/README.md` now gives the check's counts; overlap's read reaches `aligned`
+on p. 555 for its two rules written before their runs (`smoothing_rule`, `interval_rule`), which
+is the verdict the owner gave `bar_refuses`. Move 26 (#65) is open as a pull request and has not
+merged.
+
+### The baseline, one model at a time (no log written)
+
+| model | quotes | page citations | rows | verdicts |
+|---|---|---|---|---|
+| occupancy | 25 | 124 | 58 | aligned 34, differs 9, differs by design 4, no bearing 5, outside the books 6 |
+| multiscale | 4 | 57 | 36 | aligned 24, differs 5, differs by design 3, no bearing 2, outside the books 2 |
+| removal | 4 | 71 | 36 | aligned 23, differs 3, differs by design 4, no bearing 4, outside the books 2 |
+| overlap | 6 | 58 | 33 | aligned 11, differs 12, differs by design 1, no bearing 8, should change 1 |
+
+All four PASS. Lints before any edit: `R/pk_diag_gof.R` 0, `R/pk_fit_multiscale.R` 0.
+Words outside tables before the edits: the pattern's 4,865 (move 28 added 27 to the 4,838 of the
+park), multi-scale's 2,759, overlap's 2,995.
+
+### The help sentence, held to the code
+
+- `multiscale_chisq()` tabulates the samples by their number of positive replicates, within each
+  number of replicates run, and sums the expected counts over the same samples: no site is in the
+  table. Run: on a survey of 40 sites, 5 samples and 6 replicates fitted with one value each, the
+  statistic was 1.982111, and 1.982111 with the 200 samples dealt to other sites at random; with
+  replicates 4 to 6 not run at half the sites, 3.510723 both ways when samples were dealt within
+  each number run.
+- The sentence is scoped to a fit that gives every site one value, and to the surveys measured:
+  multi-scale's rows of `research/recovery_gof.csv`, 40 sites, 5 samples, 6 replicates, 200
+  surveys, 99 simulated each: `holds` 0.045, `theta_differs` 0.02, `p_differs` 1. So "failed the
+  check no more often than surveys the model fits" is 0.02 against 0.045.
+- `devtools::document()` wrote `man/pk_diag_gof.Rd` and `man/pk_fit_multiscale.Rd` and nothing else.
+
+### Cited lines that moved
+
+The help sentences added 5 lines to `R/pk_diag_gof.R` (at line 36) and 7 to
+`R/pk_fit_multiscale.R` (at line 42). Renumbered from the check's own output: the pattern's four
+rows on `R/pk_diag_gof.R` (`gof_alpha` 82 to 87, `gof_refit` 114 to 119, `gof_p_value` 123 to 128,
+`gof_chat` 125 to 130) and 23 of multi-scale's on `R/pk_fit_multiscale.R`, each by 7;
+`visits_independent`, at line 11, did not move. Removal's and overlap's files cite neither. A
+search of the tree outside `planning/archive` and the logs found no prose that cites a line of
+either file outside the two tables.
+
+### The references rows' lines, printed
+
+| row | lines it named | lines printed from the file | now |
+|---|---|---|---|
+| `R/pk_diag_gof.R`, the entry for MacKenzie and Bailey (2004) | 72 to 74 | the entry is at 77 to 79 | 77 to 79 |
+| `R/pk_diag_gof.R`, "The c-hat of line 12" | 12 | line 12 holds "The `note` also gives c-hat" | unchanged |
+| `R/pk_fit_multiscale.R`, the entry for Nichols et al. (2008) | 139 to 142 | 146 to 149 | 146 to 149 |
+| `R/pk_fit_multiscale.R`, "on line 10" | 10 | line 10 holds "fitted by maximum likelihood" | unchanged |
+| `R/pk_fit_multiscale.R`, the entry for Schmidt et al. (2013) | 144 to 147 | 151 to 154 | 151 to 154 |
+| `R/pk_sim_multiscale.R`, the entry for Schmidt et al. (2013) | 41 to 44 | 41 to 44 | unchanged (file not edited) |
+
+`tests/testthat/test-references.R` with `NOT_CRAN=true`, from the source tree: 295 passed, none
+failed, errored or skipped.
+
+### The passages, each read on its printed page
+
+Both PDFs' text taken once by page (`pdftotext -layout`, ligatures spelled out, the printed page
+the PDF's page less 16 and less 10).
+
+| book | page | the sentence | what the passage is about |
+|---|---|---|---|
+| Rethinking | 8 | "There are mistaken confirmations (false positives) and mistaken disconfirmations (false negatives)." | ch. 1, "Observation error": a claimed sighting of a woodpecker thought extinct, as a counterpoint to falsification by one observation. No model |
+| Rethinking | 9 | "Measurement is complicated in both cases, but in quite different ways, rendering both true-detection and false-detection plausible." | the same section: the woodpecker and a measurement of neutrinos. No model |
+| Rethinking | 49 | a blood test that "also make[s] mistakes, though, in the form of false positives" | ch. 3: Bayes' theorem on a test's result |
+| Rethinking | 51 | "That's the false-positive rate, like the 5% of conventional significance testing." | ch. 3, a box on significance testing |
+| Rethinking | 97 | p-hacking, "the practice of adjusting the model and the data to achieve a desired result" | ch. 4, a box on choosing priors before the data |
+| Rethinking | 249 | "'occupancy' detection models, where specific values of the outcome (usually zero) cannot be trusted" | ch. 8, a box on notation: a variable both observed and unobserved |
+| Rethinking | 319 | "In p-hacking, many justifiable analyses are tried, and the one that attains statistical significance is reported." | ch. 10, a box on sensitivity analysis |
+| Rethinking | 499 | "An entire category of models, occupancy models, exists to take this duality into account." | ch. 15, missing data |
+| Rethinking | 521 | "These ki values replace the parameter k in the previous model, becoming the weights for averaging over our uncertainty." | ch. 15, "Discrete error": a cat's presence at a house recorded with a probability, as a predictor of birdsong. The words false positive are not in the section |
+| Rethinking | 554 | "If most theories are wrong, most findings will be false positives." | ch. 17, a list of what shapes scientific discovery |
+| Rethinking | 555 | "If you are not designing your analysis before you see the data, then your analysis may overfit the data in ways that regularization cannot reliably address."; "Then analyze the data as planned. If you must change the plan, that's fine. But document the changes and justify them." | ch. 17: the quality of data analysis, and openness. About a study and its data |
+| BDA3 | 16 to 19 | "The false-match rate is then defined as the number of falsely matched pairs divided by the number of declared matched pairs." | ch. 1, record linkage: a mixture of scores for true matches and non-matches |
+| BDA3 | 150 | "we use the checks not to accept or reject a model but rather to understand the limits of its applicability in realistic replications" | ch. 6, "Multiple comparisons": no adjustment for tests chosen by inspection of the data, since a check is not a test to accept or reject. Already cited by the pattern's file; not a page for `bar_refuses`, whose bar does refuse |
+| BDA3 | 245 | "a 2% chance of falsely finding cancer if the tumor is actually benign" | ch. 9, a decision analysis |
+
+### The searches of both books' whole text
+
+- **A false detection.** The family `false (positive|detection|negative|alarm|match|discover|
+  presence|absence)`, `falsely`, `misidentif`, `misclassif`, `specificity`, `contaminat`, `imperfect
+  detection`, `detection error`, `true-detection`: 52 hits, each read. Beyond the pages above:
+  Rethinking p. 336 (a warning that is a false alarm), pp. 571 and 581 (notes and references);
+  BDA3 pp. 144, 445, 447, 494 and 495 (a contaminated normal: outliers), pp. 370 and 386 (falsely
+  precise), p. 420 (a survey category misclassified, a reason for leaving it out), pp. 611 and 617
+  (references). And `detect*|occupancy|capture-recapture|sighting`: 41 hits; occupancy models are
+  named on Rethinking pp. 249 and 499 only, and BDA3's hits are a detection limit of an assay
+  (pp. 473, 476), an exercise on capture-recapture (p. 233) and the verb. No hit puts a false
+  detection in a model whose outcome is a detection. The rows do not say so: each says what its
+  two pages are about and stops.
+- **A plan fixed before its results.** The family `pre-?regist`, `pre-?plan`, `before (seeing) the
+  data`, `designing your analysis`, `after seeing the data`, `forking paths`, `post hoc`,
+  `fishing`, `p-hack`, `chosen by inspection`, `in light of the data`, `as planned`, `change the
+  plan`, `(fixed|decided|specified) in advance`, `data dredging`, `multiple comparisons`: 77 hits,
+  each read. Beyond the pages above: Rethinking p. 234 (data dredging, of model selection), the
+  "garden of forking data" (a counting device, not a warning); BDA3 pp. 96, 150 and 186 (multiple
+  comparisons, handled with a hierarchical model), p. 198 (what was decided in advance to be
+  reported), pp. 163 and 225 (a sample size fixed in advance). No sentence about what neither
+  book has was written from this: `bar_refuses` says its page is about a study and its data.
+
+### `bar_refuses`, held to the code
+
+`data-raw/recovery_run.R` lines 116 to 121: `missed <- summary[recovery_refused(summary), ]`, and
+where it has a row the script prints it and stops with "nothing was written", above every write.
+`recovery_refused()`, called with the package loaded from the source tree on made-up summaries:
+a standard design that meets the bar with no error, FALSE; one whose bias is 0.03, TRUE; one with
+a fit that raised an error, TRUE; a hard design that misses with errors, FALSE. The script was
+not run. The bar itself was set at #3's plan gate (`R/recovery.R`, the comment above
+`recovery_bar`).
+
+### The counts the check pins
+
+| file | added by hand | the check's count | pinned |
+|---|---|---|---|
+| the pattern's, quotes | 2 (pp. 9 and 555) | 27 | `n_quotes` 25 to 27 |
+| the pattern's, page citations | 16: the two quotes'; pp. 8, 521, 249, 49, 51, 245 and 16 to 19 in "Is not detected the same as absent?"; pp. 97 and 319 in "Is the bar a fair test of a fit?"; two in `bar_refuses`, one in `standard_rule`, two in `no_false_positive` | 140 | `n_pages` 124 to 140 |
+| multi-scale's, quotes | 0 | 4 | unchanged |
+| multi-scale's, page citations | 4: p. 555 in the principle, pp. 9 and 521 in `no_false_positive`, p. 555 in `standard_rule` | 61 | `n_pages` 57 to 61 |
+
+Verdicts after: the pattern's aligned 35, differs 10, differs by design 4, no bearing 5, outside
+the books 4; multi-scale's aligned 24, differs 6, differs by design 3, no bearing 2, outside the
+books 1.
+
+### Every claim this branch wrote or changed
+
+A search of `research/`, `R/`, `man/`, `vignettes/` and `NEWS.md`, ignoring case, with a pattern
+engine that honours word boundaries (`git grep -P`; `-E` with `\b` found almost none of these),
+for `#81`, `#83`, "outside the books", "help pages", "question it file" and six, nine, ten.
+
+| where | the claim | checked against | |
+|---|---|---|---|
+| `R/pk_diag_gof.R`, `R/pk_fit_multiscale.R`, their `man/` pages, `NEWS.md` | the check does not see DNA likelier in some sites' samples where the fit gives every site one value; the statistic counts over all the sites together; measured on equal samples and replicates; failed no more often | `multiscale_chisq()` run both ways; `research/recovery_gof.csv` | written |
+| the pattern's header | three rows read again on 2027-01-01; #83 answered; #38 and #33 open | the rows; both issues open on GitHub | changed |
+| the pattern's "In brief" | "Ten more rows differ ... none of those ten" | the check: differs 10, differs by design 4 | changed from nine |
+| the pattern's "In brief", "Six rows did" and "What should change", "Six rows were" | the rows that should change after #18 | not a count of verdicts today | kept |
+| the pattern's "nine checks returned with every fit", "Five of the nine" | checks, not rows | | kept |
+| the pattern's "Is not detected the same as absent?" | the passages of pp. 8, 9, 521, 249, 49, 51, BDA3 245 and 16 to 19; `no_false_positive` differs, `visits_independent` outside the books | each page above | changed |
+| the pattern's "Is the bar a fair test of a fit?" | p. 555's sentence and what the page allows; pp. 97 and 319; `bar_refuses` aligned | each page above; the refusal run | changed |
+| the pattern's rows `bar_refuses`, `standard_rule`, `no_false_positive` | as above | as above | changed |
+| the pattern's "Limits of this review" | the two rows had the verdict until 2027-01-01 | the rows | changed |
+| the pattern's other "outside the books" (`optimiser_code`, `gof_refit`, `gof_chat`, `visits_independent`, closure in prose) | four rows | the check: outside the books 4 | kept |
+| multi-scale's header, "In brief", "Can the check see what the model adds?", row `gof_statistic` | the help pages say it; one statistic, owner, 2027-01-01 | the two help pages; #177's body | changed |
+| multi-scale's "Does the rule name where the model works?", row `standard_rule` | p. 555 asks for a plan first and allows a documented change; the line the floor is read on was chosen after both were seen | p. 555; the row's own sentence, unchanged | changed |
+| multi-scale's row `no_false_positive` | pp. 9 and 521; differs | the pages | changed |
+| multi-scale's "Nine outside it meet too", "Thirty-six choices" | counts of surveys and rows | not verdicts | kept |
+| overlap's header and "Limits" | #83 asked; the owner's answer was the same | the pattern's rows | changed (two phrases; 2,995 words to 2,998) |
+| `research/references.md` | six rows had the verdict when this was read; since #83 two are read on the books' pages; four keep it | the check: outside the books 4 | changed |
+| `research/references.md`, "the six rows #18 left outside its two books", "Two of the nine", "one of the nine" | what #18 did; rows with no source in the store | | kept |
+| `research/README.md`, multi-scale's row | the question it filed, answered | #177's body | changed |
+| `research/public.md`, "each row #18 left `outside the books`" | what #18 did | | kept |
+| removal's `standard_rule` | not given p. 555 | #83 names two files | left, and named in the pull request |
+
+Words outside tables after: the pattern's 5,344 (up 479), multi-scale's 2,848 (under 3,000),
+overlap's 2,998.
