@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.12.0
 
 * `pk_history_build(replicate = TRUE)` numbers a site's visits and a visit's replicates by position, so
   the array is as wide as the site with the most visits, not as the number of labels in the survey: 30
