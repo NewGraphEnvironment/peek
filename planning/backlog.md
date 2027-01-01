@@ -249,7 +249,7 @@ text, which costs no logged run, to a term in the fit, which needs a design and 
 `research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md` (3,221), both as at
 earlier passes, and, for the first time, `research/lessons_results.md` (3,069, 69 over the line since move 20 added
 to it): recorded here, no issue filed · no closure proposed · this pass is #176. Since this pass, #28's plan gate (2027-01-01) split
-the weir and the underwater camera trap out of move 24 as #193 and #194; neither is placed in this file.
+the weir and the underwater camera trap out of move 24 as #193 and #194, which the pass below placed.
 
 **Verified:** 2026-12-31 against 30 open issues, moves 22, 24, 25, 26, 27 and 29 open · **Produced by:** a read of
 the ten open issue bodies this file placed nowhere (#179 to #183 and #185 to #189, none with a comment), and of every
