@@ -9,7 +9,7 @@
 #' @section What it needs from a reader:
 #' Each `time` an instant in UTC. A camera writes its own clock, so a reader whose source does
 #' not say the clock's offset from UTC marks its table with a column `utc_offset`, `NA` where
-#' not known, as [pk_records_wi()] does when its `utc_offset` is not given. A timed detection
+#' not known, as [pk_records_wi()] and [pk_records_dwca()] do. A timed detection
 #' whose `utc_offset` is `NA` stops this step, since its time, read as UTC and moved by the
 #' site's longitude, would be moved twice. A table with no `utc_offset` column is read as UTC.
 #'
@@ -135,8 +135,8 @@ pk_history_times <- function(x, sites, taxon = NULL, time = "sun") {
       chk::abort_chk(
         "`x` has ", n, " timed detection", if (n > 1L) "s", " whose `utc_offset` is `NA`: ",
         if (n > 1L) "their times are" else "its time is", " a camera's clock, not UTC, so no time of day ",
-        "can be read from ", if (n > 1L) "them" else "it", ". Read the bundle again with ",
-        "`pk_records_wi(utc_offset = )`, the hours the cameras' clocks are ahead of UTC (negative west)."
+        "can be read from ", if (n > 1L) "them" else "it", ". Read the source again with its reader's ",
+        "`utc_offset`, the hours the cameras' clocks are ahead of UTC (negative west)."
       )
     }
   }

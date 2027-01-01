@@ -1,0 +1,533 @@
+# pk_records_dwca() on Darwin Core archives written by hand (helper-dwca.R): every rule of the
+# reader has a case whose answer is written below, not computed.
+
+skip_if_not_installed("xml2")
+
+utc <- function(x) as.POSIXct(x, tz = "UTC", format = "%Y-%m-%d %H:%M:%S")
+bare <- function(x) {
+  for (a in c("checks", "events", "dropped")) attr(x, a) <- NULL
+  x
+}
+
+test_that("each event says what it found, its records of one fish added up", {
+  x <- read_dwca()
+  want <- data.frame(
+    survey = "dwca", site = c("150_-20", "150_-20", "C", "150_-20.5"), visit = c("A", "A", "C", "B"),
+    replicate = NA_character_,
+    start = utc(c("2020-03-01 00:00:00", "2020-03-01 00:00:00", "2020-03-01 23:00:00", "2020-03-01 02:00:00")),
+    end = utc(c("2020-03-01 00:00:00", "2020-03-01 00:00:00", "2020-03-01 23:00:00", "2020-03-01 02:00:00")),
+    effort = c(60, 60, NA, NA), effort_unit = c("minute", "minute", NA, NA), time = utc(NA_character_),
+    taxon = c("Carcharhinus limbatus", "Pagrus auratus", NA, NA),
+    # the record that names nothing leaves its drop unknown, never empty; the drop with no record is
+    detected = c(0L, 1L, NA, 0L), count = c(0, 5, NA, NA), utc_offset = 10, stringsAsFactors = FALSE
+  )
+  expect_identical(bare(x), want)
+  expect_identical(pk_records_check(x), bare(x))
+})
+
+test_that("the events come back with what the archive says of each", {
+  e <- attr(read_dwca(), "events")
+  want <- data.frame(
+    visit = c("A", "C", "B"), site = c("150_-20", "C", "150_-20.5"), eventID = c("A", "C", "B"),
+    longitude = c(150, NA, 150), latitude = c(-20, NA, -20.5), depth_min_m = c(10, NA, 20.5),
+    depth_max_m = c(12, NA, 20.5), locality = c("reef", "sand", NA), sampling_protocol = "baited video",
+    start = utc(c("2020-03-01 00:00:00", "2020-03-01 23:00:00", "2020-03-01 02:00:00")),
+    end = utc(c("2020-03-01 00:00:00", "2020-03-01 23:00:00", "2020-03-01 02:00:00")),
+    utc_offset = 10, n_records = c(3L, 1L, 0L), stringsAsFactors = FALSE
+  )
+  expect_identical(e, want)
+})
+
+test_that("the checks are a table of one shape, one row an id", {
+  ch <- attr(read_dwca(), "checks")
+  expect_identical(names(ch), c("id", "group", "check", "value", "verdict", "n"))
+  expect_identical(ch$id, c(
+    "read_rows", "read_extensions", "read_event_time", "time_no_date", "time_utc_offset", "time_offset_longitude",
+    "rec_event_other_date", "rec_event_missing", "rec_event_empty", "rec_event_parent", "rec_drop", "rec_no_name",
+    "rec_repeated_id", "rec_absent_merged", "rec_count_unknown", "rec_added", "rec_effort"
+  ))
+  expect_true(all(ch$verdict %in% c("pass", "found", "info")))
+  expect_identical(ch$n, c(4, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1))
+  expect_identical(ch$verdict, c("info", "info", "pass", "pass", "pass", "pass", "pass", "pass", "found", "info",
+                                 "info", "found", "pass", "pass", "pass", "info", "info"))
+  # the same rows where the core is the occurrences
+  expect_identical(attr(read_instants(), "checks")$id, ch$id)
+})
+
+test_that("an empty event is no fish seen, or unknown where asked", {
+  x <- read_dwca(empty = "unknown")
+  expect_identical(x$detected[x$visit == "B"], NA_integer_)
+  expect_identical(x$detected[x$visit == "A"], c(0L, 1L))
+  expect_match(dwca_check(x, "rec_event_empty")$value, "unknown")
+  expect_match(dwca_check(read_dwca(), "rec_event_empty")$value, "nothing seen")
+  expect_identical(x$count[x$visit == "B"], NA_real_)
+})
+
+test_that("a record whose event row is another campaign's keeps its own date and place, and the row is an empty drop", {
+  x <- read_campaigns(utc_offset = 8, drop = "04 - failed:2021-03-10T10:30:30Z")
+  want <- data.frame(
+    site = c("114.5_-34.1", "114.5_-34.6", "114.5_-34.7", "114.5_-34.2", "114.5_-34.3"),
+    visit = c("1:2021-03-09T11:05:05Z", "1:2020-10-02T08:08:08Z", "2:2020-10-01T09:09:09Z", "2:2021-03-09T12:10:10Z",
+              "3:2021-03-10T09:20:20Z"),
+    # the digits are a clock 8 hours ahead of UTC, whatever the `Z` says
+    start = utc(c("2021-03-09 03:05:05", "2020-10-02 00:08:08", "2020-10-01 01:09:09", "2021-03-09 04:10:10",
+                  "2021-03-10 01:20:20")),
+    detected = c(1L, 1L, 1L, 0L, 0L), count = c(3, 4, 1, NA, NA), utc_offset = 8, stringsAsFactors = FALSE
+  )
+  expect_identical(bare(x)[names(want)], want)
+  n <- function(id) dwca_check(x, id)$n
+  expect_identical(n("rec_event_other_date"), 2)
+  expect_identical(n("rec_event_missing"), 2)
+  expect_identical(n("rec_event_empty"), 2)
+  expect_identical(n("rec_drop"), 1)
+  expect_identical(n("time_offset_longitude"), 0)
+  found <- c("rec_event_other_date", "rec_event_missing", "rec_event_empty")
+  expect_identical(vapply(found, function(id) dwca_check(x, id)$verdict, "", USE.NAMES = FALSE), rep("found", 3))
+})
+
+test_that("an offset the place cannot have is found", {
+  x <- read_campaigns()
+  expect_identical(unique(x$utc_offset), 0)
+  # 114.5 degrees east is 7.6 hours ahead of UTC, so a `Z` there is not a clock's
+  expect_identical(dwca_check(x, "time_offset_longitude")$n, 6)
+  expect_identical(dwca_check(x, "time_offset_longitude")$verdict, "found")
+  # round the clock: 13 hours ahead at 175 degrees west is 1.3 hours from it
+  e <- dwca_set(dwca_events(), 1:3, eventDate = "2020-03-01T10:00+13", decimalLongitude = "-175",
+                decimalLatitude = "-21")
+  expect_identical(dwca_check(read_dwca(event = e), "time_offset_longitude")$n, 0)
+})
+
+test_that("one name for two events stops, saying which and what to do", {
+  expect_error(
+    pk_records_dwca(dwca_write(dwca_campaigns_fish(), dwca_campaigns()), "s"),
+    "2 events hold more than one `eventDate`.* 1 \\(2021-03-09T11:05:05Z and 2020-10-02T08:08:08Z\\).*`event`"
+  )
+  # one record alone, its event row of another day under the same name
+  o <- dwca_set(dwca_fish(), 4, eventDate = "2020-04-01T09:00:00+10:00", scientificName = "Pagrus auratus")
+  expect_error(read_dwca(o), "1 event holds more than one `eventDate`, for example C")
+})
+
+test_that("each record's own instant is its time, on its drop's clock", {
+  x <- read_instants()
+  want <- data.frame(
+    site = c("130.9_-12.5", "130.9_-12.5", "130.9_-12.5", "146.66732_-18.84581"),
+    visit = c("7_1", "7_1", "7_1", "SR_D18_2"),
+    start = utc(c("2004-04-26 23:57:38", "2004-04-26 23:57:38", "2004-04-26 23:57:38", "2005-01-02 07:00:00")),
+    end = utc(c("2004-04-27 00:20:00", "2004-04-27 00:20:00", "2004-04-27 00:20:00", "2005-01-02 07:00:00")),
+    time = utc(c("2004-04-26 23:57:38", "2004-04-27 00:13:02", "2004-04-27 00:20:00", "2005-01-02 07:00:00")),
+    taxon = c("Echeneis naucrates", "Echeneis naucrates", "Decapterus russelli", "Decapterus russelli"),
+    # the two records of one second are two sets of fish
+    detected = 1L, count = c(2, 4, 4, 5), utc_offset = c(9.5, 9.5, 9.5, NA), stringsAsFactors = FALSE
+  )
+  expect_identical(bare(x)[names(want)], want)
+  expect_identical(dwca_check(x, "rec_added")$n, 1)
+  # one of the two drops is on a clock no offset places in UTC, with one record
+  ch <- dwca_check(x, "time_utc_offset")
+  expect_identical(ch$n, 1)
+  expect_identical(ch$verdict, "found")
+  expect_match(ch$value, "1 of 2 events, 1 records")
+  # no event file, so a drop that found nothing is not in the archive at all
+  expect_identical(dwca_check(x, "rec_event_empty")$verdict, "found")
+  expect_match(dwca_check(x, "rec_event_empty")$value, "no event file")
+  # and no event row is missing where there is no file to hold one
+  expect_identical(dwca_check(x, "rec_event_missing")$n, 0)
+  expect_identical(dwca_check(x, "rec_event_missing")$verdict, "info")
+  # and the eventID the archive lacks is not made up
+  expect_identical(attr(x, "events")$eventID, c(NA_character_, NA_character_))
+  expect_identical(attr(x, "events")$n_records, c(4L, 1L))
+})
+
+test_that("an offset given for some events leaves the others the file's", {
+  x <- read_instants(utc_offset = c(SR_D18_2 = 10))
+  expect_identical(x$utc_offset, c(9.5, 9.5, 9.5, 10))
+  expect_identical(x$time[4], utc("2005-01-01 21:00:00"))
+  x <- read_instants(utc_offset = -8)
+  expect_identical(unique(x$utc_offset), -8)
+  expect_identical(x$time[4], utc("2005-01-02 15:00:00"))
+  # the records keep their order and days on the clock they were written on
+  expect_identical(format(x$time - 8 * 3600, "%Y-%m-%d"), c(rep("2004-04-27", 3), "2005-01-02"))
+})
+
+test_that("the history of an archive holds typed values, its days cut on the drop's clock", {
+  # A and B are on 1 March on their own clock, and C on the 2nd, which is the 1st in UTC
+  history <- function(taxon, ...) {
+    h <- pk_history_build(read_dwca(site = "locality", ...), taxon = taxon, visit = 1)
+    h[c("reef", "B", "sand"), , drop = FALSE]
+  }
+  days <- c("2020-03-01", "2020-03-02")
+  want <- matrix(c(1L, 0L, NA, NA, NA, NA), 3, dimnames = list(c("reef", "B", "sand"), days))
+  expect_identical(history("Pagrus auratus"), want)
+  want[1, 1] <- 0L
+  expect_identical(history("Carcharhinus limbatus"), want)
+  # where an empty drop says nothing, its visit is not a 0
+  want[, 1] <- c(1L, NA, NA)
+  expect_identical(history("Pagrus auratus", empty = "unknown"), want)
+  # once the drop's record has a name, its day is a visit, in the second column
+  named <- dwca_set(dwca_fish(), 4, scientificName = "Pagrus auratus")
+  want <- matrix(c(1L, 0L, NA, NA, NA, 1L), 3, dimnames = list(c("reef", "B", "sand"), days))
+  expect_identical(history("Pagrus auratus", occurrence = named), want)
+})
+
+test_that("a site is the coordinates in full, other terms where named, or the event itself", {
+  expect_identical(unique(read_dwca(site = "locality")$site), c("reef", "sand", "B"))
+  x <- read_dwca(site = c("locality", "eventID"))
+  # the text NA is no locality
+  expect_identical(unique(x$site), c("reef:A", "sand:C", "B"))
+  # one point written two ways is one place
+  o <- dwca_set(dwca_instants(), 2, decimalLatitude = "-12.50")
+  expect_identical(read_instants(o)$site[1], "130.9_-12.5")
+  # a record with no coordinates is where the rest of its event is
+  o <- dwca_set(dwca_instants(), 2, decimalLatitude = NA, decimalLongitude = NA)
+  expect_identical(unique(read_instants(o)$site[1:3]), "130.9_-12.5")
+  # half a position is none
+  o <- dwca_set(dwca_instants(), 5, decimalLatitude = NA)
+  expect_identical(read_instants(o)$site[4], "SR_D18_2")
+  e <- dwca_set(dwca_events(), 1, locality = "B")
+  expect_error(read_dwca(event = e, site = "locality"), "B has no `locality`.*another event's place")
+})
+
+test_that("two places or two clocks in one event stop", {
+  o <- dwca_set(dwca_instants(), 2, decimalLatitude = "-12.6")
+  expect_error(read_instants(o), "1 event holds more than one place, for example 7_1 \\(130.9_-12.5 and 130.9_-12.6\\)")
+  # a clock with no offset beside one with an offset is another clock
+  o <- dwca_set(dwca_instants(), 2, eventDate = "2004-04-27T09:27:38")
+  expect_error(read_instants(o), "1 event holds times on more than one clock, for example 7_1.*`utc_offset`")
+  expect_identical(read_instants(o, utc_offset = c("7_1" = 9.5))$utc_offset, c(9.5, 9.5, 9.5, NA))
+  e <- dwca_set(dwca_events(), 1, eventDate = "2020-03-01T10:00+10/2020-03-01T11:00")
+  expect_error(read_dwca(event = e), "1 event holds times on more than one clock, for example A")
+})
+
+test_that("every form of date read is read, and no other", {
+  read <- function(date) {
+    e <- dwca_set(dwca_events(), 1:3, eventDate = date)
+    x <- read_dwca(event = e)
+    list(format(c(x$start[1], x$end[1]), "%Y-%m-%d %H:%M:%OS1"), x$utc_offset[1])
+  }
+  # a date alone runs to its last second, on a clock that is not known
+  expect_identical(read("2020-03-01"), list(c("2020-03-01 00:00:00.0", "2020-03-01 23:59:59.0"), NA_real_))
+  expect_identical(read("2020-03-01/2020-03-03"), list(c("2020-03-01 00:00:00.0", "2020-03-03 23:59:59.0"), NA_real_))
+  expect_identical(read("2020-03-01T10:20"), list(rep("2020-03-01 10:20:00.0", 2), NA_real_))
+  expect_identical(read("2020-03-01T10:20:30"), list(rep("2020-03-01 10:20:30.0", 2), NA_real_))
+  expect_identical(read("2020-03-01T10:20:30.5Z"), list(rep("2020-03-01 10:20:30.5", 2), 0))
+  expect_identical(read("2020-03-01T10:20+9:30"), list(rep("2020-03-01 00:50:00.0", 2), 9.5))
+  expect_identical(read("2020-03-01T10:20+09:30"), list(rep("2020-03-01 00:50:00.0", 2), 9.5))
+  expect_identical(read("2020-03-01T10:20+0930"), list(rep("2020-03-01 00:50:00.0", 2), 9.5))
+  expect_identical(read("2020-03-01T10:20-8"), list(rep("2020-03-01 18:20:00.0", 2), -8))
+  expect_identical(read("2020-03-01T10:20-03:30"), list(rep("2020-03-01 13:50:00.0", 2), -3.5))
+  expect_identical(read("2020-03-01T10:20:00-08/2020-03-02T11:00:00-08"),
+                   list(c("2020-03-01 18:20:00.0", "2020-03-02 19:00:00.0"), -8))
+  for (date in c("2020", "2020-03", "2020-01-01/03", "2020-13-01", "2020-02-30", "2020-03-01T24:00", "2020-03-01T10",
+                 "2020-03-01T10:60", "2020-03-01 10:20", "2020-03-01T10:20+15", "2020-03-01T10:20+10:75",
+                 "2020-03-01T10:20 +10", "2020-03-01T10:20Z and after", "2020-03-01+10:00", "01/03/2020",
+                 "2020-03-01/", "2020-03-01/2020-03-02/2020-03-03", "2020-03-01T10:20Z\u00a0x")) {
+    expect_error(read(date), "3 values of `eventDate` are not a date", info = date)
+  }
+  expect_error(read("2020-03-03/2020-03-01"), "3 values of `eventDate` end before they start")
+})
+
+test_that("a date with no clock time has no offset to differ by, and takes its event's", {
+  e <- dwca_set(dwca_events(), 1, eventDate = "2020-03-01")
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = c("2020-03-01T10:00:00+10:00", "2020-03-01T11:00:00+10:00", NA))
+  x <- read_dwca(o, e, dates = "record")
+  a <- x[x$visit == "A", ]
+  expect_identical(a$time, utc(c("2020-03-01 00:00:00", "2020-03-01 01:00:00", NA)))
+  expect_identical(a$start, utc(rep("2020-02-29 14:00:00", 3)))
+  expect_identical(a$end, utc(rep("2020-03-01 13:59:59", 3)))
+  expect_identical(a$utc_offset, c(10, 10, 10))
+})
+
+test_that("with each record's own date, a date alone is no instant and an interval is refused", {
+  o <- dwca_set(dwca_instants(), 5, eventDate = "2005-01-02")
+  x <- read_instants(o)
+  expect_identical(x$time[4], utc(NA_character_))
+  expect_identical(x$detected[4], 1L)
+  expect_identical(x$end[4], utc("2005-01-02 23:59:59"))
+  # a drop whose records have no date has no start
+  x <- read_instants(dwca_set(dwca_instants(), 5, eventDate = NA))
+  expect_identical(x$start[4], utc(NA_character_))
+  expect_identical(dwca_check(x, "time_no_date")$n, 1)
+  expect_identical(dwca_check(x, "time_no_date")$verdict, "found")
+  o <- dwca_set(dwca_instants(), 5, eventDate = "2005-01-02T07:00/2005-01-02T08:00")
+  expect_error(read_instants(o), "1 record is dated by an interval, for example SR_D18_2_1")
+})
+
+test_that("a record outside its event's dates stops, where each record has its own", {
+  e <- dwca_set(dwca_events(), 1, eventDate = "2020-03-01T10:00:00+10:00/2020-03-01T11:00:00+10:00")
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T11:00:00+10:00")
+  expect_identical(unique(read_dwca(o, e, dates = "record")$end[1:2]), utc("2020-03-01 01:00:00"))
+  o <- dwca_set(o, 2, eventDate = "2020-03-01T11:00:01+10:00")
+  expect_error(read_dwca(o, e, dates = "record"), "1 record is dated outside its event's `eventDate`, for example o2")
+  # read by the event's date, a record dated inside its event's is not that event's date
+  expect_error(read_dwca(o, e), "dated inside their event's `eventDate` or across it.*`dates = \"record\"`")
+})
+
+test_that("a taxon found at one instant and absent at another is found", {
+  o <- dwca_set(dwca_instants(), 2, occurrenceStatus = "Absent", organismQuantity = "0")
+  x <- read_instants(o)
+  expect_identical(x$count[x$visit == "7_1"], c(4, 4))
+  expect_identical(dwca_check(x, "rec_absent_merged")$n, 1)
+  expect_identical(dwca_check(x, "rec_absent_merged")$verdict, "found")
+  # the absence still dates the drop
+  expect_identical(x$start[1], utc("2004-04-26 23:57:38"))
+  # absent throughout: one row, at no instant
+  o <- dwca_set(dwca_instants(), 1:3, occurrenceStatus = NA, organismQuantity = "0")
+  x <- read_instants(o)
+  fish <- x[x$taxon == "Echeneis naucrates", ]
+  expect_identical(nrow(fish), 1L)
+  expect_identical(fish$detected, 0L)
+  expect_identical(fish$time, utc(NA_character_))
+  expect_identical(dwca_check(x, "rec_added")$n, 2)
+  expect_identical(dwca_check(x, "rec_absent_merged")$n, 0)
+  # and by the event's date
+  o <- dwca_set(dwca_fish(), 2, occurrenceStatus = "ABSENT", organismQuantity = NA)
+  x <- read_dwca(o)
+  expect_identical(x$count[x$taxon %in% "Pagrus auratus"], 2)
+  expect_identical(dwca_check(x, "rec_absent_merged")$n, 1)
+})
+
+test_that("a status that is neither, and an absence with a count, stop", {
+  expect_error(read_dwca(dwca_set(dwca_fish(), 1, occurrenceStatus = "common")),
+               "1 record has an `occurrenceStatus`.*common")
+  # NA written out is not an empty status: it may be a status not known
+  expect_error(read_dwca(dwca_set(dwca_fish(), 1, occurrenceStatus = "NA")), "`occurrenceStatus`.*NA")
+  expect_error(read_dwca(dwca_set(dwca_fish(), 3, individualCount = "2")),
+               "1 record is absent with a count above 0.*o3")
+})
+
+test_that("a count of something else is not a count, and one unknown makes the sum unknown", {
+  o <- dwca_set(dwca_fish(), 2, organismQuantityType = "% biomass")
+  x <- read_dwca(o)
+  expect_identical(x$count[2], NA_real_)
+  expect_identical(x$detected[2], 1L)
+  expect_identical(dwca_check(x, "rec_count_unknown")$n, 1)
+  expect_identical(dwca_check(x, "rec_count_unknown")$verdict, "found")
+  o <- dwca_set(dwca_fish(), 2, organismQuantityType = "Individuals")
+  expect_identical(read_dwca(o)$count[2], 5)
+  # individualCount is read first
+  o <- dwca_set(dwca_fish(), 2, individualCount = "7")
+  expect_identical(read_dwca(o)$count[2], 9)
+})
+
+test_that("a record that names nothing is left out and listed", {
+  d <- attr(read_dwca(), "dropped")
+  expect_identical(d, data.frame(visit = "C", occurrenceID = "o4", taxon = NA_character_, count = 1,
+                                 reason = "no_name", stringsAsFactors = FALSE))
+  # beside a named one, it leaves the event what the named one says
+  o <- dwca_set(dwca_fish(), 4, coreid = "A")
+  x <- read_dwca(o)
+  expect_identical(x$detected[x$visit == "A"], c(0L, 1L))
+  expect_identical(x$detected[x$visit == "C"], 0L)
+  expect_identical(nrow(attr(read_instants(), "dropped")), 0L)
+  expect_identical(names(attr(read_instants(), "dropped")), names(d))
+})
+
+test_that("an event left out takes its records with it, and they are listed", {
+  x <- read_dwca(drop = c("A", "B"))
+  expect_identical(x$visit, "C")
+  d <- attr(x, "dropped")
+  expect_identical(d$occurrenceID, c("o1", "o2", "o3", "o4"))
+  expect_identical(d$reason, c("drop", "drop", "drop", "no_name"))
+  expect_identical(d$taxon[1:3], c("Pagrus auratus", "Pagrus auratus", "Carcharhinus limbatus"))
+  expect_identical(d$count[1:3], c(2, 3, NA))
+  expect_identical(dwca_check(x, "rec_drop")$n, 2)
+  expect_identical(attr(x, "events")$visit, "C")
+  # an event that would stop the read is one a caller can leave out
+  o <- dwca_set(dwca_instants(), 2, decimalLatitude = "-12.6")
+  expect_identical(read_instants(o, drop = "7_1")$visit, "SR_D18_2")
+  expect_error(read_dwca(drop = c("A", "Z")), "`drop` names an event the archive lacks: Z")
+  expect_error(read_dwca(drop = c("A", "B", "C")), "no event left")
+})
+
+test_that("a parent event with no record of its own is not a visit; one with records is", {
+  e <- dwca_set(dwca_events(), 1:2, parentEventID = "C")
+  o <- dwca_set(dwca_fish(), 4, coreid = "A")
+  x <- read_dwca(o, e)
+  expect_identical(unique(x$visit), c("A", "B"))
+  expect_identical(dwca_check(x, "rec_event_parent")$n, 1)
+  x <- read_dwca(dwca_fish(), e)
+  expect_identical(unique(x$visit), c("A", "C", "B"))
+  expect_identical(dwca_check(x, "rec_event_parent")$n, 0)
+  # an event that names itself its parent has no child
+  x <- read_dwca(o, dwca_set(dwca_events(), 2, parentEventID = "B"))
+  expect_true("B" %in% x$visit)
+})
+
+test_that("an occurrence with only its core id takes its event's values, and its own come first", {
+  o <- dwca_set(dwca_fish(), 1, decimalLatitude = "-21", decimalLongitude = "151", locality = "wall")
+  o <- dwca_set(o, 2:3, decimalLatitude = "-21", decimalLongitude = "151")
+  e <- attr(read_dwca(o), "events")
+  expect_identical(e$site[1], "151_-21")
+  expect_identical(e$depth_min_m[1], 10)
+  # a locality its records disagree on is not one
+  expect_identical(e$locality[1], NA_character_)
+  # an occurrence whose core id is no event's is an event of its own, with no event row
+  x <- read_dwca(dwca_set(dwca_fish(), 1, coreid = "Q"))
+  expect_true("Q" %in% x$visit)
+  expect_identical(dwca_check(x, "rec_event_missing")$n, 1)
+  expect_identical(dwca_check(x, "rec_event_other_date")$n, 0)
+  expect_identical(x$start[x$visit == "Q"], utc(NA_character_))
+})
+
+test_that("effort is the sample size where both its parts are filled", {
+  e <- dwca_set(dwca_events(), 2:3, sampleSizeValue = c("30", NA), sampleSizeUnit = c(NA, "minute"))
+  x <- read_dwca(event = e)
+  expect_identical(attr(x, "events")$visit, c("A", "C", "B"))
+  expect_identical(x$effort, c(60, 60, NA, NA))
+  expect_identical(x$effort_unit, c("minute", "minute", NA, NA))
+  expect_identical(dwca_check(x, "rec_effort")$verdict, "found")
+  expect_match(dwca_check(x, "rec_effort")$value, "1 of 3 events; 2 with")
+  o <- dwca_set(dwca_instants(), 1:4, sampleSizeValue = c("60", "30", "60", "60"), sampleSizeUnit = "minute")
+  expect_error(read_instants(o),
+               "1 event holds more than one sample size, for example 7_1 \\(60 minute and 30 minute\\)")
+})
+
+test_that("an eventTime is not read, and an occurrenceID used twice is found", {
+  x <- read_dwca(dwca_set(dwca_fish(), 1:2, eventTime = "10:00", occurrenceID = "o9"))
+  expect_identical(dwca_check(x, "read_event_time")$n, 2)
+  expect_identical(dwca_check(x, "read_event_time")$verdict, "found")
+  expect_identical(dwca_check(x, "rec_repeated_id")$n, 1)
+  expect_identical(dwca_check(x, "rec_repeated_id")$verdict, "found")
+})
+
+test_that("meta.xml says what each file holds: its separator, quotes, encoding, order and constants", {
+  want <- bare(read_dwca())
+  fish <- dwca_fish()
+  expect_identical(bare(read_dwca(write = list(sep = ",", quote = "\""))), want)
+  expect_identical(bare(read_dwca(write = list(sep = "|"))), want)
+  expect_identical(bare(read_dwca(write = list(header = 0))), want)
+  expect_identical(bare(read_dwca(fish[c(1, 7:2)])), want)
+  # a term with a value and no column holds it on every row; one with both fills the empty cells
+  x <- read_dwca(fish[1:3], write = list(constant = c(occurrenceStatus = "absent")))
+  expect_identical(x$detected[x$visit == "A"], c(0L, 0L))
+  x <- read_dwca(fish, write = list(default = c(scientificName = "Animalia")))
+  expect_identical(x$taxon[x$visit == "C"], "Animalia")
+  # quoted fields hold separators, quotes and line ends
+  fish$scientificName[1:2] <- "Pagrus \"auratus\",\nForster"
+  x <- read_dwca(fish, write = list(sep = ",", quote = "\""))
+  expect_identical(x$taxon[2], "Pagrus \"auratus\",\nForster")
+  expect_identical(x$count[2], 5)
+  # and where the file has no quotes, one is text
+  fish$scientificName[1:2] <- "Pagrus \"auratus"
+  expect_identical(read_dwca(fish)$taxon[2], "Pagrus \"auratus")
+})
+
+test_that("a name is read in the file's encoding, and a file not in it stops", {
+  fish <- dwca_set(dwca_fish(), 1:2, scientificName = "Decapterus russelli (R\u00fcppell, 1830)")
+  for (encoding in c("UTF-8", "latin1", "ISO-8859-1")) {
+    x <- read_dwca(fish, write = list(encoding = encoding))
+    expect_identical(charToRaw(x$taxon[2]), charToRaw("Decapterus russelli (R\u00fcppell, 1830)"), info = encoding)
+  }
+  dir <- dwca_write(fish, dwca_events(), encoding = "latin1")
+  meta <- readLines(file.path(dir, "meta.xml"))
+  writeLines(gsub("latin1", "UTF-8", meta), file.path(dir, "meta.xml"))
+  expect_error(pk_records_dwca(dir, "s"), "occurrence.txt could not be read: .*UTF-8")
+  expect_error(read_dwca(write = list(meta = function(m) gsub("UTF-8", "no-such", m))), "could not be read: .*no-such")
+})
+
+test_that("surrounding spaces are no part of a value, and spaces alone are none", {
+  fish <- dwca_set(dwca_fish(), 1, scientificName = " Pagrus auratus ", occurrenceStatus = " present")
+  fish <- dwca_set(fish, 4, scientificName = "  ")
+  expect_identical(bare(read_dwca(fish)), bare(read_dwca()))
+})
+
+test_that("an extension that is not read is named", {
+  other <- paste0(
+    "<extension fieldsTerminatedBy=\"\\t\" rowType=\"http://rs.iobis.org/obis/terms/ExtendedMeasurementOrFact\">",
+    "<files><location>measurement.txt</location></files><coreid index=\"0\"/></extension>"
+  )
+  x <- read_dwca(write = list(others = other))
+  expect_identical(dwca_check(x, "read_extensions")$n, 1)
+  expect_match(dwca_check(x, "read_extensions")$value, "measurement.txt")
+  expect_identical(bare(x), bare(read_dwca()))
+})
+
+test_that("an archive that is not one stops, by name", {
+  edit <- function(from, to) list(meta = function(m) sub(from, to, m, fixed = TRUE))
+  dir <- dwca_write(dwca_fish(), dwca_events())
+  unlink(file.path(dir, "meta.xml"))
+  expect_error(pk_records_dwca(dir, "s"), "no meta.xml")
+  expect_error(pk_records_dwca(file.path(dir, "none"), "s"), "names no directory.*unzipped")
+  expect_error(read_dwca(write = list(meta = function(m) sub("</archive>", "", m))), "meta.xml could not be read")
+  expect_error(read_dwca(write = edit("dwc/terms/Event", "dwc/terms/Taxon")), "core is Taxon")
+  expect_error(read_dwca(write = edit("dwc/terms/Occurrence", "dwc/terms/Taxon")), "no table of occurrences")
+  expect_error(read_dwca(write = edit("occurrence.txt", "gone.txt")), "has no gone.txt")
+  expect_error(read_dwca(write = edit("occurrence.txt", "../gone.txt")), "outside the archive")
+  expect_error(read_dwca(write = edit("index=\"3\"", "index=\"30\"")), "names column 31")
+  expect_error(read_dwca(write = edit("fieldsTerminatedBy=\"\\t\"", "fieldsTerminatedBy=\"ab\"")), "fieldsTerminatedBy")
+  expect_error(read_dwca(dwca_fish()[-3]), "no `scientificName`")
+  twice <- dwca_set(dwca_events(), 2, id = "A")
+  expect_error(read_dwca(event = twice), "1 id of its events is used more than once: A")
+})
+
+test_that("a row with too many fields or too few stops, as a quote that closes nothing does", {
+  cut <- function(f) list(lines = function(v) c(v[-length(v)], f(v[length(v)])))
+  expect_error(read_dwca(write = cut(function(v) sub("\t[^\t]*$", "", v))), "1 record has a different number of fields")
+  expect_error(read_dwca(write = cut(function(v) paste0(v, "\tx"))), "1 record has a different number of fields")
+  expect_error(read_dwca(write = list(lines = function(v) c(v, ""))), "1 record has a different number of fields")
+  expect_error(read_dwca(write = c(list(sep = ",", quote = "\""), cut(function(v) sub("\"", "", v)))), "quote")
+  expect_error(read_dwca(write = list(lines = function(v) character())), "occurrence.txt could not be read: .*empty")
+})
+
+test_that("a number that does not parse stops", {
+  expect_error(read_dwca(dwca_set(dwca_fish(), 1, individualCount = "two")),
+               "1 value of `individualCount` is not a number.*two")
+  expect_error(read_dwca(dwca_set(dwca_fish(), 1, individualCount = "-2")), "`individualCount` is below 0")
+  expect_error(read_dwca(dwca_set(dwca_fish(), 2, organismQuantity = "Inf")), "`organismQuantity` is not a number")
+  expect_error(read_dwca(event = dwca_set(dwca_events(), 1, decimalLatitude = "20S")),
+               "`decimalLatitude` is not a number")
+  expect_error(read_dwca(event = dwca_set(dwca_events(), 1, sampleSizeValue = "1 h")),
+               "`sampleSizeValue` is not a number")
+  # a quantity of something else may be written in words
+  o <- dwca_set(dwca_fish(), 2, organismQuantity = "many", organismQuantityType = "SACFOR scale")
+  expect_identical(read_dwca(o)$count[2], NA_real_)
+})
+
+test_that("`event` names terms both files hold, or for occurrences alone is a function", {
+  expect_error(read_dwca(event = dwca_events()[-2]), NA)
+  expect_error(pk_records_dwca(dwca_write(dwca_fish(), dwca_events()), "s", event = "occurrenceID"),
+               "no `occurrenceID` in its event file")
+  expect_error(pk_records_dwca(dwca_write(dwca_fish(), dwca_events()), "s", event = dwca_drop), "function.*event file")
+  expect_error(read_instants(event = "eventID"), "no `eventID`.*`event`")
+  expect_error(read_instants(event = "recordedBy"), "no `recordedBy`")
+  expect_error(read_instants(dwca_set(dwca_instants(), 1, recordedBy = "me"), event = "recordedBy"),
+               "4 records have no `recordedBy`.*`event`")
+  expect_error(read_instants(event = function(o) "one"), "one name for each of the 5 records")
+  expect_error(read_instants(event = function(o) o$noSuchTerm), "one name for each of the 5 records")
+  expect_error(read_instants(event = function(o) c(NA, o$id[-1])), "one name for each of the 5 records")
+  expect_error(read_instants(event = function(o) seq_len(nrow(o))), "one name for each of the 5 records")
+  # two events whose names join to one
+  o <- dwca_set(dwca_instants(), 1:5, recordedBy = c("a:b", "a", "a", "a", "a"),
+                locality = c("c", "b:c", "d", "e", "f"))
+  expect_error(read_instants(o, event = c("recordedBy", "locality")), "one name.*a:b:c")
+})
+
+test_that("the arguments are checked", {
+  expect_error(read_dwca(dates = "both"), "dates")
+  expect_error(read_dwca(empty = "zero"), "empty")
+  expect_error(read_dwca(site = "nowhere"), "no `nowhere`")
+  expect_error(read_dwca(site = 3), "site")
+  expect_error(read_dwca(utc_offset = 15), "-12 to 14")
+  expect_error(read_dwca(utc_offset = "8"), "utc_offset")
+  expect_error(read_dwca(utc_offset = c(8, 9)), "no names")
+  expect_error(read_dwca(utc_offset = c(A = 8, A = 9)), "twice")
+  expect_error(read_dwca(utc_offset = c(Z = 8)), "`utc_offset` names an event the archive lacks: Z")
+  # an event left out may be named
+  expect_error(read_dwca(utc_offset = c(A = 8), drop = "A"), NA)
+})
+
+test_that("an archive with no occurrence rows holds empty events; one with no events either stops", {
+  x <- read_dwca(dwca_fish()[0, ])
+  expect_identical(x$visit, c("A", "B", "C"))
+  expect_identical(x$detected, c(0L, 0L, 0L))
+  expect_identical(nrow(attr(x, "dropped")), 0L)
+  expect_error(read_dwca(dwca_fish()[0, ], dwca_events()[0, ]), "no event")
+  expect_error(read_instants(dwca_instants()[0, ]), "no event")
+  # no event row at all, and occurrences
+  x <- read_dwca(event = dwca_events()[0, ])
+  expect_identical(unique(x$visit), c("A", "C"))
+})
+
+test_that("without xml2 the read says what to install", {
+  local_mocked_bindings(dwca_xml2_installed = function() FALSE)
+  expect_error(read_dwca(), "install.packages\\(\"xml2\"\\)")
+})

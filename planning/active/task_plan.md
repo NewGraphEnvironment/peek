@@ -129,21 +129,21 @@ Owner, 2027-01-01 (the plan gate, as #28's body holds them):
 
 ## Phase 2: Tests first
 
-- [ ] `tests/testthat/helper-dwca.R`: archives written by hand to a temporary directory, one with an Event core and one with an Occurrence core, `meta.xml` included, each value's answer known
-- [ ] `tests/testthat/test-pk_records_dwca.R`, red before the reader exists: a case per rule of "Decided at the gate" 2 to 14, each check's `n` and verdict and the columns of `events` and `dropped` included *(review G6)*
-- [ ] The cases the real archives hold: an id reused by two campaigns, an occurrence whose event row is another campaign's, an empty event whose id is used elsewhere, a failed drop, records with and without an offset in one archive, `Z` overridden by `utc_offset`
-- [ ] `+9:30`, and `Z` at a longitude it cannot be true at
-- [ ] The cases they do not: `absent` and zero quantities under both `dates`, a taxon present at one instant and absent at another, an occurrence with only its `coreid`, a site term that reads `NA`, a record with no name, a parent event, a date interval, a date with no time, a quantity that is not individuals, an offset west of Greenwich, a constant in `meta.xml`, quoted fields, a comma separator, a file in Latin-1
-- [ ] What stops the read: no `meta.xml`, a core of another type, a missing file or term, a row with too many or too few fields, a filled date or number that does not parse, two dates, sites or offsets in one event, a status word that is neither, `absent` with a count, a date form not read, a function with an Event core, a `drop` or `utc_offset` naming no visit, `event` returning the wrong length
-- [ ] Empty input: an archive with no occurrences, and one with neither events nor occurrences; and without xml2 the message says what to install
+- [x] `tests/testthat/helper-dwca.R`: archives written by hand to a temporary directory, one with an Event core and one with an Occurrence core, `meta.xml` included, each value's answer known
+- [x] `tests/testthat/test-pk_records_dwca.R`, red before the reader exists: a case per rule of "Decided at the gate" 2 to 14, each check's `n` and verdict and the columns of `events` and `dropped` included *(review G6)*
+- [x] The cases the real archives hold: an id reused by two campaigns, an occurrence whose event row is another campaign's, an empty event whose id is used elsewhere, a failed drop, records with and without an offset in one archive, `Z` overridden by `utc_offset`
+- [x] `+9:30`, and `Z` at a longitude it cannot be true at
+- [x] The cases they do not: `absent` and zero quantities under both `dates`, a taxon present at one instant and absent at another, an occurrence with only its `coreid`, a site term that reads `NA`, a record with no name, a parent event, a date interval, a date with no time, a quantity that is not individuals, an offset west of Greenwich, a constant in `meta.xml`, quoted fields, a comma separator, a file in Latin-1
+- [x] What stops the read: no `meta.xml`, a core of another type, a missing file or term, a row with too many or too few fields, a filled date or number that does not parse, two dates, sites or offsets in one event, a status word that is neither, `absent` with a count, a date form not read, a function with an Event core, a `drop` or `utc_offset` naming no visit, `event` returning the wrong length
+- [x] Empty input: an archive with no occurrences, and one with neither events nor occurrences; and without xml2 the message says what to install
 
 ## Phase 3: The reader
 
-- [ ] `R/pk_records_dwca.R` (the function, its help page and a runnable example that writes a small archive) and `R/records-dwca.R` (reading `meta.xml` and its files, dates, checks)
-- [ ] Files are held to their shape on the bytes, as `wi_csv_read()` does: every line has the fields `meta.xml` counts, and rows read equal records
-- [ ] Both files in `records_readers` (`R/records-columns.R`), so no model's digest moves; `devtools::document()`; `NAMESPACE`
-- [ ] The output passes `pk_records_check()`, and one test holds the matrix `pk_history_build()` makes of it to typed values: an empty visit's 0, an `empty = "unknown"` `NA`, and a visit whose local date is not its UTC date *(review C2)*
-- [ ] `R/pk_history_times.R`'s message names no single reader *(review G7)*, with its test
+- [x] `R/pk_records_dwca.R` (the function, its help page and a runnable example that writes a small archive) and `R/records-dwca.R` (reading `meta.xml` and its files, dates, checks)
+- [x] Files are held to their shape on the bytes, as `wi_csv_read()` does: every line has the fields `meta.xml` counts, and rows read equal records
+- [x] Both files in `records_readers` (`R/records-columns.R`), so no model's digest moves; `devtools::document()`; `NAMESPACE`
+- [x] The output passes `pk_records_check()`, and one test holds the matrix `pk_history_build()` makes of it to typed values: an empty visit's 0, an `empty = "unknown"` `NA`, and a visit whose local date is not its UTC date *(review C2)*
+- [x] `R/pk_history_times.R`'s message names no single reader *(review G7)*, with its test
 
 ## Phase 4: Compare with the tables read now
 

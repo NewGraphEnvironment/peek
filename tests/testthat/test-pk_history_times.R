@@ -370,14 +370,14 @@ test_that("a timed detection whose clock's offset is not known stops, for either
   x <- rbind(timed("2024-06-04 20:00:00"), timed("2024-06-05 21:00:00"))
   x$utc_offset <- NA_real_
   for (tm in c("sun", "mean_solar")) {
-    expect_error(pk_history_times(x, at(), time = tm), "pk_records_wi\\(utc_offset", info = tm)
+    expect_error(pk_history_times(x, at(), time = tm), "Read the source again with its reader's `utc_offset`", info = tm)
   }
-  expect_error(pk_history_times(pk_events_group(x), at()), "pk_records_wi\\(utc_offset")
+  expect_error(pk_history_times(pk_events_group(x), at()), "Read the source again with its reader's `utc_offset`")
   # one missing among offsets given is enough
   x$utc_offset <- c(0, NA)
   expect_error(pk_history_times(x, at()), "1 timed detection")
   # the positions are not read first: a table with no site row still says what it lacks
-  expect_error(pk_history_times(x, at("elsewhere")), "pk_records_wi\\(utc_offset")
+  expect_error(pk_history_times(x, at("elsewhere")), "Read the source again with its reader's `utc_offset`")
 })
 
 test_that("an offset missing only where there is no time, or no detection, stops nothing", {
@@ -402,7 +402,7 @@ test_that("the example bundle stops without its offset, and with it gives the de
   sites <- d[!duplicated(d$site), c("site", "latitude", "longitude")]
   one <- x[which(x$taxon == "Odocoileus virginianus")[1], ]
   expect_identical(format(one$time, "%H:%M:%S"), "00:41:53")
-  expect_error(pk_history_times(one, sites, time = "mean_solar"), "pk_records_wi\\(utc_offset")
+  expect_error(pk_history_times(one, sites, time = "mean_solar"), "Read the source again with its reader's `utc_offset`")
 
   y <- pk_records_wi(dir, survey = "example", utc_offset = -6)
   first <- y[which(y$taxon == "Odocoileus virginianus")[1], ]
