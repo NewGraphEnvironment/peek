@@ -435,7 +435,7 @@ WORDS = [
     ("the two designs that visit sites again are read at this one", len(visits_again) == 2),
     ("The range run holds three other spreads, which chose nothing", len(F["spreads"].split(",")) - 1 == 3),
     ("Three more spreads are run and choose nothing", len(F["spreads"].split(",")) - 1 == 3),
-    ("but for one that is a whole line of its file five times", open("R/recovery-richness.R", encoding="utf-8").read().split("\n").count("  list(") == 5),
+    ("but for one that is a whole line of its file five times", [ln_.strip() for ln_ in open("R/recovery-richness.R", encoding="utf-8").read().split("\n")].count("list(") == 5),
     ("with 30 species each detected in two of 200 units and five in twenty, it runs from 35 to 43.5 with both checks passing",
      F["none_added.wide"] == "35,35,43.547" and F["none_added.wide.checks_pass"] == "TRUE"),
     ("a test holds the first form's variance between the same expression with no factor for the units, by that factor and by its square",
