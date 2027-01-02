@@ -73,10 +73,14 @@
 #'
 #' @section Before a history or a fit:
 #' One weir is one site, and its seasons are visits. [pk_history_units()] with `by = "visit"` makes each
-#' season a unit, and [pk_history_build()] with `visit = 1` then gives its days. A day is 1 if the species
-#' was counted passing in any of its hours. If not, it is unknown if there was even one hour in which
-#' others were counted and the species was not, and 0 otherwise. Hours with the feed down say nothing, so a
-#' day with some of them is read from the rest.
+#' season a unit, and [pk_history_build()] with `visit = 1` then gives days, midnight to midnight on the
+#' weir's clock, with a column for each date from the first season to the last. Leave its `from` as it is:
+#' `from = "site"` counts days from the first hour of each season that has a row, which need not be midnight.
+#'
+#' A day is 1 if the species was counted passing in any of its hours. If it was not, the day is unknown where
+#' no hour of it has a row, and where others were counted in even one hour that the species was not. Otherwise
+#' it is 0, from the hours that were counted: a day with the feed down for some of its hours is read from the
+#' rest.
 #'
 #' **Hours are not repeat looks at one unchanging state.** Fish pass a weir in a run that starts, peaks and
 #' ends, so an hour with none says little about the next, and an occupancy fit that takes hours or days as
@@ -123,8 +127,9 @@
 #' # what was left out, and which species were not counted when
 #' attr(x, "checks")[c("id", "value", "n")]
 #'
-#' # each season's days, for one species: burbot is unknown in 2020, not absent
-#' pk_history_build(pk_history_units(x, by = "visit"), taxon = "Burbot_Count", visit = 1, from = "site")
+#' # each season's days, for one species, a column for each date: burbot is unknown in 2020, not absent
+#' days <- pk_history_build(pk_history_units(x, by = "visit"), taxon = "Burbot_Count", visit = 1)
+#' days[, c("2020-06-30", "2021-07-20")]
 #'
 #' # once the data holder has confirmed that the dates in February are July's: a corrected copy, read again
 #' raw <- read.csv(file, colClasses = "character", na.strings = "")

@@ -175,20 +175,23 @@ test_that("each check has its row, on a file with a case of each and on one with
 test_that("a history by local day has an outage and an uncounted species unknown, never 0", {
   days <- c("2020-06-30", "2020-07-01", "2020-07-02")
   first <- weir_rows(days, weir_labels, list(Pink_Count = 0, Burbot_Count = NA, Chinook_Count = 0))
-  # a fish in the last hour of the first day; the feed down all the second; Chinook not counted in one
-  # hour of the third
+  # the feed down for the first nine hours, so the season's first row is not at midnight; fish in the first
+  # day's last hour and the third's 02:00; the feed down all the second day; Chinook not counted in one hour
+  # of the third
+  first$Count[first$Date == days[1] & first$Hour %in% weir_labels[1:9]] <- NA
+  first$Count[first$Date == days[3] & first$Hour == "0200-0259" & first$species == "Pink_Count"] <- 2
   first$Count[first$Date == days[1] & first$Hour == "2300-2359" & first$species == "Pink_Count"] <- 7
   first$Count[first$Date == days[2]] <- NA
   first$Count[first$Date == days[3] & first$Hour == "0900-0959" & first$species == "Chinook_Count"] <- NA
   x <- read_weir(rbind(first, weir_rows("2021-06-30", weir_labels, list(Burbot_Count = c(1, rep(0, 23))))))
 
   seasons <- pk_history_units(x, by = "visit")
-  by_day <- function(taxon) pk_history_build(seasons, taxon = taxon, visit = 1, from = "site")
+  by_day <- function(taxon) pk_history_build(seasons, taxon = taxon, visit = 1)[, c(days, "2021-06-30")]
   pink <- by_day("Pink_Count")
-  expect_identical(dimnames(pink), list(c("weir / 2020", "weir / 2021"), c("1", "2", "3")))
-  expect_identical(unname(pink), rbind(c(1L, NA, 0L), c(NA, NA, NA)))
-  expect_identical(unname(by_day("Burbot_Count")), rbind(c(NA, NA, NA), c(1L, NA, NA)))
-  expect_identical(unname(by_day("Chinook_Count")[1, ]), c(0L, NA, NA))
+  expect_identical(rownames(pink), c("weir / 2020", "weir / 2021"))
+  expect_identical(unname(pink), rbind(c(1L, NA, 1L, NA), rep(NA, 4)))
+  expect_identical(unname(by_day("Burbot_Count")), rbind(rep(NA, 4), c(NA, NA, NA, 1L)))
+  expect_identical(unname(by_day("Chinook_Count")[1, ]), c(0L, NA, NA, NA))
 
   # the counts, an hour of each season in one column
   hourly <- pk_history_build(x, taxon = "Pink_Count", visit = "replicate", count = TRUE)
@@ -197,11 +200,11 @@ test_that("a history by local day has an outage and an uncounted species unknown
   expect_identical(hourly[["weir / 2020", "07-02 23:00"]], 0L)
   expect_true(is.na(hourly[["weir / 2021", "06-30 23:00"]]))
 
-  # a whole day is 24 units and one day of effort, and the day with the feed down is not there
+  # a day's units are its hours with a row, and the day with the feed down is not there
   tally <- pk_effort_tally(x, by = "day")
   expect_identical(tally$period, as.Date(c("2020-06-30", "2020-07-02", "2021-06-30")))
-  expect_identical(tally$units, rep(24L, 3))
-  expect_equal(tally$days, rep(1, 3), tolerance = 1e-9)
+  expect_identical(tally$units, c(15L, 24L, 24L))
+  expect_equal(tally$days, c(15 / 24, 1, 1), tolerance = 1e-9)
 
   expect_error(pk_history_matrix(seasons, taxa = c("Pink_Count", "Burbot_Count")),
                "\"Pink_Count\" at 1, \"Burbot_Count\" at 1", fixed = TRUE)
