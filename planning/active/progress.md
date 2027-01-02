@@ -107,3 +107,25 @@ mandate; the merge stays with me.
 - Phase 2: the rows `rule_grids` (multi-scale) and `gof_sites_rule` (removal), a sentence and an anchor on the pattern's `interval_missing`, three excuses; all five models pass (`59a71bb`); shown red by hand
 - Phase 3: `gof_refit` written from seven pages and `kernel_rule` from BDA3's chapter 21 read to its end; both verdicts stand, so decision 8 does not arise; the overlap file is at 2,949 prose words
 - Phase 5: the check's header, the body's, two limits, the research index and `CLAUDE.md` say what the walk asks; no new lint; the lessons go to #185 after the review
+- Phase 4: seventeen planted runs written (`043e45a`, with a later fix to a loop variable's name);
+  on the merged tree 151 runs, 143 defects, 80 of 82 failures seen red, the counts written first.
+  The logged run is still owed: it is made after the review's last fix
+- Phase 6, so far: the default branch merged in with #202 (`938737b`), five conflicts resolved and
+  recorded; no file under `R/`, `tests/` or `vignettes/` differs from the default branch; the
+  public scan finds nothing on the branch alone
+- **In flight at 2027-01-02T18:37Z: round 1 of `/code-check branch`,** base `e41a57f`, reviewed
+  commit `af1886f`. Two readers, each in a clone named `peek`: the check's code and its planted
+  defects (`planning/active/review-round1.md`) and the rows and sentences against the pages and
+  the code (`planning/active/review-round1b.md`). Deadline 60 minutes from the spawn; a file
+  missing after its notification or the deadline means the round is run again to a new path
+- **Next, in order:** triage round 1 from the two files, each finding reproduced before it is
+  fixed; commit `Code-check round 1 fixes (#198)` with the round files; rounds 2 and 3 (one
+  reader each, told what round 1 changed); the list that ends the loop if any round finds a
+  defect inside a fix; then the check with no argument (this branch's log of the day) and the
+  planted-defects runner from the tree as committed, its output written outside the tree and
+  copied to `data-raw/logs/bayesian_alignment/<yyyymmdd>_i198_bayesian_alignment_check_planted-defects.txt`,
+  the two logs committed, and a closing step holding each model's md5 in the check's log to its
+  file; the verdict by the skill's block; this branch's lessons into #185's body by an edit;
+  `/planning-archive` with Measurement and Evidence; the public scan once more; `/gh-pr-push`
+  (body: closes #198, #182, #183 and #186, `Bump: none`, #202 merged and #192 open when it was
+  opened; no verdict waits on the owner unless the review changes one)

@@ -373,3 +373,12 @@ Move 25's pull request (#202) merged into the default branch while Phases 1 to 5
   variable of the new cases took the name of the list item a later case reads, and the run stopped
   there with an error. Its ten entry cases had each failed as expected by then. Renamed, in the commit
   `git log -1 -- data-raw/bayesian_alignment_mutate.py` names.
+- **The planted defects on the merged tree,** from a detached worktree of `8885ede`, the
+  tree as committed: 151 runs, 143 defects, each as expected; 82 failures the
+  check can report (78 `bad()` calls and 4 reasons a quote fails), 80 seen red, the two not seen
+  the ones `UNREACHED` names. They are the counts written before the run (Phase 4). This run was
+  made to prove the cases; the run that is logged is made after the review's last fix.
+- **The public scan** (`data-raw/public_scan.py --only tree`, the terms rebuilt outside the tree
+  from the first-user repository's issue as the script's header says): the branch's tree at
+  `af1886f` and the default branch's at `e41a57f` give the same counts for every kind, and no hit
+  is on the branch alone. It reads the committed tree, so it is run again after the archive.

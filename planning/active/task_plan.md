@@ -272,22 +272,22 @@ an element set again is planted on an object its own file sets, since any other 
 the log is written outside the tree and copied in; every failure of the walk is one a defect
 can produce.
 
-- [ ] Write the expected counts in `findings.md` before the run, from Phase 1's baseline and
+- [x] Write the expected counts in `findings.md` before the run, from Phase 1's baseline and
       the `bad()` calls added.
-- [ ] In `data-raw/bayesian_alignment_mutate.py`, one case for each failure Phase 1 added.
+- [x] In `data-raw/bayesian_alignment_mutate.py`, one case for each failure Phase 1 added.
       `code`: a constant added to a model's file; a value line changed; an opening line that
       wraps its values in a function; `x = 1`, `assign("x", 1)` and
       `recovery_rule_occupancy[["sites"]] <- 60` appended to `R/recovery-occupancy.R`.
       `script`: an anchor of a constant's line taken out of an entry, and each bad item of
       `constants` and of `constants_excused`. And one that stays clean: a constant added to a
       shared file, on a run of a model beside the pattern.
-- [ ] Three existing cases plant a constant and gain the walk's text in their `expect`: "an
+- [x] Three existing cases plant a constant and gain the walk's text in their `expect`: "an
       occupancy export built from text, with a default", "a recovery rule with an element that
       has no name" and "a model whose recovery rule is not named for it". Two more have no
       file for the walk and gain its text for reading none: "a model the package's list of
       sources does not name" and, by `at_least`, as it is now, "code that will not load". No
       other case moves to `at_least`.
-- [ ] Reword the runner's docstring where its account of the check changes.
+- [x] Reword the runner's docstring where its account of the check changes.
 - [ ] Commit, then run the runner from the tree as committed with its output written outside
       the tree, and copy it to
       `data-raw/logs/bayesian_alignment/<yyyymmdd, UTC>_i198_bayesian_alignment_check_planted-defects.txt`
@@ -326,7 +326,7 @@ still cannot see is spelled out.
 The review changed: what a merge of either open pull request needs is listed; the step that
 opens the pull request was missing.
 
-- [ ] `git fetch`; merge `origin/main` if it moved. Expect conflicts in the overlap file's
+- [x] `git fetch`; merge `origin/main` if it moved. Expect conflicts in the overlap file's
       header (lines 5 to 9, which all three branches edit), the multi-scale row of
       `research/README.md` and the pins of the entries. After a merge: the counting script
       again, the check one model at a time, rows that only moved renumbered from its "cites X
@@ -340,7 +340,7 @@ opens the pull request was missing.
 - [ ] The list that ends the loop: every sentence, row, entry item and message this branch wrote
       or changed, each with the page, line or run that holds it, made from the committed tree
       against a named base commit.
-- [ ] `git diff --stat origin/main...HEAD -- R tests vignettes inst man NAMESPACE DESCRIPTION
+- [x] `git diff --stat origin/main...HEAD -- R tests vignettes inst man NAMESPACE DESCRIPTION
       NEWS.md` is empty, or each file in it is accounted for.
 - [ ] `python3 data-raw/public_scan.py --only tree`, run as its header says; what it finds is
       reworded.
