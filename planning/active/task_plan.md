@@ -134,22 +134,22 @@ No gate in this pane: these are this session's, 2027-01-01, each a choice of mec
 
 ## Phase 4: Checks and the pull request
 
-- [ ] Side by side, since none reads another's output: the suite (`TESTTHAT_CPUS=4`),
+- [x] Side by side, since none reads another's output: the suite (`TESTTHAT_CPUS=4`),
       `lintr::lint_package()`, `pkgdown::check_pkgdown()`, and both articles rendered from the source tree
-- [ ] The recovery bundle test passes from the source tree: no digest moved
-- [ ] `/code-check branch`: every sentence written here against what defines it (the code, iNEXT's source, a
+- [x] The recovery bundle test passes from the source tree: no digest moved
+- [x] `/code-check branch`: every sentence written here against what defines it (the code, iNEXT's source, a
       cell of a CSV), and each copy of it
-- [ ] After the review's last edit: merge `origin/main` again, and where it brought anything in, renumber and
+- [x] After the review's last edit: merge `origin/main` again, and where it brought anything in, renumber and
       run the suite again. Then, tree clean, the alignment check over every model and its planted defects,
       each to its log; commit the logs, and edit no cited file after them
-- [ ] The public scan over the tree; then the archive and the pull request, with `Bump: patch`
+- [x] The public scan over the tree; then the archive and the pull request, with `Bump: patch`
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: a sentence about the estimate, by the code or a bundle value its article
 guards; a sentence about iNEXT, by the two cases run in the article; a cited line, by the alignment

@@ -23,3 +23,6 @@
 - Review round 3 (`review-round3.md`) walked the 124 sentences and chunks the branch wrote or changed, taken by script
   from the diff: 123 hold, and one help sentence cited the article for a number it did not print, which it now prints.
   The suite on the merged tree before that edit: 761 tests, none failed, 4 skipped.
+- Phase 4: on the tree as committed the alignment check passes on five models and the planted-defects run fails every defect
+  as expected (both logged, `20270102_i196_*`); lint adds nothing to main's count, `check_pkgdown()` finds no problem,
+  both articles render, and the public scan adds no hit to main's.
