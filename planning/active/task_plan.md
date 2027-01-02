@@ -142,25 +142,25 @@ The review changed: the rule for a line is written here, by token (its blocker);
 failure for reading no file, and none for a file that will not parse; the mechanics a builder
 would otherwise meet one at a time are listed; the baseline is run from a tree as committed.
 
-- [ ] Before building: the backlog's members re-check for batch 39, as /planning-init step 4 gives it
-- [ ] `git fetch` and, if the default branch moved, `git merge origin/main`; then
+- [x] Before building: the backlog's members re-check for batch 39, as /planning-init step 4 gives it
+- [x] `git fetch` and, if the default branch moved, `git merge origin/main`; then
       `Rscript --vanilla planning/active/enumeration/constants_count.R` and its output set
       against the table above in `findings.md`. A count that differs is read before anything is
       built on it.
-- [ ] Read #185's numbered lessons, the topic "The references and the reads against the two
+- [x] Read #185's numbered lessons, the topic "The references and the reads against the two
       books" of `research/lessons.md`, and #80's archive README.
-- [ ] From a tree as committed (the check and the runner both print whether it is): record in
+- [x] From a tree as committed (the check and the runner both print whether it is): record in
       `findings.md` the commit and each model's PASS, one model a call
       (`Rscript data-raw/bayesian_alignment_check.R <model>`), and run
       `python3 data-raw/bayesian_alignment_mutate.py` once, its output written outside the tree,
       its counts of runs, defects and failures seen red written down as the baseline.
-- [ ] Write the walk in `data-raw/bayesian_alignment_check-model.R`, after the anchors are held
+- [x] Write the walk in `data-raw/bayesian_alignment_check-model.R`, after the anchors are held
       and the package's list of a model's files is read. It takes its files from `r_files` (the
       pattern: all of them; a model beside it: those less the pattern's, worked out in the walk
       and not taken from `own_files`, which is set only inside another condition and can hold the
       last model's). With no file to read (the package did not load, or lists no file for the
       model) it reports that, once, and checks nothing else.
-- [ ] **The rule for a line**, by the tokens of `utils::getParseData()` on
+- [x] **The rule for a line**, by the tokens of `utils::getParseData()` on
       `parse(file, keep.source = TRUE)` (under `Rscript` the option is off, and the lines of an
       expression are then not kept): a line of a constant whose only tokens are comments, or
       closing brackets and commas, is not counted. A line only opens when its tokens are at most
@@ -168,13 +168,13 @@ would otherwise meet one at a time are listed; the baseline is run from a tree a
       brackets. Every other line holds a value, so a line that wraps its values in another
       function (`sizes = rev(c(`) holds a value. `enumeration/constants_count.R` is this rule,
       and gives the table above.
-- [ ] Each line that holds a value (decision 13: not a line that only opens) is
+- [x] Each line that holds a value (decision 13: not a line that only opens) is
       an anchor of a row of this entry, or held in `constants` one item to one line (decision 5),
       or its constant is in `constants_excused` (decision 6). An item of either is checked by
       parsing the file it names. One `say()` line gives the counts, among them the lines that
       only open and no row cites, with the rule that passes them; one names each excuse with its
       reason.
-- [ ] Each failure the walk reports is its own `bad()` call whose words are string literals in
+- [x] Each failure the walk reports is its own `bad()` call whose words are string literals in
       the call, since the runner finds a failure by them (no `sprintf`, no message built in a
       variable, no helper round `bad()`, and no comment that holds a call to it): the walk read
       no file; a line no row cites; an expression the walk cannot read; a `constants` item whose
@@ -182,10 +182,10 @@ would otherwise meet one at a time are listed; the baseline is run from a tree a
       line is no line of that constant, whose line is in its file once, or that is one of more
       items than the constant has such lines; a `constants_excused` item whose constant the file
       does not set, that gives no reason, or that a row also cites.
-- [ ] The two new elements are optional in an entry, read with `exists(..., inherits = FALSE)`
+- [x] The two new elements are optional in an entry, read with `exists(..., inherits = FALSE)`
       as `pattern` and `csvs_own` are, and sit outside the `# nolint start` to `# nolint end`
       block: the fixture and the counting script read `choices` by those two marker lines.
-- [ ] Run the check one model at a time and record in `findings.md` the lines it fails on: they
+- [x] Run the check one model at a time and record in `findings.md` the lines it fails on: they
       are the 9 of the table above (decision 13), and on the
       pattern's run the shared files' three constants. Any other line is read before Phase 2.
 

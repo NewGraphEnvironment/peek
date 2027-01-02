@@ -96,3 +96,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-02
+
+- Resumed from the park: the default branch merged in (`CLAUDE.md` below the marker alone had
+  moved), the owner's second answer recorded as decision 13 (`ae50610`)
+- Phase 1: the walk of constants is in `data-raw/bayesian_alignment_check-model.R`; the check
+  fails on the 9 lines of the plan's table and the shared files' three constants, and on nothing
+  else. The baseline of the planted defects at `ae50610`: 134 runs, 127 defects, 68 of 70 seen red

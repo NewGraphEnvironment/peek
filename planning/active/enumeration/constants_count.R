@@ -7,9 +7,10 @@
 # usage, from the package root:  Rscript --vanilla planning/active/enumeration/constants_count.R
 #
 # A constant is a top-level `name <- value` whose value is not a `function`. Its lines are read by token
-# (`getParseData()`): a line of comments alone, or of closing brackets and commas alone, is not counted; a line
-# OPENS when its tokens are at most one name, an assignment, one call to `c`, `list`, `local` or `data.frame`,
-# and opening brackets; every other line HOLDS A VALUE. The anchors are read from each entry of the check's
+# (`getParseData()`), comments aside and a token on each line it spans: a line of comments alone, or of closing
+# brackets and commas alone, is not counted; a line OPENS when its tokens are at most one name, an assignment,
+# one call to `c`, `list`, `local` or `data.frame`, and opening brackets; every other line HOLDS A VALUE. It is
+# the rule of the walk in data-raw/bayesian_alignment_check-model.R, kept in step with it. The anchors are read from each entry of the check's
 # settings file, between its markers. It reads and prints; it writes nothing.
 settings <- readLines("data-raw/bayesian_alignment_check.R")
 anchors_of <- function(m) {
@@ -29,7 +30,7 @@ walk <- function(files, anchors) {
     src <- trimws(readLines(f))
     ex <- parse(f, keep.source = TRUE)
     pd <- utils::getParseData(ex)
-    pd <- pd[pd$terminal, ]
+    pd <- pd[pd$terminal & pd$token != "COMMENT", ]
     refs <- attr(ex, "srcref")
     for (i in seq_along(ex)) {
       e <- ex[[i]]
@@ -40,9 +41,8 @@ walk <- function(files, anchors) {
       }
       if (is.call(e[[3]]) && identical(e[[3]][[1]], as.name("function"))) next
       for (ln in refs[[i]][1]:refs[[i]][3]) {
-        t <- pd[pd$line1 == ln, ]
-        if (!nrow(t) || all(t$token == "COMMENT")) next
-        if (all(t$token %in% c("')'", "'}'", "','", "']'"))) next
+        t <- pd[pd$line1 <= ln & pd$line2 >= ln, ]
+        if (!nrow(t) || all(t$token %in% c("')'", "'}'", "','", "']'"))) next
         fn <- t$text[t$token == "SYMBOL_FUNCTION_CALL"]
         rest <- t[!t$token %in% c("SYMBOL", "SYMBOL_SUB", "SYMBOL_FUNCTION_CALL", "LEFT_ASSIGN", "EQ_SUB",
                                    "EQ_ASSIGN", "'('", "'{'"), ]

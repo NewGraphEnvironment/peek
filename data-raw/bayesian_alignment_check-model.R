@@ -448,6 +448,160 @@ for (k in names(every)) {
   }
 }
 
+# ---- the constants: what a model's files set at their top level, each line that holds a value cited by a row
+# A constant is a top-level `name <- value` whose value is not a `function`. The files walked are the model's
+# files under R/: all of them for the pattern, and for a model beside it those that are not also the pattern's,
+# since a choice made in a file every model shares is read once, in the pattern's file. Each file is parsed and a
+# constant's lines are read by token. A line of comments alone, or of closing brackets and commas alone, is not
+# counted. A line only OPENS when, its comments aside, its tokens are at most one name, an assignment, one call to
+# `c`, `list`, `local` or `data.frame`, and opening brackets; such a line is passed, and the log counts those no
+# row cites. Every other line HOLDS A VALUE, a line that wraps its values in another function among them, and
+# must be an anchor of a row of this entry; or, where it is a whole line of its file more than once and so can
+# be no anchor, be held by an item of the entry's `constants`, `c(<row>, <file>, <constant>, <line>)`, one item to
+# one line; or be a line of a constant the entry's `constants_excused` names, `c(<file>, <constant>, <reason>)`,
+# which the log prints. A top-level expression that is not `name <- value`, a bare `NULL` or a bare string fails:
+# `=`, `assign()` and an element set again are each a way to make a constant that this walk would not read.
+walk_openers <- c("c", "list", "local", "data.frame")
+walk_key <- function(...) paste(..., sep = "\r")
+# the constants of one file: a row for each counted line, and the first line of each expression not read. A file
+# the walk reads must parse (the package loaded from it); one only an item names may be no R file at all
+walk_file <- function(f, strict = TRUE) {
+  out <- list(lines = data.frame(id = integer(), constant = character(), line = integer(), text = character(),
+                                 opens = logical()), unread = integer())
+  if (is.na(f) || !file.exists(f)) return(out)
+  ex <- if (strict) parse(f, keep.source = TRUE) else tryCatch(parse(f, keep.source = TRUE), error = function(e) NULL)
+  if (!length(ex)) return(out)
+  tokens_all <- utils::getParseData(ex)
+  tokens_all <- tokens_all[tokens_all$terminal & tokens_all$token != "COMMENT", ]
+  refs <- attr(ex, "srcref")
+  src <- trimws(readLines(f, warn = FALSE))
+  for (i in seq_along(ex)) {
+    e <- ex[[i]]
+    if (is.null(e) || is.character(e)) next
+    if (!is.call(e) || !identical(e[[1]], as.name("<-")) || !is.name(e[[2]])) {
+      out$unread <- c(out$unread, refs[[i]][1])
+      next
+    }
+    if (is.call(e[[3]]) && identical(e[[3]][[1]], as.name("function"))) next
+    for (ln in seq(refs[[i]][1], refs[[i]][3])) {
+      # a token is on each line it spans, so a string over several lines holds a value on every one of them
+      tok <- tokens_all[tokens_all$line1 <= ln & tokens_all$line2 >= ln, ]
+      if (!nrow(tok) || all(tok$token %in% c("')'", "'}'", "','", "']'"))) next
+      called <- tok$text[tok$token == "SYMBOL_FUNCTION_CALL"]
+      other <- setdiff(tok$token, c("SYMBOL", "SYMBOL_SUB", "SYMBOL_FUNCTION_CALL", "LEFT_ASSIGN", "EQ_SUB",
+                                    "EQ_ASSIGN", "'('", "'{'"))
+      opens <- !length(other) && sum(tok$token %in% c("SYMBOL", "SYMBOL_SUB")) <= 1L && length(called) == 1L &&
+        called %in% walk_openers
+      out$lines <- rbind(out$lines, data.frame(id = i, constant = as.character(e[[2]]), line = ln, text = src[ln],
+                                               opens = opens))
+    }
+  }
+  out
+}
+walk_files <- character()
+if (!is.null(ns)) {
+  walk_sources <- get0("recovery_sources", envir = ns)
+  walk_files <- if (models == pattern_model) r_files else {
+    setdiff(r_files, unlist(walk_sources[intersect(pattern_model, names(walk_sources))]))
+  }
+}
+if (!length(walk_files)) {
+  bad("the walk of constants read no file: the package did not load, or lists no file under R/ that the walk ",
+      "reads for this model")
+} else {
+  walked <- NULL
+  for (f in walk_files) {
+    w <- walk_file(f)
+    for (ln in w$unread) {
+      bad("the walk of constants cannot read a top-level expression, at ", f, ":", ln,
+          ": it is not `name <- value`, a bare `NULL` or a bare string")
+    }
+    if (nrow(w$lines)) walked <- rbind(walked, cbind(file = f, w$lines))
+  }
+  anchor_keys <- unlist(lapply(choices, function(x) walk_key(x[1], x[-1])))
+  # the items of `constants`: each holds one line of a constant that is a whole line of its file more than once
+  item_keys <- character()
+  for (item in if (exists("constants", inherits = FALSE)) constants else list()) {
+    item <- as.character(item)[1:4]
+    if (is.na(item[1]) || !item[1] %in% names(choices)) {
+      bad("`constants` holds a line for the row ", item[1], ", which is not a choice")
+      next
+    }
+    if (is.na(item[2]) || item[2] != choices[[item[1]]][1]) {
+      bad("`constants` holds a line of ", item[2], " for the row ", item[1], ", whose file is ",
+          choices[[item[1]]][1])
+      next
+    }
+    of_file <- walk_file(item[2], strict = FALSE)$lines
+    if (!item[3] %in% of_file$constant) {
+      bad("`constants` names ", item[3], ", which ", item[2], " does not set as a constant at its top level")
+      next
+    }
+    if (!item[4] %in% of_file$text[of_file$constant == item[3] & !of_file$opens]) {
+      bad("`constants` holds for ", item[3], " a line that is no line of it that holds a value: ", item[4])
+      next
+    }
+    if (sum(trimws(readLines(item[2], warn = FALSE)) == item[4]) == 1L) {
+      bad("`constants` holds a line that is a whole line of ", item[2], " once, which an anchor holds: ", item[4])
+      next
+    }
+    n_items <- sum(item_keys == walk_key(item[2], item[3], item[4])) + 1L
+    n_lines <- sum(of_file$constant == item[3] & !of_file$opens & of_file$text == item[4])
+    if (n_items > n_lines) {
+      bad("`constants` holds ", n_items, " items for a line that ", item[3], " has ", n_lines, " times: ", item[4])
+      next
+    }
+    item_keys <- c(item_keys, walk_key(item[2], item[3], item[4]))
+  }
+  # the items of `constants_excused`: a whole constant, by name, that no row is asked for
+  excused_keys <- character()
+  for (item in if (exists("constants_excused", inherits = FALSE)) constants_excused else list()) {
+    item <- as.character(item)[1:3]
+    of_file <- walk_file(item[1], strict = FALSE)$lines
+    if (is.na(item[2]) || !item[2] %in% of_file$constant) {
+      bad("`constants_excused` names ", item[2], ", which ", item[1], " does not set as a constant at its top level")
+      next
+    }
+    its <- of_file$text[of_file$constant == item[2] & !of_file$opens]
+    cited <- its[walk_key(item[1], its) %in% anchor_keys | walk_key(item[1], item[2], its) %in% item_keys]
+    if (length(cited)) bad("`constants_excused` names ", item[2], ", and a row cites a line of it: ", cited[1])
+    if (is.na(item[3]) || !nzchar(trimws(item[3]))) {
+      bad("`constants_excused` gives no reason for ", item[2], " of ", item[1])
+    } else {
+      say("constants: excused by name, ", item[2], " of ", item[1], ": ", item[3])
+    }
+    excused_keys <- c(excused_keys, walk_key(item[1], item[2]))
+  }
+  n_anchor <- 0L
+  n_named <- 0L
+  n_open <- 0L
+  n_open_uncited <- 0L
+  used <- character()
+  for (j in seq_len(NROW(walked))) {
+    if (walk_key(walked$file[j], walked$constant[j]) %in% excused_keys) next
+    by_anchor <- walk_key(walked$file[j], walked$text[j]) %in% anchor_keys
+    by_name <- walk_key(walked$file[j], walked$constant[j], walked$text[j])
+    if (walked$opens[j]) {
+      n_open <- n_open + 1L
+      if (!by_anchor) n_open_uncited <- n_open_uncited + 1L
+    } else if (by_anchor) {
+      n_anchor <- n_anchor + 1L
+    } else if (sum(used == by_name) < sum(item_keys == by_name)) {
+      used <- c(used, by_name)
+      n_named <- n_named + 1L
+    } else {
+      bad("a constant's line is cited by no row: ", walked$file[j], ":", walked$line[j], " [", walked$constant[j],
+          "] ", walked$text[j])
+    }
+  }
+  set <- unique(data.frame(file = walked$file, id = walked$id, constant = walked$constant))
+  say("constants: ", nrow(set), " set at the top level of ", length(walk_files), " files, ",
+      sum(walk_key(set$file, set$constant) %in% excused_keys), " of them excused by name; of the rest, ",
+      n_anchor + n_named, " lines that hold a value are cited by a row (", n_anchor, " an anchor, ", n_named,
+      " held by name) and ", n_open, " lines only open, ", n_open_uncited,
+      " of them cited by no row, which is passed: a row covers the lines that hold a value")
+}
+
 # ---- the denominator: settings asked of the package itself, each owned by a row that holds its value
 # The package is loaded and asked, since no reading of its source finds every way a default or a check can be
 # written. For each model in `models`, a setting is: every default, `NULL` aside, of every exported function

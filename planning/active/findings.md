@@ -162,3 +162,37 @@ with the default branch that day.
   ESTIMATION AND REGRESSION", and p. 514 has the word kernel. Not read for meaning.
 - **The owner's answer on a rule written before its results** is recorded by move 25's pull
   request in the overlap file's limits ("2027-01-01: the same").
+
+## Phase 1, 2027-01-02
+
+- **The owner's second answer** is the last subsection of #198's body, "Answered at the plan gate,
+  2027-01-02": only the lines that hold a value. It is decision 13 of the plan.
+- **The members re-check** for batch 39 printed `FREE` for #182, #183 and #186.
+- **What moved on the default branch since the park:** `CLAUDE.md` alone, and only below the marker
+  (the synced conventions), which no phase edits. The plan stands.
+- **The counting script** (`enumeration/constants_count.R`) printed the plan's table again at
+  `ae50610`: 2 and 0, 10 and 5, 2 and 1, 25 and 4, 19 and 5 lines that hold a value and that only
+  open; cited by no row 1, 7, 1, 0, 0 and 0, 5, 1, 0, 1; the shared files 22 (18) and 7 (7).
+- **The baseline, at `ae50610`, the tree as committed:** each of the five models PASS, one model a
+  call. The planted defects: 134 runs, 127 defects, each as expected; 68 of the check's 70 failures
+  seen red, the other two the ones `UNREACHED` names. The first baseline run overlapped the first
+  edit of the check's body in this tree, so it was made again in a detached worktree of `ae50610`,
+  and that run is the one recorded.
+- **Two open pull requests, not one issue number each.** The plan calls move 25's pull request
+  "#177"; #177 is its issue, and the pull request is #202. #65's is #192. Both were open on
+  2027-01-02, so the owner's answer on a rule written before its results is read on #202 and #83.
+- **The walk, as built, differs from the counting script in two ways, and the script was brought in
+  step:** a comment is left out before a line is read, so a trailing comment on an opening line does
+  not make it hold a value; and a token is on each line it spans, so a string over several lines
+  holds a value on every one of them. No line in the tree is read differently: the script prints
+  the same table after the change.
+- **An item of `constants` holds a line that holds a value,** not one that only opens: decision 13
+  asks no row of an opening line, so an item for one would hold nothing the walk asks.
+- **A failed item does not cascade.** An item of `constants` that fails is not counted as holding a
+  line; an item of `constants_excused` with no reason, or for a constant a row cites, fails once and
+  its constant is still passed, so one defect gives one failure.
+- **What the check fails on with the walk in and no entry changed** (one model a call):
+  the pattern's run 19 lines (`R/recovery-occupancy.R:242`; `R/recovery.R` lines 275 to 277, 280
+  to 282, 285 to 287, 290 to 292, 295 to 297, 301 and 302; `R/utils.R:20`), multi-scale's 7 (50,
+  51, 91, 92, 145, 146, 188), removal's 1 (165), overlap's and richness's none. They are the 9 of
+  the plan's table and the shared files' three constants, and no other line.
