@@ -1,6 +1,6 @@
 # What each branch learned: code, tests, readers, references and git
 
-**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #56, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162, #27 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
+**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #56, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162, #27, #177 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 [`lessons_results.md`](lessons_results.md) holds logged runs, the mutation table and CI time, rules
@@ -207,6 +207,19 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
 - **A rewrite of a file strands the references rows anchored in it, and CI cannot see it,** since
   `test-references.R` skips without `research/`: run it from the source tree after editing an
   anchored file. (#55, 2026-12-01)
+- **A part heading's chapter list is a copy of its part's citations:** after adding a citation to an
+  alignment file's prose, list the chapters each part cites beside the ones its heading names.
+  (#177, 2027-01-01)
+- **Keep no list of what is open in a research file or a plan's notes:** a sentence naming the open
+  issues was short four times in one review, the last of an issue filed five minutes before it was
+  written. GitHub holds the list. (#177, 2027-01-01)
+- **A review's fix cuts; it adds no sentence to explain itself:** four rounds in a row found their
+  defect inside the previous round's fix, each time in a sentence the fix had added and nobody had
+  measured. (#177, 2027-01-01)
+- **A sentence added to a paragraph makes that paragraph's older numbers yours to re-measure:** the
+  counts beside one were of a bundle since rebuilt. (#177, 2027-01-01)
+- **In a review, run the alignment check one model a call:** with no argument on an issue's branch it
+  writes over that branch's log of the day. (#177, 2027-01-01)
 
 ## Git, shell and the machines
 

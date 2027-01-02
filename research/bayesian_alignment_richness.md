@@ -2,7 +2,7 @@
 
 **Verified:** 2027-01-01 · **Issues:** #80 (this read); #14 built what it reads; #18 read the
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #187 is the row it
-says should change, #188 and #189 are the questions it files, and #83 asks of the pattern's rows the
+says should change, #188 and #189 are the questions it files, and #83 asked of the pattern's rows the
 question this read answers for its own rule · **Produced by:** the code at this file's commit, read
 line by line and run on the cases its sentences name; the logged run, the run that chose the range,
 and the later run of a visit against a site as the unit; the order of #14's commits and its archived
@@ -251,8 +251,9 @@ that changes, which the pattern's `no_false_positive` and `closure_case` are abo
 - The numbers of the run of a visit against a site are from its bundle, in no CSV: the check's entry
   names two with their producer, and the other two are in its pool only by chance. The check holds
   no number of fewer than three decimals; the review's list computes those it names.
-- The pattern's `bar_refuses` keeps its verdict until the owner's answer to #83, and may then differ
-  from this file's verdict on a rule written before its results, on the same page.
+- The verdict on a rule written before its results is this read's, reached without the owner's
+  answer to the same question for the pattern's `bar_refuses` (#83, 2027-01-01: the same, on the
+  same page).
 - `pk_history_matrix()`, which makes a site the unit from records, is outside this read. The
   meaning of a page cited without a quote rests on this read.
 - Statements about the code hold at this file's commit. The check fails when a line a row cites
