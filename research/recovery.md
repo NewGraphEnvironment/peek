@@ -2134,11 +2134,14 @@ decimals, and gives the fit `Q1` and `Q2`.
 
 It is held two ways in `tests/testthat/test-pk_fit_richness.R`:
 
-- **By hand:** the estimate in each of its three forms and the coverage are written out
-  again from the papers' formulas, and so are the first form's standard error and upper end,
-  from Chao's (1987) variance with the units' factor on each term. The second form's
-  variance and the third's standard error and upper end are in no paper read: they are
-  written out from iNEXT 3.0.2's source, so a change to either is seen. Each agrees with
+- **By hand:** the estimate in each of its three forms, and the coverage where a species was
+  detected in exactly two units, are written out again from the papers' formulas. So is the
+  form of the first two forms' interval (Chao 1987, equation 12). The first form's variance is
+  Chao's (1987) with the units' factor as iNEXT carries it, once on its first term and squared
+  on the other two: the test holds it between the paper's variance times the factor and times
+  its square. The second form's variance, the third's standard error and upper end, and the
+  coverage where no species was detected in exactly two units are in no paper read: they are
+  written out from iNEXT 3.0.2's source, so a change to any is seen. Each agrees with
   the fit's to a relative 1e-4 for richness (1e-3 for the standard error of the second and
   third forms; iNEXT rounds to 3 decimals) and to 1e-12 for coverage.
 - **iNEXT 3.0.2:** the estimate, the standard error and the upper end are `ChaoRichness()`'s
@@ -2175,11 +2178,15 @@ found three things, each since measured again by a script that is kept
 - **iNEXT's interval for richness holds the truth too seldom, and least at 1,000 units of
   the eight sizes run.** `ChaoRichness()` has three branches. In two, where its estimate adds species to
   those observed, it takes the species not observed as log-normal and adds them to the species
-  observed, so its lower end is above the count observed: a survey that has found every
-  species gets an estimate above the truth and an interval that is wholly above it. In the
-  third, where no species is detected in exactly one unit (or one is and none in exactly
-  two), the estimate is the species observed and the interval a short normal one, cut off
-  below at the species observed, which none of the papers read gives. On the camera spread iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at
+  observed, so its lower end is above the count observed, unless the estimate adds so little
+  (about 0.02 of a species at a level of 0.95) that rounding to 3 decimals hides it: a survey
+  that has found every species gets an estimate above the truth and, but for that rounding, an
+  interval that is wholly above it. In the third, where no species is detected in exactly one
+  unit (or one is and none in exactly two), the estimate is the species observed and the interval a normal one about a count above
+  them, cut off below at the species observed, which none of the papers read gives. It is short
+  where nearly every species was detected in many units. Where many were detected in exactly two it is
+  not, and can start above the species observed: 35.639 to 43.547 for 35 species, 30 of them
+  each in two of 200 units. On the camera spread iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at
   250, 0.825 at 600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the
   third branch (code review round 2, on 400 surveys).
 - **The estimate is no lower bound from about 150 units.** Its mean is 2 to 4% above the truth

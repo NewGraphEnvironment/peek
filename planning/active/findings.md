@@ -69,3 +69,17 @@ Members: #179, #187, #181, #188.
 - **Open pull requests on these files:** #192 (the recovery notes, `CLAUDE.md`) and #202 (the alignment check, the
   overlap file, `research/references.csv`, `NEWS.md`).
 - `research/recovery_richness.md`, which the issue names, is on #192's branch and not on `main`.
+
+## Found while building (2027-01-02)
+
+- **How much rounding hides** (iNEXT 3.0.2): with one species detected in exactly one of 40 units, the lower end is at the
+  species observed when the estimate adds 0.020 of a species at a level of 0.95, 0.008 at 0.8 and 0.098 at 0.999. The
+  spread of the log-normal form rests on the amount added alone when that is small, so the limit moves with the level and
+  hardly with the units. The help says "about 0.02 ... at the default level".
+- **The coverage with none detected in exactly two units** is called another form that the paper's table does not give,
+  and not iNEXT's own: the note to Chao et al. (2014)'s Table 2 gives one form with no condition on `Q2`, and two
+  appendices of that paper were not read.
+- **Old phrases still there, each on purpose:** "starts above the species observed" in `R/pk_fit_richness.R` and its help
+  page is the sentence that now carries the rounding, and its references row is anchored on it; "wholly above" in the
+  help, the article and the recovery notes is now "can" or "but for that rounding". `data-raw/recovery_mutate.R` names
+  none of the reworded tests.

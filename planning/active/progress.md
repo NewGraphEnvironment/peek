@@ -12,3 +12,5 @@
   neither #192 nor #202, both still open. The owner answered both open decisions (a) in #196's body.
 - Phase 1, overlap: the four assumptions in the help and the article, what the two checks cannot see in
   `?pk_fit_overlap` and `?pk_diag_sample`, and a guard in the article on the numbers the help quotes.
+- Phase 2, richness: the third assumption, the interval and the coverage said of the surveys they hold of, what the two
+  checks cannot see, every copy corrected, and the two iNEXT cases run in a hidden chunk of the article.

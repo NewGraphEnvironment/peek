@@ -68,28 +68,28 @@ No gate in this pane: these are this session's, 2027-01-01, each a choice of mec
 
 ## Phase 2: Batch 36, richness (#187, #188)
 
-- [ ] Before building: the backlog's members re-check for batch 36, as /planning-init step 4 gives it
-- [ ] `R/pk_fit_richness.R`, "What the estimate is of": the third assumption. Draft: "It also takes the
+- [x] Before building: the backlog's members re-check for batch 36, as /planning-init step 4 gives it
+- [x] `R/pk_fit_richness.R`, "What the estimate is of": the third assumption. Draft: "It also takes the
       species as told apart correctly, in a community that does not change while the survey runs. One
       detection recorded as a species the survey did not otherwise detect is a species detected in
       exactly one unit, which is what the estimate adds species from."
-- [ ] `R/pk_fit_richness.R`, "The interval": iNEXT's interval starts above the species observed unless the
+- [x] `R/pk_fit_richness.R`, "The interval": iNEXT's interval starts above the species observed unless the
       estimate adds so little that rounding to 3 decimals hides it (about 0.02 of a species at the default
       level, more at a higher one), so a survey that has found every species **can** get an interval wholly
       above the truth. No copy may say that happens only where species are added: with none added iNEXT's own
       lower end can be above them too (35.639 on 35). Keep "the species not observed as log-normal (Chao
       1987) and starts above" on one line, or change its references row with it
-- [ ] `R/pk_fit_richness.R`, the case where nothing is added: the normal interval is about a count **above** the
+- [x] `R/pk_fit_richness.R`, the case where nothing is added: the normal interval is about a count **above** the
       species observed, close to it where most species were detected in many units and well above it where
       many were detected in only two (30 of 35 in exactly two: 35 to 43.5; in exactly three: 35 to 38.9);
       "It is short" goes, or says of which surveys
-- [ ] `R/pk_fit_richness.R`, coverage: where no species was detected in exactly two units the form is iNEXT's
+- [x] `R/pk_fit_richness.R`, coverage: where no species was detected in exactly two units the form is iNEXT's
       own, which no paper read gives. Keep "Coverage is the estimator of Chao et al. (2014) for sampling
       units," on one line: a references row is anchored on it, and its claim is read again
-- [ ] `R/pk_fit_richness.R`, "Diagnostics", and `R/pk_diag_sample.R`, the richness paragraph: passing both
+- [x] `R/pk_fit_richness.R`, "Diagnostics", and `R/pk_diag_sample.R`, the richness paragraph: passing both
       does not say the estimate is close, with the design of many rare species at 60 units (#188). Say it
       of that design: at 400 units of the camera spread the fits that pass are closer than all fits are
-- [ ] The copies, each found by its text:
+- [x] The copies, each found by its text:
   - the comment above `richness_core()` ("so it cannot hold a truth the survey has reached")
   - `vignettes/richness.Rmd`: the third form's "is short"; "Wherever its estimate adds species"; "Why is the
     interval not iNEXT's?" ("Wherever the estimate adds species", "so is the whole interval"); "Data and
@@ -103,10 +103,10 @@ No gate in this pane: these are this session's, 2027-01-01, each a choice of mec
     factor as iNEXT carries it, which the test holds between the plain one by the factor and by its
     square; the coverage with none in exactly two is iNEXT's), the comment "a little above", and the name of
     the test "coverage is the paper's estimator, with and without a species seen twice"
-- [ ] `vignettes/richness.Rmd`: a hidden chunk with the two iNEXT cases, and a guard on the numbers the help quotes
-- [ ] Search again for each old phrase over `R/`, `man/`, `vignettes/`, `research/`, `tests/`, `data-raw/`,
+- [x] `vignettes/richness.Rmd`: a hidden chunk with the two iNEXT cases, and a guard on the numbers the help quotes
+- [x] Search again for each old phrase over `R/`, `man/`, `vignettes/`, `research/`, `tests/`, `data-raw/`,
       `CLAUDE.md`, `README.md` and `NEWS.md`, and give each hit left a reason in `findings.md`
-- [ ] `devtools::document()`; build the article; commit
+- [x] `devtools::document()`; build the article; commit
 
 ## Phase 3: Batch 36, the records that cite these lines
 

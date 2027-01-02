@@ -24,7 +24,7 @@ first user is the private learning repo it was split from.
   Richness and sample coverage (peek#14), as `pk_sim_richness()` and `pk_fit_richness()`, is
   the second fit that wraps a package, iNEXT, and the first to set part of what its package
   reports aside on a measurement: richness's interval starts at the species observed, where
-  iNEXT's starts above them wherever its estimate adds species, and sample coverage has no
+  iNEXT's can start above them, and sample coverage has no
   interval. The range of sizes it is held
   to was chosen by a rule the owner approved before its run.
   Since peek#68 the multi-scale fit searches each design on an orthogonal form of its columns

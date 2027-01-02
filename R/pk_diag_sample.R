@@ -26,7 +26,10 @@
 #' For a richness fit ([pk_fit_richness()]) the rows are `coverage`, the estimated sample
 #' coverage, which must be at least 0.9, and `seen_twice`, the species detected in exactly two
 #' units, which must be at least 1 where two or more species were detected in exactly one:
-#' with none, the estimate of the species missed rests on those detected once alone.
+#' with none, the estimate of the species missed rests on those detected once alone. Passing
+#' both does not say the estimate is close: on simulated surveys of 60 units, of a community
+#' with many rare species, the fits that passed both averaged about half the species there
+#' were. See "Diagnostics" in the help of [pk_fit_richness()].
 #'
 #' @param fit A fit returned by a `pk_fit_*()` function.
 #'

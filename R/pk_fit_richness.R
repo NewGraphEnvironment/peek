@@ -13,8 +13,11 @@
 #' species detected in exactly one and `Q2` in exactly two, it is the species observed plus
 #' `(T - 1) / T * Q1^2 / (2 * Q2)`, or plus `(T - 1) / T * Q1 * (Q1 - 1) / 2` where no species
 #' was detected in exactly two. Where none was detected in exactly one it is the count
-#' observed. Coverage is the estimator of Chao et al. (2014) for sampling units, from the same
-#' counts and the total number of detections.
+#' observed.
+#'
+#' Coverage is the estimator of Chao et al. (2014) for sampling units, from the same
+#' counts and the total number of detections. Where no species was detected in exactly two
+#' units iNEXT uses another form of it, which that paper's table does not give.
 #'
 #' # What the estimate is of
 #'
@@ -24,6 +27,11 @@
 #' drawn at random and on its own, with one probability of detecting each species. Repeat
 #' visits to the same sites are not such units: a species absent from every site visited is
 #' never detected, however many visits are made.
+#'
+#' It also takes the species as told apart correctly, in a community that does not change while
+#' the survey runs. One detection recorded as a species the survey did not otherwise detect is
+#' a species detected in exactly one unit, and that count is what the estimate adds species
+#' from. Nothing in a fit tests any of this.
 #'
 #' Chao (1987) derives the estimate as a lower bound. That it is close to the truth where the
 #' species missed are about as hard to detect as those detected once or twice, and below it
@@ -38,7 +46,9 @@
 #' runs from the species observed, since the community holds at least those, to the upper end
 #' iNEXT gives. Where iNEXT's estimate adds species to those observed, its interval takes
 #' the species not observed as log-normal (Chao 1987) and starts above the species observed,
-#' so a survey that has found every species gets an interval that is wholly above the truth.
+#' unless the estimate adds so little that rounding to 3 decimals hides it (about 0.02 of a
+#' species at the default level). So a survey that has found every species can get an interval
+#' that is wholly above the truth.
 #' Over simulated surveys of one community iNEXT's interval held the truth in 61 to 91% of
 #' surveys, by the number of units a survey had, where the interval reported here held it in
 #' 86 to 97% (`vignette("richness")`). iNEXT rounds richness, its standard error and its
@@ -46,11 +56,14 @@
 #'
 #' Where no species was detected in exactly one unit, or one was and none in exactly two, the
 #' estimate is the species observed, and iNEXT's standard error and upper end are of another
-#' kind, which none of the papers above gives: a normal interval about a count a little above
-#' the species observed. It is short. With no species detected once, nothing in the data says
-#' one was missed, and the interval says so too, whether or not one was. iNEXT's variance can
-#' also come out below zero there; richness then has its estimate and no standard error or
-#' interval.
+#' kind, which none of the papers above gives: a normal interval about a count above the
+#' species observed. That count is close to the species observed, and the interval short, where
+#' nearly every species was detected in many units. Where many were detected in only two it is
+#' well above them: with 30 of 35 species each detected in exactly two of 200 units the
+#' interval reported runs from 35 to 43.5, and iNEXT's own starts above 35. With no species
+#' detected once, nothing in the data says one was missed, whether or not one was. iNEXT's
+#' variance can also come out below zero there; richness then has its estimate and no standard
+#' error or interval.
 #'
 #' `coverage` is an estimate with no standard error and no interval. iNEXT offers one by
 #' bootstrap, built for the coverage surveys like this one have on average; over simulated
@@ -66,16 +79,20 @@
 #' # Diagnostics
 #'
 #' `fit$diagnostics` has one row per check. `coverage` is the estimated sample coverage, and
-#' fails under 0.9: the species detected carry less than nine tenths of the detections. A
-#' high coverage does not say most species were found: coverage counts detections, and rare
-#' species have few to count. `seen_twice` counts the species detected in exactly two units,
-#' and fails where there is none and two or more species were detected in exactly one: the
-#' estimate then uses its second form and rests on the species detected once alone. Where the
-#' estimate adds no species to those observed (none detected in exactly one unit, or one and
-#' none in exactly two), the row passes: that is what a survey with nothing left to find looks
-#' like, and no check here can tell it from one that missed every rare species. The convergence rows and the
-#' goodness-of-fit row are there and not run, and each says why. There is no boundary row:
-#' the estimate is computed from the data with no search that could stop at a boundary.
+#' fails under 0.9: the species detected carry less than nine tenths of the detections. A high
+#' coverage does not say most species were found: coverage counts detections, and rare species
+#' have few to count. `seen_twice` counts the species detected in exactly two units, and fails
+#' where there is none and two or more species were detected in exactly one: the estimate then
+#' uses its second form and rests on the species detected once alone. Where the estimate adds
+#' no species to those observed (none detected in exactly one unit, or one and none in exactly
+#' two), the row passes: that is what a survey with nothing left to find looks like, and no
+#' check here can tell it from one that missed every rare species. Nor does passing both rows
+#' say the estimate is close. Over simulated surveys of 60 units, of a community of 30 species
+#' with 20 of them each detected in about one unit in 500, the estimates averaged 15.1 species,
+#' and those of the fits that passed both averaged 14.3 (`vignette("richness")`). The
+#' convergence rows and the goodness-of-fit row are there and not run, and each says why. There
+#' is no boundary row: the estimate is computed from the data with no search that could stop at
+#' a boundary.
 #'
 #' @param y A species x units matrix of 0 and 1, or of `TRUE` and `FALSE`: one row per
 #'   species and one column per unit, 1 where the unit detected the species. At least two
@@ -183,8 +200,9 @@ richness_floor <- c(coverage = 0.9, seen_twice = 1)
 #
 # Richness's interval runs from the species observed to iNEXT's upper end (peek#14, decision
 # 19). Where iNEXT's estimate adds species to those observed, its own lower end is above the
-# species observed, so it cannot hold a truth the survey has reached; where it adds none, its
-# lower end is at the species observed or above them. With no upper end there is no interval:
+# species observed until iNEXT rounds it to 3 decimals, so it can miss a truth the survey has
+# reached; where it adds none, its lower end is at the species observed or above them, and can
+# miss that truth too. With no upper end there is no interval:
 # the species observed alone would read as one.
 #
 # Coverage has no interval (decision 20): iNEXT's, from `iNEXT::iNEXT()`, held a survey's own
