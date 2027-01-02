@@ -1,5 +1,19 @@
 # Changelog
 
+## peek (development version)
+
+- [`?pk_diag_gof`](https://newgraphenvironment.github.io/peek/reference/pk_diag_gof.md)
+  and
+  [`?pk_fit_multiscale`](https://newgraphenvironment.github.io/peek/reference/pk_fit_multiscale.md)
+  say what a multi-scale fit’s goodness-of-fit check does not see: DNA
+  that is likelier in some sites’ samples than in others’ where the fit
+  gives every site one value. Its statistic counts the samples with each
+  number of positive replicates over all the sites together. The
+  [multi-scale
+  article](https://newgraphenvironment.github.io/peek/articles/multiscale.html)
+  has how often such surveys failed it
+  ([\#81](https://github.com/NewGraphEnvironment/peek/issues/81)).
+
 ## peek 0.12.0
 
 - `pk_history_build(replicate = TRUE)` numbers a site’s visits and a
