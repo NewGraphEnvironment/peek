@@ -254,7 +254,7 @@ was read in its sentence; the pages named as read whole were read whole.
 | `circular`, `directional` | 256 (circular reasoning) | 174 (of a graph), 264 (a ring of islands) |
 | a time of day (`time of day`, `hour of day`, `hour`, `clock`) | 397 (the hour as a factor); 81, 136, 137, 220, 240, 477, 570, 571 are an hour as a span | 435, 441 (morning or afternoon, an indicator); 398, 450, 525 are a span |
 | `wrapped`, `wraps round`; `activity pattern`, `diel`, `circadian` | none | none |
-| night and day (`midnight`, `dawn`, `dusk`, `sunrise`, `sunset`, `nocturnal`, `diurnal`, `night`) | 22 | 11, 34, 71, 72, 503, none a time of an event |
+| night and day (`midnight`, `dawn`, `dusk`, `sunrise`, `sunset`, `nocturnal`, `diurnal`, `night`) | 22 ("overnight", of a computer) | 11, 34, 71, 72, 503, none a time of an event |
 | `periodic`, `seasonal` | 502, 505 to 509, 517 (an exercise on the births model); 279, 281, 300 are of a Markov chain; 613 a reference | 71, 191 (a Fourier series); 554, 575 the periodic table |
 | a day of the year (`day of the year`, `day of year`, `doy`, `day in year`, `blossom`) | 506 to 510, 517 | 114 to 122 (the blossom record: the first words are not on these pages, `doy` and "Day in year" are); 203, 378 |
 | `modulo`, `mod` | 506; 658 is the index | none |
