@@ -40,9 +40,12 @@ refused, so the counts of another weir are read once they are laid out the same 
 the hour's own, in UTC, and \code{effort} is 1 \code{hour}. \code{time} is missing: a count belongs to its hour, not
 to an instant. \code{taxon} is the species as the file writes it, and any name is read.
 
-\strong{An hour with no species counted has no row:} the feed was down, and nobody looked. In every other
-hour each species the file names has a row: \code{detected} 1 and the \code{count} where it is above zero, 0
-where it is zero, and \code{NA} where it was not counted, whether the file writes \code{NA}, leaves the cell
+\strong{Only a counted hour has rows.} A counted hour is one in which at least one species was counted, on any
+date but the seven that are left out (below). In an hour with none the feed was down, and nobody looked. So
+a day or a season without a counted hour is not in the table at all.
+
+In a counted hour each species the file names has a row: \code{detected} 1 and the \code{count} where it is above
+zero, 0 where it is zero, and \code{NA} where it was not counted, whether the file writes \code{NA}, leaves the cell
 empty or has no row for it. Rows are by hour, then by species in the order the file first names them.
 }
 
@@ -50,9 +53,9 @@ empty or has no row for it. Rows are by hour, then by species in the order the f
 
 The dataset's own description says that every species was counted every year, and that \code{NA} marks an
 hour the video feed was down. The file says more than that. In some hours every species is \code{NA},
-which fits. But some species are \code{NA} in every hour of a season in which others were counted, and
-one is \code{NA} for part of a day. Those species were not counted then, and a 0 would say that none
-passed. The checks \code{id_not_counted} and \code{id_part_counted} name them.
+which fits. But some species are \code{NA} in all of a season's counted hours, and one in nine counted hours
+of a single day. Those species were not counted then, and a 0 would say that none passed. The checks
+\code{id_not_counted} and \code{id_part_counted} name them.
 
 The file's names are codes, which its data dictionary explains: \code{Chinook_Count}, \code{Chum_Count},
 \code{Pink_Count}, \code{Sockeye_Count} and \code{Coho_Count} are the five salmon; \code{Humpback_Count},
@@ -95,13 +98,14 @@ use it.
 \item \code{read_rows}: the rows of the file.
 \item \code{time_out_of_season}: the rows left out for their date (above), with the dates.
 \item \code{time_utc_offset}: the offset the times were moved by.
-\item \code{effort_no_count}: of the hours the file lists on the dates that are kept, those with no species
-counted, which have no row. An hour the file does not list has no row either, and is not in this count.
-\item \code{id_not_counted}: the species not counted in any hour of a season others were counted in, each with
-its seasons.
-\item \code{id_part_counted}: the species counted in some of a season's hours and not in others, each with its
-seasons and how many hours it was not counted in. \code{n} adds those hours up over the species.
+\item \code{effort_no_count}: of the hours the file lists, the seven dates left out, those with no species counted.
+An hour the file does not list is not in this count.
+\item \code{id_not_counted}: the species that are \code{NA} in all of a season's counted hours, each with its seasons.
+\item \code{id_part_counted}: the species that are \code{NA} in some of a season's counted hours and not in all, each
+with its seasons and the number of those hours. \code{n} adds the hours up over the species and seasons.
 }
+
+A season without a counted hour is in neither of the last two.
 
 Taking columns from the table, or running \code{\link[=pk_records_check]{pk_records_check()}} on it, drops the attribute.
 }
@@ -110,13 +114,13 @@ Taking columns from the table, or running \code{\link[=pk_records_check]{pk_reco
 
 One weir is one site, and its seasons are visits. \code{\link[=pk_history_units]{pk_history_units()}} with \code{by = "visit"} makes each
 season a unit, and \code{\link[=pk_history_build]{pk_history_build()}} with \code{visit = 1} then gives days, midnight to midnight on the
-weir's clock, with a column for each date from the first season to the last. Leave its \code{from} as it is:
-\code{from = "site"} counts days from the first hour of each season that has a row, which need not be midnight.
+weir's clock, with a column for each date from that of the first counted hour to that of the last. Leave
+its \code{from} as it is: \code{from = "site"} counts days from each season's first counted hour, which need not be
+at midnight.
 
-A day is 1 if the species was counted passing in any of its hours. If it was not, the day is unknown where
-no hour of it has a row, and where others were counted in even one hour that the species was not. Otherwise
-it is 0, from the hours that were counted: a day with the feed down for some of its hours is read from the
-rest.
+A day is 1 if the species has a count above zero in any of its counted hours. If not, the day is unknown
+where it has no counted hour, or where the species is \code{NA} in even one; otherwise it is 0. So a day with
+the feed down for some of its hours is read from the rest.
 
 \strong{Hours are not repeat looks at one unchanging state.} Fish pass a weir in a run that starts, peaks and
 ends, so an hour with none says little about the next, and an occupancy fit that takes hours or days as
@@ -133,7 +137,7 @@ is unknown in a unit, as one not counted in a season is: leave out the species o
 The read stops, naming the first case by its row in the file, on: a date not written \code{YYYY-MM-DD}; an
 hour label it does not know; a count that is not a whole number from 0 up; a row with no species; and two
 rows for one date, hour and species. It stops too on a missing column, a file with no rows, one with no
-hour counted on the dates that are kept, and a CSV that does not give up every one of its rows. A line
+counted hour, and a CSV that does not give up every one of its rows. A line
 with nothing in it is left out.
 }
 

@@ -16,17 +16,20 @@
 #' the hour's own, in UTC, and `effort` is 1 `hour`. `time` is missing: a count belongs to its hour, not
 #' to an instant. `taxon` is the species as the file writes it, and any name is read.
 #'
-#' **An hour with no species counted has no row:** the feed was down, and nobody looked. In every other
-#' hour each species the file names has a row: `detected` 1 and the `count` where it is above zero, 0
-#' where it is zero, and `NA` where it was not counted, whether the file writes `NA`, leaves the cell
+#' **Only a counted hour has rows.** A counted hour is one in which at least one species was counted, on any
+#' date but the seven that are left out (below). In an hour with none the feed was down, and nobody looked. So
+#' a day or a season without a counted hour is not in the table at all.
+#'
+#' In a counted hour each species the file names has a row: `detected` 1 and the `count` where it is above
+#' zero, 0 where it is zero, and `NA` where it was not counted, whether the file writes `NA`, leaves the cell
 #' empty or has no row for it. Rows are by hour, then by species in the order the file first names them.
 #'
 #' @section What an `NA` in the published file means:
 #' The dataset's own description says that every species was counted every year, and that `NA` marks an
 #' hour the video feed was down. The file says more than that. In some hours every species is `NA`,
-#' which fits. But some species are `NA` in every hour of a season in which others were counted, and
-#' one is `NA` for part of a day. Those species were not counted then, and a 0 would say that none
-#' passed. The checks `id_not_counted` and `id_part_counted` name them.
+#' which fits. But some species are `NA` in all of a season's counted hours, and one in nine counted hours
+#' of a single day. Those species were not counted then, and a 0 would say that none passed. The checks
+#' `id_not_counted` and `id_part_counted` name them.
 #'
 #' The file's names are codes, which its data dictionary explains: `Chinook_Count`, `Chum_Count`,
 #' `Pink_Count`, `Sockeye_Count` and `Coho_Count` are the five salmon; `Humpback_Count`,
@@ -63,25 +66,26 @@
 #' - `read_rows`: the rows of the file.
 #' - `time_out_of_season`: the rows left out for their date (above), with the dates.
 #' - `time_utc_offset`: the offset the times were moved by.
-#' - `effort_no_count`: of the hours the file lists on the dates that are kept, those with no species
-#'   counted, which have no row. An hour the file does not list has no row either, and is not in this count.
-#' - `id_not_counted`: the species not counted in any hour of a season others were counted in, each with
-#'   its seasons.
-#' - `id_part_counted`: the species counted in some of a season's hours and not in others, each with its
-#'   seasons and how many hours it was not counted in. `n` adds those hours up over the species.
+#' - `effort_no_count`: of the hours the file lists, the seven dates left out, those with no species counted.
+#'   An hour the file does not list is not in this count.
+#' - `id_not_counted`: the species that are `NA` in all of a season's counted hours, each with its seasons.
+#' - `id_part_counted`: the species that are `NA` in some of a season's counted hours and not in all, each
+#'   with its seasons and the number of those hours. `n` adds the hours up over the species and seasons.
+#'
+#' A season without a counted hour is in neither of the last two.
 #'
 #' Taking columns from the table, or running [pk_records_check()] on it, drops the attribute.
 #'
 #' @section Before a history or a fit:
 #' One weir is one site, and its seasons are visits. [pk_history_units()] with `by = "visit"` makes each
 #' season a unit, and [pk_history_build()] with `visit = 1` then gives days, midnight to midnight on the
-#' weir's clock, with a column for each date from the first season to the last. Leave its `from` as it is:
-#' `from = "site"` counts days from the first hour of each season that has a row, which need not be midnight.
+#' weir's clock, with a column for each date from that of the first counted hour to that of the last. Leave
+#' its `from` as it is: `from = "site"` counts days from each season's first counted hour, which need not be
+#' at midnight.
 #'
-#' A day is 1 if the species was counted passing in any of its hours. If it was not, the day is unknown where
-#' no hour of it has a row, and where others were counted in even one hour that the species was not. Otherwise
-#' it is 0, from the hours that were counted: a day with the feed down for some of its hours is read from the
-#' rest.
+#' A day is 1 if the species has a count above zero in any of its counted hours. If not, the day is unknown
+#' where it has no counted hour, or where the species is `NA` in even one; otherwise it is 0. So a day with
+#' the feed down for some of its hours is read from the rest.
 #'
 #' **Hours are not repeat looks at one unchanging state.** Fish pass a weir in a run that starts, peaks and
 #' ends, so an hour with none says little about the next, and an occupancy fit that takes hours or days as
@@ -96,7 +100,7 @@
 #' The read stops, naming the first case by its row in the file, on: a date not written `YYYY-MM-DD`; an
 #' hour label it does not know; a count that is not a whole number from 0 up; a row with no species; and two
 #' rows for one date, hour and species. It stops too on a missing column, a file with no rows, one with no
-#' hour counted on the dates that are kept, and a CSV that does not give up every one of its rows. A line
+#' counted hour, and a CSV that does not give up every one of its rows. A line
 #' with nothing in it is left out.
 #'
 #' @param path Path to the file, a CSV.
@@ -282,7 +286,7 @@ weir_checks <- function(d, off, utc_offset, counted, count, codes, season) {
       if (any(whole)) paste0(sum(whole), " of ", length(whole), ": ", named(whole, year)) else "none",
       seen(sum(whole)), sum(whole))
   hours <- matrix(paste0(year, " (", wi_f0(none), ")"), length(codes), length(years))
-  add("id_part_counted", "identifications", "hours a species was not counted, in a season it was counted in",
+  add("id_part_counted", "identifications", "hours others were counted and a species was not, in a season it was counted in",
       if (any(part)) paste0(wi_f0(sum(none[part])), ": ", named(part, hours)) else "none",
       seen(sum(part)), sum(none[part]))
   do.call(rbind, rows)

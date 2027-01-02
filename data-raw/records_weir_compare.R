@@ -54,7 +54,7 @@ held("hours, a unit each", units(x), 5668L)
 held("rows", nrow(x), 85020L)
 held("rows not counted, unknown", sum(is.na(x$detected)), 11545L)
 held("species and seasons not counted at all", n_of(x, "id_not_counted"), 17)
-held("hours a species was not counted, of a season it was", n_of(x, "id_part_counted"), 9)
+held("hours others were counted and a species was not, of a season it was", n_of(x, "id_part_counted"), 9)
 part <- x[x$taxon == "Chinook_Count" & x$visit == "2021" & is.na(x$detected), ]
 same("those are Chinook's, 2021-07-16 09:00 to 17:59",
      identical(part$replicate, sprintf("07-16 %02d:00", 9:17)))
