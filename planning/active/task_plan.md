@@ -300,25 +300,25 @@ can produce.
 The review changed: three more places in the check's own files are named, and what the walk
 still cannot see is spelled out.
 
-- [ ] The check's header (`data-raw/bayesian_alignment_check.R`): the paragraph on the
+- [x] The check's header (`data-raw/bayesian_alignment_check.R`): the paragraph on the
       denominator says what the walk asks and of which files; "a guard and its count" names the
       walk among the guards that are closed; "what it cannot see" says what is left: a constant
       inside a function body, the logged run's script, a constant in a file under `R/` that no
       model lists, an excused constant, a line that only opens (decision 13),
       and whether a row's words are true of the line it holds.
-- [ ] The header of `data-raw/bayesian_alignment_check-model.R`, which says what the body reads
+- [x] The header of `data-raw/bayesian_alignment_check-model.R`, which says what the body reads
       from an entry.
-- [ ] The last limit of `research/bayesian_alignment_overlap.md` and of
+- [x] The last limit of `research/bayesian_alignment_overlap.md` and of
       `research/bayesian_alignment_richness.md`, which say such a constant asks for no row: each
       becomes one shorter sentence that is true of the check now.
-- [ ] `research/README.md`: each alignment file's count of choices, its own and the pattern's.
-- [ ] `CLAUDE.md`, above the marker: what the check asks of a constant, in the paragraph that
+- [x] `research/README.md`: each alignment file's count of choices, its own and the pattern's.
+- [x] `CLAUDE.md`, above the marker: what the check asks of a constant, in the paragraph that
       says what a row owns.
-- [ ] `data-raw/logs/bayesian_alignment/README.md`, if a log of this branch is named for a
+- [x] `data-raw/logs/bayesian_alignment/README.md`, if a log of this branch is named for a
       question.
-- [ ] The prose word count of the five alignment files, as "What exploration found" defines it,
+- [x] The prose word count of the five alignment files, as "What exploration found" defines it,
       in `findings.md` beside the counts above.
-- [ ] `lintr` on the check's two files, compared with `origin/main`'s per file, linter and line.
+- [x] `lintr` on the check's two files, compared with `origin/main`'s per file, linter and line.
 - [ ] The lessons of this branch, by decision 10.
 
 ## Phase 6: Review, logs, archive, the pull request

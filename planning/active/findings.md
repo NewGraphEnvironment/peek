@@ -326,3 +326,21 @@ added to a shared file, on a run of a model beside the pattern). So: **151 runs,
 failures the check can report (78 `bad()` calls and 4 reasons), 80 seen red,** the two not seen
 the ones `UNREACHED` names already. Five existing cases gain the walk's text: three that plant a
 top-level constant, and the two that leave the walk no file to read.
+
+## Phase 5, 2027-01-02
+
+- **The places that say what the check asks,** each reworded for the walk: the check's header (a
+  paragraph headed THE CONSTANTS in place of the sentence that said such a constant asks for no
+  row; the walk among the guards held to a count; what it still cannot see), the header of the
+  body (the four optional settings of an entry), the last limit of the overlap file and of the
+  richness file, `research/README.md` (multi-scale 37 choices, 24 and 13; removal 37, 17 and 20;
+  the pattern's 60, overlap's 33 and richness's 36 as they were) and `CLAUDE.md` above the marker.
+- **The logs' README is not changed:** this branch's two logs take the names the README already
+  describes, with no segment for a question.
+- **Prose words, as the plan defines them:** the pattern file 4,942 (4,921 at the park),
+  multi-scale 2,766 (2,759), removal 3,220 (3,221), overlap 2,949 (3,000), richness 2,969 (3,000).
+  The pattern file and removal's were over the line of 3,000 before this branch; removal's is one
+  word shorter and the pattern's 21 longer (its header's dates, and six page numbers in its lists).
+- **`lintr` on the check's two files,** by file, linter and line, on `origin/main` (`73ab066`) and
+  on the branch: one lint on `origin/main` (a line of the header over 120 characters, which this
+  branch rewrapped) and none on the branch.

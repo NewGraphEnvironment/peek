@@ -32,7 +32,8 @@
 # A GUARD AND ITS COUNT. A guard that finds things by how they are written sees only what it recognises. The
 # guards here that can be closed are held to a count from somewhere else, both ways: the quotes and the page
 # citations to numbers pinned below (`n_quotes`, `n_pages`), the pages to the file's own list of pages read, the
-# rows to `choices`, the settings to the package itself. The rest are tripwires, and say so.
+# rows to `choices`, the settings to the package itself, a constant's lines to the parse of the file that sets it.
+# The rest are tripwires, and say so.
 # PAGES. One form of page citation is read: one page after "p." or one range after "pp.", naming its book and
 # chapter ("Rethinking ch. 2, p. 44"; "BDA3 ch. 4, pp. 90-91") or standing in a checked quote's citation. The
 # common other ways of writing a page fail (a list, "page 44", no dot, a capital, another dash, more numbers after
@@ -73,11 +74,19 @@
 # for no row here; a model whose issue decides to be reviewed the same way adds itself to `models`. An export is a
 # model's by the file that defines it, so one made by a function defined in another file is missed, and another
 # model's export put in a file occupancy lists is asked for a row. Each setting must be owned by a row (`owners`)
-# whose text holds its value. A constant inside a function body is not a setting, and neither is one a model's
-# file sets at its top level outside its rule (overlap's smoothing, its interval, the count at which it changes
-# estimator; richness's spreads, the floors of its sample check, the oldest iNEXT it takes, what its range run
-# was given): each is held only on the lines a row anchors, so a value on a line of it that no row anchors can
-# change and the check pass, and a new one, or a line added to one, asks for no row.
+# whose text holds its value. A constant inside a function body is not a setting.
+# THE CONSTANTS. What a model's files set at their top level is walked (#198): a `name <- value` whose value is
+# not a `function`, in each of the model's files under R/. The pattern's run walks the files every model shares
+# too, and a model beside it only the files that are its own, as a setting of a shared file is said once. Each
+# line of such a constant that holds a value must be an anchor of a row of the entry; or, where it is a whole line
+# of its file more than once and so can be no anchor, be held by an item of the entry's `constants`, one item to
+# one line; or be a line of a constant the entry's `constants_excused` names with a reason, which the log prints.
+# So a value changed, a line added and a new constant each fail until a row is read against them. A line that
+# only opens a constant or a call (at most one name, an assignment, one call to `c`, `list`, `local` or
+# `data.frame`, and opening brackets) is passed, and the log counts those no row cites. A top-level expression
+# that is not `name <- value`, a bare `NULL` or a bare string fails, so a constant made with `=`, with `assign()`
+# or by setting an element again is not passed unread. The logged run's script is not walked: every line of
+# data-raw/recovery_run.R is at top level, and it is held by anchors.
 # A MODEL BESIDE THE PATTERN. The first model in `models` is the pattern's, and the others are read beside it. A
 # setting made in a file every model shares (the bar, the goodness-of-fit bootstrap's defaults, a check every
 # model's fit comes back with) is said once, in the pattern's file: such a model's entry names its owner
@@ -90,7 +99,11 @@
 # of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
 # nothing here recognises, when `n_pages` was not raised for it; a function's meaning changing around a line that
 # stands; whether a file an entry names in `csvs_own` is that model's own run, or small (any CSV under research/
-# with no `model` column is read whole: the review reads which is named). data-raw/bayesian_alignment_mutate.py plants a defect for each failure this check reports that a defect
+# with no `model` column is read whole: the review reads which is named). Of constants: one set inside a function
+# body; one in the logged run's script, or in a file under R/ that no model lists (a reader's, R/peek-package.R);
+# what an excused constant holds; a line that only opens, so a constant given a new name with its values as they
+# were; and whether the row a line is anchored to says anything of it.
+# data-raw/bayesian_alignment_mutate.py plants a defect for each failure this check reports that a defect
 # can produce, and lists the others with the reason no defect can.
 #
 # INPUT:  each model's file, named in its entry (MD=<path> stands in for one model's, and that one model must then
@@ -209,7 +222,7 @@ reviews$occupancy <- local({
   # choice a row could give a verdict to, and the reason says what it is. The log prints each
   constants_excused <- list(
     c("R/recovery.R", "recovery_sources",
-      "which files are each model's, for the digest of its logged run; test-recovery-bundle.R holds every file under R/ to a list"),
+      "which files are each model's, for its run's digest; test-recovery-bundle.R holds every file under R/ to a list"),
     c("R/recovery.R", "recovery_sources_none",
       "the files under R/ that are no model's; test-recovery-bundle.R holds every file under R/ to a list"),
     c("R/recovery-occupancy.R", "recovery_gof_sim_occupancy",

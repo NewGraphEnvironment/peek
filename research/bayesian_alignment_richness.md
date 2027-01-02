@@ -256,10 +256,9 @@ that changes, which the pattern's `no_false_positive` and `closure_case` are abo
 - `pk_history_matrix()`, which makes a site the unit from records, is outside this read. The
   meaning of a page cited without a quote rests on this read.
 - Statements about the code hold at this file's commit. The check fails when a line a row cites
-  moves or changes, when either function's defaults or the rule change, or when a fit gains a check
-  no row owns. It asks no row for a constant the estimate's files set at their top level, the rule
-  apart: here each line of one that holds a value is cited by a row, but for one that is a whole
-  line of its file five times, counted by a script kept with the review.
+  moves or changes, when either function's defaults or the rule change, when a fit gains a check no
+  row owns, or when a constant the estimate's files set at their top level has a line that holds a
+  value and no row cites.
 
 ## The pages read
 

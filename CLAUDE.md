@@ -293,6 +293,11 @@ setting made in the model's own files is owned by a row of its file, one made in
 model shares by the pattern's row, and a row that takes a pattern row's name is listed in the
 entry's `pattern`. A run of the model's own that is logged in a file with no `model` column is
 named in the entry's `csvs_own`, and read whole into that model's pool of numbers (peek#56).
+A constant a model's file sets at its top level needs a row as well (owner, 2027-01-01,
+peek#198): each of its lines that holds a value is an anchor of a row of that model's read, or,
+where the line is a whole line of its file more than once, is held by name in the entry's
+`constants`; a constant that holds no choice is passed by name, with its reason, in the entry's
+`constants_excused`.
 **Run the check after any change to a file its rows cite** (`R/`, `data-raw/recovery_run.R`,
 the recovery tests): it is not a test and CI does not run it, so peek#35 merged with one cited
 line moved, and the next branch found the check failing on `main`.

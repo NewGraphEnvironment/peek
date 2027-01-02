@@ -5,7 +5,9 @@
 # model's entry assigns, the file to read as `md_path`, and the one model as `models`. This reads that script's
 # other globals too: the constants it sets above its entries, `reviews` and `pattern_model` for what a model
 # beside the pattern is held to in the pattern's entry and file, and `say()`, `bad()` and the page reader. So it
-# is not run on its own, and the count of failures and the log are that script's.
+# is not run on its own, and the count of failures and the log are that script's. Four of an entry's settings
+# are read only where the entry assigns them: `pattern`, `csvs_own`, and, for the walk of constants, `constants`
+# and `constants_excused`.
 # ---------------------------------------------------------------------------
 # The quote half is kept as it was written in the script it was copied from (that script's header says which),
 # so a later diff against its source stays readable. The functions it calls are data-raw/pages_read.R's.
@@ -501,8 +503,9 @@ walk_file <- function(f, strict = TRUE) {
 walk_files <- character()
 if (!is.null(ns)) {
   walk_sources <- get0("recovery_sources", envir = ns)
-  walk_files <- if (models == pattern_model) r_files else {
-    setdiff(r_files, unlist(walk_sources[intersect(pattern_model, names(walk_sources))]))
+  walk_files <- r_files
+  if (models != pattern_model) {
+    walk_files <- setdiff(r_files, unlist(walk_sources[intersect(pattern_model, names(walk_sources))]))
   }
 }
 if (!length(walk_files)) {

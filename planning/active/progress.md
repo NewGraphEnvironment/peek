@@ -106,3 +106,4 @@ mandate; the merge stays with me.
   else. The baseline of the planted defects at `ae50610`: 134 runs, 127 defects, 68 of 70 seen red
 - Phase 2: the rows `rule_grids` (multi-scale) and `gof_sites_rule` (removal), a sentence and an anchor on the pattern's `interval_missing`, three excuses; all five models pass (`59a71bb`); shown red by hand
 - Phase 3: `gof_refit` written from seven pages and `kernel_rule` from BDA3's chapter 21 read to its end; both verdicts stand, so decision 8 does not arise; the overlap file is at 2,949 prose words
+- Phase 5: the check's header, the body's, two limits, the research index and `CLAUDE.md` say what the walk asks; no new lint; the lessons go to #185 after the review
