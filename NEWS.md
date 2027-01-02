@@ -1,3 +1,19 @@
+# peek (development version)
+
+* `?pk_fit_overlap` says the four things the estimate takes as given. One of them was stated
+  nowhere: that a species is as likely to be detected at one hour as at another while it is active,
+  so cameras that detect less well at night make it look less active at night than it is. It also
+  says that a fit can pass both of its checks and still run low, as it did on simulated surveys
+  with 100 and 200 detections of each species and a high overlap
+  ([#179](https://github.com/NewGraphEnvironment/peek/issues/179),
+  [#181](https://github.com/NewGraphEnvironment/peek/issues/181)).
+* `?pk_fit_richness` says that the estimate takes the species as told apart correctly, in a community
+  that does not change: one record of the wrong species can add several. It also says that a fit can
+  pass both of its checks with an estimate of half the community, and that the interval is not
+  always short where the estimate adds no species
+  ([#187](https://github.com/NewGraphEnvironment/peek/issues/187),
+  [#188](https://github.com/NewGraphEnvironment/peek/issues/188)).
+
 # peek 0.12.1
 
 * `?pk_diag_gof` and `?pk_fit_multiscale` say what a multi-scale fit's goodness-of-fit check does

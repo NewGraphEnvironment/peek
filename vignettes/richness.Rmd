@@ -280,6 +280,26 @@ floor_cover <- peek:::richness_floor[["coverage"]]
 stopifnot(floor_cover == 0.9, identical(names(formals(pk_fit_richness)), c("y", "level")))
 ```
 
+```{r inext-cases, include = FALSE}
+# What this article and the help of pk_fit_richness() say of iNEXT's interval, run on iNEXT: change those
+# sentences where this stops. Each case is a number of units, then the units each species was found in; iNEXT
+# returns the species observed, its estimate, the standard error and the two ends
+theirs <- function(...) unlist(iNEXT::ChaoRichness(c(...), datatype = "incidence_freq"), use.names = FALSE)
+# about 0.02 of a species added: rounding puts the lower end at the species observed. A little more, and it is above
+added_little <- theirs(40, 1, rep(2, 25), 10, 12)
+added_more <- theirs(40, 1, rep(2, 10), 10, 12)
+# none added, and 30 of 35 species found in exactly two of 200 units: a long interval, whose own start is above
+none_twice <- theirs(200, rep(2, 30), rep(20, 5))
+# none added, and nearly every species found in many units: a short one
+none_many <- theirs(200, rep(2, 3), rep(20, 32))
+stopifnot(
+  identical(added_little[c(1, 2, 4)], c(28, 28.02, 28)), added_more[2] - added_more[1] < 0.05,
+  added_more[4] > added_more[1],
+  identical(none_twice[1:2], c(35, 35)), none_twice[4] > 35, identical(sp(none_twice[5]), "43.5"),
+  identical(none_many[1:2], c(35, 35)), none_many[5] - 35 < 2
+)
+```
+
 The estimate starts from the species a survey observed and adds the species it judges were
 missed. The judgement rests on two counts: the species detected in exactly one unit, and the
 species detected in exactly two. Many species found once and few found twice means the survey
@@ -292,8 +312,9 @@ three forms, by those two counts:
 - **Two or more found once and none twice.** It uses a second form, built on the first count
   alone.
 - **None found once, or one found once and none twice.** It adds nothing: the estimate is the
-  count observed, and its interval, where `iNEXT` can compute one, is short. With no species found once, nothing in the data
-  says one was missed, whether or not one was.
+  count observed. Its interval, where `iNEXT` can compute one, is short where nearly every species
+  was found many times, and longer where many were found only twice. With no species found once,
+  nothing in the data says one was missed, whether or not one was.
 
 @chao1987EstimatingPopulation derived it as a **lower bound**: a count the community holds at
 least. That it comes close to the truth where the species missed are about as hard to detect as
@@ -305,9 +326,8 @@ Two things differ from what `iNEXT` reports, and "How close does it come?" has t
 behind each.
 
 - **The interval for richness starts at the species observed.** The community holds at least
-  those. Wherever its estimate adds species, `iNEXT`'s interval starts above them, so for a
-  survey that has found every species it can sit wholly above the truth. The fit keeps
-  `iNEXT`'s upper end.
+  those. `iNEXT`'s interval can start above them, so for a survey that has found every species
+  it can sit wholly above the truth. The fit keeps `iNEXT`'s upper end.
 - **Sample coverage has no interval.** `iNEXT` offers one, and it held a survey's own coverage
   too rarely to report.
 
@@ -695,12 +715,13 @@ stopifnot(
 ```
 
 `iNEXT`'s interval for richness takes the number of species not observed as uncertain and adds
-it to the number observed. Wherever the estimate adds species, the interval's lower end is
-above the species observed. For a survey that has missed many species that is reasonable. For
-one that has found them all, the estimate is then above the truth and so is the whole
-interval. With few units a survey has not found every species. With very many, the estimate
-more often adds nothing, and `iNEXT`'s interval can then start at the species observed, as
-the fit's does. The last column but one of the table above shows it:
+it to the number observed. Where the estimate adds species, the interval's lower end is
+above the species observed, unless so little is added (about 0.02 of a species) that `iNEXT`'s
+rounding to 3 decimals hides it. For a survey that has missed many species that is reasonable.
+For one that has found them all, the estimate is then above the truth and so, but for that
+rounding, is the whole interval. With few units a survey has not found every species. With very
+many, the estimate more often adds nothing, and `iNEXT`'s interval can then start at the species
+observed, as the fit's does. The last column but one of the table above shows it:
 `iNEXT`'s interval holds the truth in `r pct(max(cam$cover_inext), 1)` of surveys at its best,
 and in `r pct(worst_theirs$cover_inext, 1)` at `r say(worst_theirs$size)` units, where the
 interval that starts at the species observed holds it in
@@ -787,6 +808,12 @@ stopifnot(
   abs(row("repeat_few", cov)$bias) < b$bar[["bias"]]
 )
 stopifnot(few$bias_rest < few$bias, identical(spreads$many_rare[1:10], camera[1:10]))
+# the numbers the help of pk_fit_richness() quotes under "Diagnostics", and pk_diag_sample()'s "about half" with
+# them: change those two pages with this
+stopifnot(
+  units_of("many_rare") == 60, rare$truth == 30, sum(spreads$many_rare == 1 / 500) == 20,
+  identical(sp(rare$mean), "15.1"), identical(sp(rare$truth + rare$bias_rest), "14.3")
+)
 ```
 
 The surveys in the table below each miss one or two of the conditions. They are held to no
@@ -814,7 +841,8 @@ with room to spare.
 `r number_words[sum(spreads$many_rare > min(spreads$many_rare))]` most detected species are
 joined by `r sum(spreads$many_rare == min(spreads$many_rare))` that are each detected in one
 unit in `r round(1 / min(spreads$many_rare))`. At `r units_of("many_rare")` units the estimate averages `r sp(rare$mean)` species of
-`r rare$truth`, and the interval holds the truth in `r pct(rare$coverage)` of surveys. The
+`r rare$truth`, and the interval holds the truth in `r pct(rare$coverage)` of surveys. The fits
+that pass both checks average `r sp(rare$truth + rare$bias_rest)`, further from the truth. The
 estimated sample coverage is `r pct(row("many_rare", cov)$mean, 1)`, and it is right: the ten
 common species make nearly every detection. A high sample coverage says most detections
 belong to species already found. It does not say most species were found. At
@@ -941,8 +969,10 @@ built_on <- sort(unique(substr(c(b$built$date, rg$built$date, un$built$date), 1,
 - **Software.** The R package `peek` [@peek], which computes both estimates with `iNEXT`
   `r b$built$inext` [@iNEXT; @hsieh_etal2016iNEXTpackage] and, for the figures,
   [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The package's tests work the estimate
-  of richness, in each of its forms, and the sample coverage by hand from the papers'
-  formulas, and hold `iNEXT`'s numbers to them.
+  of richness, in each of its forms, by hand from the papers' formulas, and the sample coverage
+  too where a species was found in exactly two units. Where none was, `iNEXT` uses another form
+  of the sample coverage, which the tests work by hand from its code. They hold `iNEXT`'s
+  numbers to all of these.
 
 To cite `peek`:
 

@@ -245,7 +245,7 @@ narrower than the rule makes them: the rule's measure of narrowness is multiplie
 `r smooth[["delta4"]]`, where the paper uses it as it is. "Why is the smoothing not the
 paper's?" below has the measurement that set it.
 
-The estimate takes three things as given:
+The estimate takes four things as given:
 
 - each detection is its own event, so a burst of pictures of one animal has been counted once;
 - a species has one pattern over the places and dates the detections come from. Pooling places
@@ -254,7 +254,10 @@ The estimate takes three things as given:
 - the times of day are the ones that matter to the animals. Sunrise moves through the year and
   with latitude, so a real survey's times are best read against the sun: `pk_history_times()`
   takes them from the detection records anchored to each day's sunrise and sunset. The simulated
-  times in this article are taken as they are given.
+  times in this article are taken as they are given;
+- while it is active, a species is as likely to be detected at one hour as at another. The
+  estimate reads when a species was detected as when it is active, so cameras that detect less
+  well at night make a species look less active at night than it is.
 
 Unlike the other estimates in this package, there is no model behind this one: nothing says how
 the detections arose, so nothing is fitted to them and nothing can be checked against them.
@@ -683,6 +686,17 @@ stopifnot(
   max(f$sharp_peaks$b$kappa) > rule[["kappa"]],
   sharp$truth < rule[["overlap_low"]], few$coverage >= 0.85, hundred$coverage < b$bar[["coverage"]]
 )
+# the numbers the help of pk_fit_overlap() quotes under "Diagnostics", and pk_diag_sample()'s with them:
+# change those two pages with this
+low_100 <- sm$pairs[sm$pairs$size == 100 & sm$pairs$smooth == sm$choice$smooth & sm$pairs$bias < -b$bar[["bias"]], ]
+stopifnot(
+  identical(pct(hundred$truth, 1), "79.4%"), identical(pct(two_hundred$truth, 1), "79.4%"),
+  identical(pct(hundred$mean, 1), "75.1%"), identical(pct(two_hundred$mean, 1), "77.0%"),
+  flag("hundred") == 0, flag("two_hundred") == 0, rule[["detections"]] == 400, switch_at == 50,
+  # at 100, of every pair simulated, more than that one averaged over 2 percentage points low, and none of them
+  # has a true overlap under about 65%
+  bar_pts == 2, nrow(low_100) > 2, round(100 * min(low_100$truth)) == 65
+)
 ```
 
 Each row below is a survey that misses at least one of the conditions.
@@ -744,9 +758,10 @@ knitr::kable(
 stopifnot(min(sm$pairs$truth) < min(s$truth), min(s$truth) > 0.2, min(sm$pairs$truth) < 0.1)
 ```
 
-Four things. No survey here has detections that come in bursts, one animal pictured many times.
-None pools places or seasons where a species' pattern differs. None has a species with three
-or more peaks of activity. And the interval was checked only on the
+Five things. No survey here has detections that come in bursts, one animal pictured many times.
+None pools places or seasons where a species' pattern differs. None has a species that is
+likelier to be detected at some hours than at others while it is active. None has a species
+with three or more peaks of activity. And the interval was checked only on the
 `r number_words[length(labels)]` kinds of survey in the two tables, none of which has a true
 overlap below `r pct(min(s$truth), 0)`: the measurement of the smoothing went down to
 `r pct(min(sm$pairs$truth), 0)`, for the average estimate alone.

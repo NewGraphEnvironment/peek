@@ -55,6 +55,20 @@ the third for sharp peaks.
 Times of day are angles in radians: 0 is midnight, \code{pi} is noon, and \code{2 * pi} is midnight
 again. An hour of the day is \code{2 * pi * hour / 24}.
 }
+\section{What the estimate takes as given}{
+The estimate takes four things as given, and nothing in a fit tests any of them:
+\itemize{
+\item Each detection is its own event, so a burst of pictures of one animal has been counted
+once: see \code{\link[=pk_events_group]{pk_events_group()}}.
+\item A species has one pattern over the places and dates its detections come from.
+\item The times of day are the ones that matter to the animals. \code{\link[=pk_history_times]{pk_history_times()}} takes them
+from detection records, by default against each day's sunrise and sunset.
+\item While it is active, a species is as likely to be detected at one hour as at another. The
+estimate reads when a species was detected as when it is active, so cameras that detect
+less well at night make a species look less active at night than it is.
+}
+}
+
 \section{The interval}{
 \code{fit$estimates} has one row, \code{overlap}. Its standard error and interval come from a
 bootstrap: each species' detections are drawn again with replacement, \code{nboot} times, and
@@ -77,11 +91,18 @@ simulated from known patterns: see \code{vignette("overlap")}.
 
 \section{Diagnostics}{
 \code{fit$diagnostics} has one row per check. \code{detections_a} and \code{detections_b} count each
-species' detections, and fail below 50: the estimate then rests on few detections and on
-the small-sample estimator. The convergence rows and the goodness-of-fit row are there and
-not run, and each says why. There is no boundary row: the estimate is computed from the
-data with no search that could stop at 0 or 1. An overlap that is truly 1 is estimated
-below 1, and no check can see that.
+species' detections, and fail below 50: the estimate then rests on few detections and on the
+small-sample estimator. They are the only rows that can fail, and passing both does not say
+the estimate is close. They pass from 50 detections, and the range the estimate was measured
+to work in starts at 400 of each species. With 100 and with 200 of each it was measured to
+run low where the overlap is high: on simulated surveys of one pair of species whose
+patterns nearly coincide, with a true overlap of 79.4\%, the estimates averaged 75.1\% at 100
+and 77.0\% at 200, and every fit passed both (\code{vignette("overlap")}). At 100, some other
+pairs averaged more than 2 percentage points low too, each with a true overlap of about 65\%
+or more. The convergence rows and the goodness-of-fit row are there and not run, and each
+says why. There is no boundary row: the estimate is computed from the data with no search
+that could stop at 0 or 1. An overlap that is truly 1 is estimated below 1, and no check can
+see that.
 }
 
 \examples{

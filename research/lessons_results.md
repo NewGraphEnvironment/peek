@@ -202,6 +202,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **A bound printed in prose is rounded up at the precision printed, and its guard holds the printed
   value.** (#14, 2026-11-23)
 - **A caption says which truth each column is held against.** (#68, 2026-11-25)
+- **A sentence that gives where an effect starts names the bar it was read by, and its guard reads every case the
+  sentence covers:** "ran low from 65% up" was where the miss passed 2 percentage points, and its first guard read 25
+  of 45 pairs. A help page cites an article only for a number the article prints. (#196, 2027-01-02)
 - **A results label must not answer the check's own question:** checks tables say "no problem",
   "failed" and "not run", and an article keeps "pass" for a removal sweep. (#93, 2026-11-28)
 - **Read a scripted edit back, and match re-wrapped prose with its line breaks folded:** assert the

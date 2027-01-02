@@ -2,10 +2,13 @@
 # the package's. Colwell et al. (2012), eq. 21 and 22: the species observed, plus the species
 # seen once squared over twice those seen twice, by (T - 1) / T for T units; and where none
 # was seen twice, the species seen once times one fewer, over 2. Chao (1987): the variance of
-# the first form, with the same factor on each term, and (eq. 12) an interval that takes the
-# species not seen as log-normal. The second form's variance is iNEXT's, from its source. A
-# fit keeps that interval's upper end and starts its own at the species observed (peek#14,
-# decision 19). Chao et al. (2014), table 2: the sample coverage of T units.
+# the first form, with the factor for the units as iNEXT carries it (once on the first term,
+# squared on the others), which a test below holds between the paper's variance times the
+# factor and times its square; and (eq. 12) an interval that takes the species not seen as
+# log-normal. The second form's variance is iNEXT's, from its source. A fit keeps that
+# interval's upper end and starts its own at the species observed (peek#14, decision 19).
+# Chao et al. (2014), table 2: the sample coverage of T units, where a species was seen twice.
+# Where none was, its form is iNEXT's, from its source.
 # Where no species is detected in exactly one unit, or one is and none in exactly two, iNEXT's
 # standard error and upper end are in none of those papers: they are written out below from
 # iNEXT 3.0.2's source, so a change to that branch is seen.
@@ -39,7 +42,7 @@ coverage_by_hand <- function(y) {
   n <- counts_of(y)
   if (n$once == 0) return(1)
   if (n$twice == 0) {
-    # with none seen twice, the unseen species are counted by eq. 22
+    # with none seen twice, iNEXT's form, in no paper read: the unseen species are counted by eq. 22
     unseen <- (n$units - 1) / n$units * n$once * (n$once - 1) / 2
     return(1 - n$once / n$incidences * n$units * unseen / (n$units * unseen + n$once))
   }
@@ -152,7 +155,7 @@ test_that("richness is the papers' estimator, in each of its three forms", {
   expect_identical(theirs[[4]], theirs[[1]])
   expect_identical(est$lower, theirs[[4]])
   # its standard error and upper end are iNEXT's for this case, which no paper read gives: a
-  # normal interval about a count a little above the species observed
+  # normal interval about a count above the species observed
   by_hand <- no_trace_by_hand(y)
   expect_equal(est$se, by_hand[["se"]], tolerance = 1e-3)
   expect_equal(est$upper, by_hand[["upper"]], tolerance = 1e-4)
@@ -191,7 +194,7 @@ test_that("richness and coverage are iNEXT's own numbers", {
   }
 })
 
-test_that("coverage is the paper's estimator, with and without a species seen twice", {
+test_that("coverage is the paper's estimator where a species was seen twice, and iNEXT's form where none was", {
   y <- detected_in(c(1, 1, 1, 1, 2, 2, 5, 9, 14), 20)
   # 4 seen once of 36 incidences, by 19 * 4 / (19 * 4 + 2 * 2)
   expect_equal(pk_fit_richness(y)$estimates$estimate[2], 1 - 4 / 36 * 76 / 80, tolerance = 1e-12)
