@@ -246,7 +246,7 @@ Read by `pk_records_weir()` (#193) from the counts published for the Andreafsky 
 
 Each rule comes from what the file holds (read 2026-12-31):
 
-- **An hour with no species counted has no row:** the feed was down. There are 116 among 5,784 hours.
+- **An hour with no species counted has no row:** the feed was down. There are 116 among the 5,784 hours on the dates that are kept.
 - **An `NA` is by hour, not by season.** The dataset's description says every species was counted every
   year and that `NA` is a feed that was down. The file has 17 species and seasons `NA` in every hour others
   were counted, and Chinook `NA` in 9 such hours of one day of 2021.

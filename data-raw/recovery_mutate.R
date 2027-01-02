@@ -9807,11 +9807,20 @@ mutations <- list(
     tests = "pk_records_weir"
   ),
   list(
-    id = "weir-no-hour", what = "a file with no hour counted left to an unclear error",
+    id = "weir-no-hour", what = "a file with no hour counted read as a table with no rows",
     file = "R/pk_records_weir.R",
     edits = list(c(
       "if (!any(counted)) pcr_abort(",
       "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-no-hour-dates", what = "a file whose only counts are on the seven dates said to hold no count",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (any(off)) paste0(\" once rows",
+      "if (FALSE) paste0(\" once rows"
     )),
     tests = "pk_records_weir"
   ),

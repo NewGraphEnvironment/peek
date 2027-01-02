@@ -42,8 +42,9 @@
 #' offset moves `start` and `end`, and none of those days.
 #'
 #' An hour is labelled by its first and last minute. Two of the published labels are odd, and are read as
-#' the data dictionary explains them: `2400-0059` is 00:00 to 00:59, of the date it stands beside, and
-#' `0400-0559` is 04:00 to 04:59. `0000-0059` and `0400-0459` are read too.
+#' the hours the data dictionary gives them: `2400-0059` is 00:00 to 00:59, and `0400-0559` is 04:00 to
+#' 04:59. The dictionary does not say which date `2400-0059` belongs to. It is read as the start of the date
+#' beside it, since it is the first hour the file lists on each date. `0000-0059` and `0400-0459` are read too.
 #'
 #' @section Seven dates that are left out:
 #' The published file has 2,520 rows dated 2021-02-21 to 2021-02-27, months before that year's season,
@@ -62,8 +63,8 @@
 #' - `read_rows`: the rows of the file.
 #' - `time_out_of_season`: the rows left out for their date (above), with the dates.
 #' - `time_utc_offset`: the offset the times were moved by.
-#' - `effort_no_count`: the hours the file lists with no species counted, which have no row. An hour the
-#'   file does not list has no row either, and is not in this count.
+#' - `effort_no_count`: of the hours the file lists on the dates that are kept, those with no species
+#'   counted, which have no row. An hour the file does not list has no row either, and is not in this count.
 #' - `id_not_counted`: the species not counted in any hour of a season others were counted in, each with
 #'   its seasons.
 #' - `id_part_counted`: the species counted in some of a season's hours and not in others, each with its
@@ -94,9 +95,9 @@
 #' @section What is refused:
 #' The read stops, naming the first case by its row in the file, on: a date not written `YYYY-MM-DD`; an
 #' hour label it does not know; a count that is not a whole number from 0 up; a row with no species; and two
-#' rows for one date, hour and species. It stops too on a missing column, a file with no rows or no
-#' hour with a count, and a CSV that does not give up every one of its rows. A line with nothing in it is
-#' left out.
+#' rows for one date, hour and species. It stops too on a missing column, a file with no rows, one with no
+#' hour counted on the dates that are kept, and a CSV that does not give up every one of its rows. A line
+#' with nothing in it is left out.
 #'
 #' @param path Path to the file, a CSV.
 #' @param survey The name of the dataset, written in `survey`. One string.
@@ -151,13 +152,16 @@ pk_records_weir <- function(path, survey, site, utc_offset = -8) {
   off <- d$date %in% weir_dates_off$written
   kept <- d[!off, ]
 
-  # a row for each code, a column for each hour the file lists, in time order; an hour with nothing
-  # counted is then left out
+  # a row for each code, a column for each hour listed on the dates kept, in time order; an hour with
+  # nothing counted is then left out
   hours <- sort(unique(kept$hour))
   count <- matrix(NA_real_, length(codes), length(hours))
   count[cbind(match(kept$species, codes), match(kept$hour, hours))] <- kept$count
   counted <- colSums(!is.na(count)) > 0
-  if (!any(counted)) pcr_abort("The file ", basename(path), " has no hour with a count.")
+  if (!any(counted)) pcr_abort(
+    "The file ", basename(path), " has no hour with a count",
+    if (any(off)) paste0(" once rows are left out for their date: ", weir_dates_said(d$date, off)), "."
+  )
   count <- count[, counted, drop = FALSE]
   local <- as.POSIXct(hours[counted] * 3600, origin = "1970-01-01", tz = "UTC")
   season <- format(local, "%Y")
@@ -240,8 +244,8 @@ weir_read <- function(path) {
 }
 
 # The checks. `d` is the file's rows, `off` which of them were left out for their date, `counted`
-# which of the hours listed have a count, `count` those hours' counts, a row for each of `codes`,
-# and `season` their years.
+# which of the hours listed on the dates kept have a count, `count` those hours' counts, a row for
+# each of `codes`, and `season` their years.
 weir_checks <- function(d, off, utc_offset, counted, count, codes, season) {
   rows <- list()
   add <- function(id, group, check, value, verdict, n) {
@@ -257,7 +261,7 @@ weir_checks <- function(d, off, utc_offset, counted, count, codes, season) {
       weir_dates_said(d$date, off), seen(sum(off)), sum(off))
   add("time_utc_offset", "time", "hours the weir's clock was ahead of UTC, which the times were moved by",
       paste(utc_offset, "hours"), "info", NA)
-  add("effort_no_count", "effort", "hours the file lists with no species counted, which have no row",
+  add("effort_no_count", "effort", "hours listed on the dates kept with no species counted, which have no row",
       paste(wi_f0(sum(!counted)), "of", wi_f0(length(counted)), "hours"), "info", sum(!counted))
 
   # by code and season, the hours with a count of anything, and those with none of the code

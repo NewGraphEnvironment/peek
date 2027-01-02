@@ -66,6 +66,7 @@ raw <- utils::read.csv(f[["weir"]], colClasses = "character")
 feb <- substr(raw$Date, 1, 7) == "2021-02"
 held("hours listed on other dates, read without peek", nrow(unique(raw[!feb, c("Date", "Hour")])), 5784L)
 held("days they are on", length(unique(raw$Date[!feb])), 241L)
+held("fish on them", sum(as.numeric(raw$Count[!feb]), na.rm = TRUE), 674623)
 
 # a detection of the table and a row of the converted images, each as its hour, code and count; the
 # image's id ends in the code, and its time is on the weir's clock

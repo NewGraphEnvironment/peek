@@ -108,6 +108,11 @@ test_that("the seven dates are left out and named, and the help's lines put them
   )
   expect_identical(weir_check(x, "read_rows")$n, as.numeric(nrow(planted)))
 
+  # an hour with the feed down on a date left out is not among the hours the checks count
+  down <- rbind(weir_rows("2021-02-21", "0100-0159", list(Pink_Count = NA)),
+                weir_rows(season, "0100-0159", list(Pink_Count = 1)))
+  expect_identical(weir_check(read_weir(down), "effort_no_count")$value, "0 of 2 hours")
+
   # corrected, it is the file that was right, its checks too
   expect_identical(read_weir(weir_corrected(pcr_csv(planted))), read_weir(right))
   expect_identical(weir_check(read_weir(right), "time_out_of_season")[c("value", "verdict", "n")],
@@ -134,7 +139,11 @@ test_that("no other date is left out, and the seven are where the file has no ot
     weir_check(alone, "time_out_of_season")$value,
     "1 row dated 2021-02-21; the file has no other row in 2021; 2021-07-21 is likely meant"
   )
-  expect_error(read_weir(weir_rows("2021-02-21", hours, list(Pink_Count = 1))), "has no hour with a count")
+  expect_error(
+    read_weir(weir_rows("2021-02-21", hours, list(Pink_Count = 1))),
+    paste("has no hour with a count once rows are left out for their date: 1 row dated 2021-02-21; the file has",
+          "no other row in 2021; 2021-07-21 is likely meant."), fixed = TRUE
+  )
 })
 
 test_that("each check has its row, on a file with a case of each and on one with none", {
@@ -254,7 +263,7 @@ test_that("what would make the table wrong is refused, by the file's own row", {
   says(rbind(d, replace(d[13, ], "Hour", "0400-0459")), "1 row has the date, hour and species of a row before it")
   none <- d
   none$Count <- NA
-  says(none, "has no hour with a count")
+  says(none, "has no hour with a count.")
 })
 
 test_that("a file is read whatever its line ends, its mark and its empty lines, or is refused", {

@@ -70,8 +70,9 @@ when the weir was run. Each row carries the offset in \code{utc_offset}, so the 
 offset moves \code{start} and \code{end}, and none of those days.
 
 An hour is labelled by its first and last minute. Two of the published labels are odd, and are read as
-the data dictionary explains them: \code{2400-0059} is 00:00 to 00:59, of the date it stands beside, and
-\code{0400-0559} is 04:00 to 04:59. \code{0000-0059} and \code{0400-0459} are read too.
+the hours the data dictionary gives them: \code{2400-0059} is 00:00 to 00:59, and \code{0400-0559} is 04:00 to
+04:59. The dictionary does not say which date \code{2400-0059} belongs to. It is read as the start of the date
+beside it, since it is the first hour the file lists on each date. \code{0000-0059} and \code{0400-0459} are read too.
 }
 
 \section{Seven dates that are left out}{
@@ -94,8 +95,8 @@ use it.
 \item \code{read_rows}: the rows of the file.
 \item \code{time_out_of_season}: the rows left out for their date (above), with the dates.
 \item \code{time_utc_offset}: the offset the times were moved by.
-\item \code{effort_no_count}: the hours the file lists with no species counted, which have no row. An hour the
-file does not list has no row either, and is not in this count.
+\item \code{effort_no_count}: of the hours the file lists on the dates that are kept, those with no species
+counted, which have no row. An hour the file does not list has no row either, and is not in this count.
 \item \code{id_not_counted}: the species not counted in any hour of a season others were counted in, each with
 its seasons.
 \item \code{id_part_counted}: the species counted in some of a season's hours and not in others, each with its
@@ -131,9 +132,9 @@ is unknown in a unit, as one not counted in a season is: leave out the species o
 
 The read stops, naming the first case by its row in the file, on: a date not written \code{YYYY-MM-DD}; an
 hour label it does not know; a count that is not a whole number from 0 up; a row with no species; and two
-rows for one date, hour and species. It stops too on a missing column, a file with no rows or no
-hour with a count, and a CSV that does not give up every one of its rows. A line with nothing in it is
-left out.
+rows for one date, hour and species. It stops too on a missing column, a file with no rows, one with no
+hour counted on the dates that are kept, and a CSV that does not give up every one of its rows. A line
+with nothing in it is left out.
 }
 
 \examples{

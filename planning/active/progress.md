@@ -16,3 +16,7 @@
 - Phase 3: the documents; the public scan finds nothing the branch added. No lesson so far that is not in
   `research/lessons.md`
 - Phase 4: 46 mutation rows (`weir-*`), a first run of them with the two rows changed: 48 of 48 noticed
+- Code-check round 1: three sentences of the help and NEWS wrong, fixed. Round 2: clean, with an independent
+  version of the reader on 613 random files. Merged origin/main (v0.12.1). Round 3: seven sentences wrong in
+  five places, one a refusal that said a file of the seven dates alone held no count; fixed
+- The whole suite on the merged tree: 774 tests, 0 failed, 4 skipped as this machine skips them
