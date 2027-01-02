@@ -9,17 +9,12 @@ One batch (36), four members (#179, #187, #181, #188), one pull request. Words o
 comments and the records that cite them. Nothing a fit computes or returns changes, so no logged run
 and no mutation table are owed.
 
-## Open decisions
+## Decided by the owner, 2027-01-02 (#196's body, "Answered at the plan gate")
 
-1. **An overlap fit can pass both of its checks and still run low. Say so in the help, or in the fit itself?** (#181) The checks pass from 50 detections of each species. Measured on one pair of species whose patterns nearly coincide, the estimates averaged 75.1% at 100 detections of each and 77.0% at 200, where the truth is 79.4%.
-   - (a) Recommended: in the help of `pk_fit_overlap()` and `pk_diag_sample()` only. A fit returns what it does now, and a user learns of it by reading the help. #181 closes. It can be undone: a row or a note can still be added later.
-   - (b) a new line in every fit's checks that warns, between 50 and 400 detections, that the estimate may run low, and never counts as a failure. Every user sees it without reading the help. It is built later, as an issue of its own with move 32, and shares the long runs that move makes anyway. The help sentence is still written here. It can be taken out later, at the cost of those runs again.
-   - (c) a note on the two lines there are now, with no new line. Built later and undone as (b) is.
-   If not answered: the help says it and the fit stays as it is, as (a).
-2. **A richness fit can pass both of its checks while its estimate is half the community. Say so in the help, or first measure whether anything in a fit could warn of it?** (#188) On simulated surveys of 60 units with many rare species the estimates averaged 15 of 30 species, and the fits that passed both checks averaged 14.
-   - (a) Recommended: in the help of `pk_fit_richness()` and `pk_diag_sample()` only. A fit returns what it does now. #188 closes. It can be undone: the measurement can still be made later.
-   - (b) the help sentence here, and a new issue for the measurement, built with move 32. It may find nothing that warns; a new check is built only if it finds something. Nothing a fit returns changes until then, so there is nothing to undo.
-   If not answered: the help says it and no measurement is filed, as (a).
+1. **An overlap fit can pass both of its checks and still run low** (#181): (a), in the help of `pk_fit_overlap()` and
+   `pk_diag_sample()` only. A fit returns what it does now, and #181 closes.
+2. **A richness fit can pass both of its checks while its estimate is half the community** (#188): (a), in the help of
+   `pk_fit_richness()` and `pk_diag_sample()` only. A fit returns what it does now, and #188 closes.
 
 ## Decided at the gate
 
@@ -47,11 +42,11 @@ No gate in this pane: these are this session's, 2027-01-01, each a choice of mec
 
 ## Phase 1: Batch 36, activity overlap (#179, #181)
 
-- [ ] Before building: the backlog's members re-check for batch 36, as /planning-init step 4 gives it
-- [ ] Read the owner's answers to the open decisions, in #196's body; file the issue that (b) or (c)
+- [x] Before building: the backlog's members re-check for batch 36, as /planning-init step 4 gives it
+- [x] Read the owner's answers to the open decisions, in #196's body; file the issue that (b) or (c)
       asks for, naming move 32
-- [ ] `git fetch`, merge `origin/main`, and say which of #192 and #202 it holds
-- [ ] `R/pk_fit_overlap.R`: a section "What the estimate takes as given", below the paragraph on times as
+- [x] `git fetch`, merge `origin/main`, and say which of #192 and #202 it holds
+- [x] `R/pk_fit_overlap.R`: a section "What the estimate takes as given", below the paragraph on times as
       angles, so the lines the references' notes name stay put. Draft: "The estimate takes four things as
       given. Each detection is its own event, so a burst of pictures of one animal has been counted once:
       see `pk_events_group()`. A species has one pattern over the places and dates its detections come
@@ -60,16 +55,16 @@ No gate in this pane: these are this session's, 2027-01-01, each a choice of mec
       another while it is active: the estimate reads when a species was detected as when it is active, so
       a camera that detects less well at night makes a species look less active then. Nothing in a fit
       tests any of the four."
-- [ ] `R/pk_fit_overlap.R`, "Diagnostics" (#181): the two counts pass from 50, and the range the estimate was
+- [x] `R/pk_fit_overlap.R`, "Diagnostics" (#181): the two counts pass from 50, and the range the estimate was
       measured to work in starts at 400 of each. A fit can pass both and run low where overlap is high: on
       one pair with a true overlap of 79.4%, the two averages at 100 and at 200. At 100 some pairs from a
       true overlap of about 65% up ran low too. Say "measured at 100 and 200", never "between 50 and 400"
-- [ ] `R/pk_diag_sample.R`, the overlap paragraph: a pass says there are enough detections for the
+- [x] `R/pk_diag_sample.R`, the overlap paragraph: a pass says there are enough detections for the
       large-sample estimator, not that the estimate is close; link to the fit's help
-- [ ] `vignettes/overlap.Rmd`: "three things" becomes four, the fourth last; "What was not tried?" gains
+- [x] `vignettes/overlap.Rmd`: "three things" becomes four, the fourth last; "What was not tried?" gains
       detections likelier at some hours (four things become five); the
       guard on the numbers the help quotes goes in `hard-guards` or below, since a references note names lines above it
-- [ ] `devtools::document()`; build the article; commit
+- [x] `devtools::document()`; build the article; commit
 
 ## Phase 2: Batch 36, richness (#187, #188)
 

@@ -34,7 +34,10 @@ interval for that.
 
 For an overlap fit (\code{\link[=pk_fit_overlap]{pk_fit_overlap()}}) the rows are \code{detections_a} and \code{detections_b}, the
 detections of each species, and each must be at least 50: below that the estimate rests on
-few detections, and on the estimator kept for small samples.
+few detections, and on the estimator kept for small samples. Passing both says there
+are enough detections for the estimator kept for larger samples, not that the estimate is
+close: with 100 and with 200 detections of each species it was measured to run low where the
+overlap is high. See "Diagnostics" in the help of \code{\link[=pk_fit_overlap]{pk_fit_overlap()}}.
 
 For a richness fit (\code{\link[=pk_fit_richness]{pk_fit_richness()}}) the rows are \code{coverage}, the estimated sample
 coverage, which must be at least 0.9, and \code{seen_twice}, the species detected in exactly two
