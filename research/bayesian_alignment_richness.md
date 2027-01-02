@@ -1,6 +1,6 @@
 # Richness and sample coverage against the two books
 
-**Verified:** 2027-01-01; `visits_independent`, `interval_from_observed`, `interval_none_added` and `sample_checks` on 2027-01-02 (#196) · **Issues:** #80 (this read); #14 built what it reads; #18 read the
+**Verified:** 2027-01-01; `visits_independent`, `interval_from_observed`, `interval_none_added`, `sample_checks` and `unflagged_worse` on 2027-01-02 (#196) · **Issues:** #80 (this read); #14 built what it reads; #18 read the
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #187 is the row it
 said should change, which #196 changed, #188 and #189 are the questions it files, #188 answered by
 #196, and #83 asks of the pattern's rows the

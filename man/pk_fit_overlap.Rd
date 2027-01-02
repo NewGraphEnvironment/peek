@@ -97,11 +97,12 @@ the estimate is close. They pass from 50 detections, and the range the estimate 
 to work in starts at 400 of each species. With 100 and with 200 of each it was measured to
 run low where the overlap is high: on simulated surveys of one pair of species whose
 patterns nearly coincide, with a true overlap of 79.4\%, the estimates averaged 75.1\% at 100
-and 77.0\% at 200, and every fit passed both (\code{vignette("overlap")}). At 100, some pairs with
-a true overlap from about 65\% up also ran low. The convergence rows and the goodness-of-fit
-row are there and not run, and each says why. There is no boundary row: the estimate is
-computed from the data with no search that could stop at 0 or 1. An overlap that is truly 1
-is estimated below 1, and no check can see that.
+and 77.0\% at 200, and every fit passed both (\code{vignette("overlap")}). At 100, some other
+pairs averaged more than 2 percentage points low too, each with a true overlap of about 65\%
+or more. The convergence rows and the goodness-of-fit row are there and not run, and each
+says why. There is no boundary row: the estimate is computed from the data with no search
+that could stop at 0 or 1. An overlap that is truly 1 is estimated below 1, and no check can
+see that.
 }
 
 \examples{
