@@ -104,3 +104,4 @@ mandate; the merge stays with me.
 - Phase 1: the walk of constants is in `data-raw/bayesian_alignment_check-model.R`; the check
   fails on the 9 lines of the plan's table and the shared files' three constants, and on nothing
   else. The baseline of the planted defects at `ae50610`: 134 runs, 127 defects, 68 of 70 seen red
+- Phase 2: the rows `rule_grids` (multi-scale) and `gof_sites_rule` (removal), a sentence and an anchor on the pattern's `interval_missing`, three excuses; all five models pass (`59a71bb`); shown red by hand

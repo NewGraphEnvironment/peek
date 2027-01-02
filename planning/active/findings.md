@@ -196,3 +196,40 @@ with the default branch that day.
   to 282, 285 to 287, 290 to 292, 295 to 297, 301 and 302; `R/utils.R:20`), multi-scale's 7 (50,
   51, 91, 92, 145, 146, 188), removal's 1 (165), overlap's and richness's none. They are the 9 of
   the plan's table and the shared files' three constants, and no other line.
+
+## Phase 2, 2027-01-02
+
+- **The owner's answer on a rule written before its results** was read on #83 and on the open pull
+  request #202 (move 25's), neither merged: such a rule is `aligned`, on Rethinking p. 555, and
+  `standard_rule` cites the page. The two new rows say when nothing was written: each points to the
+  row that does (`standard_rule`, `gof_sites_statistic`).
+- **BDA3 p. 267 was read on its printed page** (section 10.5, "How many simulation draws are
+  needed?") for both new rows: "Monte Carlo error, the uncertainty contributed by having only a
+  finite number of simulation draws", and a probability estimated "to a standard deviation of"
+  the square root of p(1 - p)/S. The second is the formula `recovery_gof_choose_removal()` uses
+  for its level line and `data-raw/multiscale_samples.R` for the coverage of an estimate.
+- **Each sentence of `rule_grids` against the code:** a cell is inside by `meets` and a margin of
+  at least `margin` in all four `*_choose()` functions; the margin is the least of twelve
+  distances, each over its own Monte Carlo error (`data-raw/multiscale_samples.R`, `distances`);
+  `recovery_meets_bar()` and `recovery_states_meet()` hold no line that reads an error; the
+  package's floor is held to the answer on the grid line and the context line is held only to its
+  own answer (`tests/testthat/test-recovery-bundle.R`); `recovery_form_cells()` returns nine
+  cells, six with two samples at the rest (0.93 and 0.96) and three with one (0.93 only).
+- **Each sentence of `gof_sites_rule` against `recovery_gof_choose_removal()`:** eligible on
+  `holds` and `holds_two` at `level + margin * sqrt(level * (1 - level) / surveys)`; then
+  `p_differs`, then `differs_two`, a candidate within `margin` errors of the best staying in, the
+  error that of a difference of two independent shares; then `prefer`; `NA` with none eligible.
+- **`interval_cols`** is read on two lines, `no_interval()` (`R/utils.R:25`) and `fit_checked()`
+  (`R/fit-object.R:85`); the pattern's row `interval_missing` now says so and anchors its line.
+- **The three excuses,** each read against what reads the constant: the bundle's test holds every
+  file under `R/` to a place in `recovery_sources`, `recovery_sources_none` or the readers' two
+  lists, and a model's digest is taken over its list; `data-raw/recovery_run.R` gets
+  `recovery_gof_sim_<model>` by name.
+- **Counts after the rows:** the pattern 60 rows and 125 citations, as before; multi-scale 37 rows
+  (24 and 13) and 58 citations; removal 37 rows (17 and 20) and 72 citations. Prose words: the
+  pattern 4,927 (4,921), multi-scale 2,766 (2,759), removal 3,220 (3,221, its six added words
+  paid for by seven cut), overlap and richness 3,000 each.
+- **Shown red by hand** in a detached worktree of `59a71bb`: `margin = 2` of
+  `recovery_form_multiscale` changed to 3, and multi-scale's run failed with four lines, each the
+  walk's (the item holds no line of its constant; the other item's line is now in its file once;
+  lines 92 and 146 cited by no row); the line restored, PASS.

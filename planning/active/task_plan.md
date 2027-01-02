@@ -195,30 +195,30 @@ The review changed: the answer on a rule written before its results is read whet
 25 has merged; `interval_cols` is anchored, not excused; the copies of each count of rows are
 named; the by-hand red is made in a clone, since the check reads `R/` at the package root.
 
-- [ ] Before building: the backlog's members re-check for batch 39, as /planning-init step 4 gives it
-- [ ] Read the owner's answer on a rule written before its results: in the pattern's and
+- [x] Before building: the backlog's members re-check for batch 39, as /planning-init step 4 gives it
+- [x] Read the owner's answer on a rule written before its results: in the pattern's and
       multi-scale's rows if move 25's pull request has merged, else on that pull request and
       #83. The new rows say nothing against it.
-- [ ] Multi-scale: hold decision 7's proposal against the row `standard_rule` and the four
+- [x] Multi-scale: hold decision 7's proposal against the row `standard_rule` and the four
       constants' comments, then write the row in `research/bayesian_alignment_multiscale.md`
       and its anchors in the entry. Each sentence about a rule is run on the code or read from
       the commit that wrote the rule (`git log --reverse -S<name>`), not from a comment. A
       verdict about the books cites a page read on its printed page that day.
-- [ ] Removal: the same for `recovery_gof_rule_removal`, in
+- [x] Removal: the same for `recovery_gof_rule_removal`, in
       `research/bayesian_alignment_removal.md`. Its prose is over the word line already, so the
       row carries it all and no word is added outside the table.
-- [ ] The pattern's entry: the anchor of decision 7's last row and the three excuses of
+- [x] The pattern's entry: the anchor of decision 7's last row and the three excuses of
       decision 6, each reason one sentence a reader can check against the constant.
-- [ ] Not built, by decision 13: the seven lines that open, each an anchor of the row
+- [x] Not built, by decision 13: the seven lines that open, each an anchor of the row
       that holds its constant's values, and richness's `list(` in `constants`.
-- [ ] Every copy of a count of rows that changed, in words and in figures: multi-scale's and
+- [x] Every copy of a count of rows that changed, in words and in figures: multi-scale's and
       removal's own sentence ("Thirty-six choices ... twelve are its own"; "... nineteen are its
       own", each near line 32 of its file), reworded with no word added; if the pattern gains a
       row, its "Sixty choices" and the "Of the pattern's 60 rows" of overlap's and richness's
       files. `research/README.md` is Phase 5's.
-- [ ] Each entry's `n_pages`, its file's "The pages read" lists and its header line's date
+- [x] Each entry's `n_pages`, its file's "The pages read" lists and its header line's date
       follow what was added; the check passes one model at a time for all five.
-- [ ] Show it red by hand once before the planted defects are written, in a clone named `peek`
+- [x] Show it red by hand once before the planted defects are written, in a clone named `peek`
       or a detached worktree: one value line of a model's file changed, that model's run fails
       on the walk alone; the line restored, it passes.
 
