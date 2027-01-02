@@ -109,15 +109,15 @@ Mechanism, decided in this plan (2026-12-31):
 ## Phase 4: guards shown red, and the whole suite
 
 - [x] A mutation row in `data-raw/recovery_mutate.R` for each rule of the reader, each shown to find its source once
-- [ ] Merge `origin/main` (two sibling readers edit the same lists, article line and documents), then `/code-check branch`, before the long runs
-- [ ] `data-raw/records_weir_compare.R` again after the last change to the reader, its log the one committed
-- [ ] The whole suite with `TESTTHAT_CPUS=4`; after it, never beside it, the mutation table by id for the rows added or changed, its log and README line committed
+- [x] Merge `origin/main` (two sibling readers edit the same lists, article line and documents), then `/code-check branch`, before the long runs
+- [x] `data-raw/records_weir_compare.R` again after the last change to the reader, its log the one committed
+- [x] The whole suite with `TESTTHAT_CPUS=4`; after it, never beside it, the mutation table by id for the rows added or changed, its log and README line committed
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the mapping by made-up rows with known answers and by the published file,

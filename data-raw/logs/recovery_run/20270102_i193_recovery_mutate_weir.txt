@@ -1,0 +1,418 @@
+recovery_mutate
+started 2027-01-02T18:46:55Z 
+commit d43baf5db162fcc75e57f4b85207307d4e80de6e 
+ 52 mutations
+ 6 workers side by side, of 16 cores
+
+no mutation: 166 tests, 0 failed, 0 errors, 0 skipped  (2027-01-02T18:47:20Z)
+
+done 1 of 52: weir-offset-sign NOTICED, 9 failed, 0 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+done 2 of 52: weir-end NOTICED, 2 failed, 0 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+done 3 of 52: weir-offset-range NOTICED, 2 failed, 1 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+done 4 of 52: weir-offset-default NOTICED, 6 failed, 0 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+done 5 of 52: weir-offset-column NOTICED, 9 failed, 0 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+done 6 of 52: weir-offset-number NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+done 7 of 52: weir-survey-text NOTICED, 1 failed, 1 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+done 8 of 52: weir-site-text NOTICED, 1 failed, 1 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+done 9 of 52: weir-outage NOTICED, 16 failed, 0 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+done 10 of 52: weir-no-hour NOTICED, 2 failed, 0 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+done 11 of 52: weir-no-hour-dates NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+done 12 of 52: weir-columns-other NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+done 13 of 52: weir-species-other NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+done 14 of 52: weir-species-left-out NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+done 15 of 52: weir-absent-zero NOTICED, 5 failed, 1 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+done 16 of 52: weir-dates-kept NOTICED, 12 failed, 0 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+done 17 of 52: wi-csv-mark NOTICED, 0 failed, 2 errors of 134  (2027-01-02T18:47:30Z, 10 s)
+done 18 of 52: weir-dates-month NOTICED, 2 failed, 0 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+done 19 of 52: weir-dates-moved NOTICED, 3 failed, 1 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+done 20 of 52: weir-label-0400 NOTICED, 3 failed, 4 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+done 21 of 52: weir-label-2400 NOTICED, 12 failed, 0 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+done 22 of 52: weir-replicate-year NOTICED, 3 failed, 1 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+done 23 of 52: weir-season NOTICED, 4 failed, 2 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+done 24 of 52: weir-order-hours NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+done 25 of 52: weir-order-codes NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+done 26 of 52: weir-detected-zero NOTICED, 4 failed, 0 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+done 27 of 52: weir-effort NOTICED, 1 failed, 0 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+done 28 of 52: weir-na-text NOTICED, 0 failed, 2 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+done 29 of 52: weir-trim NOTICED, 1 failed, 2 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+done 30 of 52: weir-line-empty NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+done 31 of 52: weir-row-place NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+done 32 of 52: records-readers-missing NOTICED, 5 failed, 0 errors of 32  (2027-01-02T18:47:36Z, 16 s)
+done 33 of 52: weir-file-none NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+done 34 of 52: weir-file-whose NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+done 35 of 52: weir-rows-none NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+done 36 of 52: weir-columns NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+done 37 of 52: weir-date-trailing NOTICED, 1 failed, 0 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+done 38 of 52: weir-date-none NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+done 39 of 52: weir-label-unknown NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+done 40 of 52: weir-species-none NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+done 41 of 52: weir-count-whole NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+done 42 of 52: weir-cell-empty NOTICED, 0 failed, 1 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+done 43 of 52: weir-twice NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+done 44 of 52: weir-twice-label NOTICED, 2 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+done 45 of 52: weir-check-seen NOTICED, 2 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+done 46 of 52: weir-check-offset NOTICED, 1 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+done 47 of 52: weir-check-no-count NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+done 48 of 52: weir-check-whole NOTICED, 5 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+done 49 of 52: weir-check-part NOTICED, 3 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+done 50 of 52: weir-check-part-hours NOTICED, 1 failed, 0 errors of 14  (2027-01-02T18:47:42Z, 2 s)
+done 51 of 52: weir-check-rest NOTICED, 1 failed, 0 errors of 14  (2027-01-02T18:47:42Z, 2 s)
+done 52 of 52: weir-check-likely NOTICED, 2 failed, 1 errors of 14  (2027-01-02T18:47:42Z, 2 s)
+
+records-readers-missing NOTICED   a reader in no list of files outside the recovery sources
+   tests: recovery-bundle; 5 failed, 0 errors of 32  (2027-01-02T18:47:36Z, 16 s)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the removal bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the richness bundle was built from the code as it is now
+wi-csv-mark            NOTICED   a byte-order mark left before a CSV's header
+   tests: pk_records_wi|pk_records_pcr_long|pk_records_weir; 0 failed, 2 errors of 134  (2027-01-02T18:47:30Z, 10 s)
+      red: test-pk_records_pcr_long.R: a CSV is read to its last row, however its lines end, and one that cannot be is refused
+      red: test-pk_records_wi.R: a table that opens with a byte-order mark reads as one without, its header quoted or not
+weir-offset-sign       NOTICED   the hours moved the wrong way to UTC
+   tests: pk_records_weir; 9 failed, 0 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: each hour label is its hour, the two odd ones too, and the label HH00-HH59 is always read
+      red: test-pk_records_weir.R: the offset moves the times and not the local days
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+weir-end               NOTICED   an hour that ends when it begins
+   tests: pk_records_weir; 2 failed, 0 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+weir-offset-range      NOTICED   an offset no clock is set to read
+   tests: pk_records_weir; 2 failed, 1 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+      red: test-pk_records_weir.R: the survey, the site and the offset are checked
+weir-offset-default    NOTICED   the offset of another clock where none is given
+   tests: pk_records_weir; 6 failed, 0 errors of 14  (2027-01-02T18:47:22Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: each hour label is its hour, the two odd ones too, and the label HH00-HH59 is always read
+      red: test-pk_records_weir.R: the offset moves the times and not the local days
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+weir-offset-column     NOTICED   the weir's clock left off the table, so its days are UTC's
+   tests: pk_records_weir; 9 failed, 0 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: the offset moves the times and not the local days
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+      red: test-pk_records_weir.R: the survey, the site and the offset are checked
+weir-offset-number     NOTICED   an offset that is not one number let through
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+      red: test-pk_records_weir.R: the survey, the site and the offset are checked
+weir-survey-text       NOTICED   a survey that is not one string let through
+   tests: pk_records_weir; 1 failed, 1 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+      red: test-pk_records_weir.R: the survey, the site and the offset are checked
+weir-site-text         NOTICED   a site that is not one string let through
+   tests: pk_records_weir; 1 failed, 1 errors of 14  (2027-01-02T18:47:24Z, 2 s)
+      red: test-pk_records_weir.R: the survey, the site and the offset are checked
+weir-outage            NOTICED   an hour with the feed down kept, with no species known
+   tests: pk_records_weir; 16 failed, 0 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: the offset moves the times and not the local days
+      red: test-pk_records_weir.R: a count that is NA, empty or not in the file is not known where another code was counted
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-no-hour           NOTICED   a file with no hour counted read as a table with no rows
+   tests: pk_records_weir; 2 failed, 0 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-no-hour-dates     NOTICED   a file whose only counts are on the seven dates said to hold no count
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+weir-columns-other     NOTICED   a file with a column beyond the four refused
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:26Z, 2 s)
+      red: test-pk_records_weir.R: any species name is read, and a column beyond the four is ignored
+weir-species-other     NOTICED   a species name that is not one of the published codes' kind refused
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+      red: test-pk_records_weir.R: any species name is read, and a column beyond the four is ignored
+weir-species-left-out  NOTICED   a species named only on the seven dates left out of the table
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+weir-absent-zero       NOTICED   a species with no row in an hour read as none seen
+   tests: pk_records_weir; 5 failed, 1 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+      red: test-pk_records_weir.R: a count that is NA, empty or not in the file is not known where another code was counted
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+weir-dates-kept        NOTICED   the seven dates read as they stand
+   tests: pk_records_weir; 12 failed, 0 errors of 14  (2027-01-02T18:47:28Z, 2 s)
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+weir-dates-month       NOTICED   every row of a February left out
+   tests: pk_records_weir; 2 failed, 0 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+weir-dates-moved       NOTICED   the seven dates said to mean another month
+   tests: pk_records_weir; 3 failed, 1 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+weir-label-0400        NOTICED   the label 0400-0559 read as its end
+   tests: pk_records_weir; 3 failed, 4 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: each hour label is its hour, the two odd ones too, and the label HH00-HH59 is always read
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+      red: test-pk_records_weir.R: each hour with fish is an event
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-label-2400        NOTICED   the label 2400-0059 read as the next day's midnight
+   tests: pk_records_weir; 12 failed, 0 errors of 14  (2027-01-02T18:47:30Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: each hour label is its hour, the two odd ones too, and the label HH00-HH59 is always read
+      red: test-pk_records_weir.R: the offset moves the times and not the local days
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-replicate-year    NOTICED   an hour named with its year, so no two seasons share one
+   tests: pk_records_weir; 3 failed, 1 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: each hour label is its hour, the two odd ones too, and the label HH00-HH59 is always read
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+weir-season            NOTICED   the seasons read as one visit
+   tests: pk_records_weir; 4 failed, 2 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+weir-order-hours       NOTICED   the hours left in the file's order
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+      red: test-pk_records_weir.R: rows are by hour then by code in the file's first order, whatever order the file is in
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+weir-order-codes       NOTICED   the species put in alphabetical order
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: rows are by hour then by code in the file's first order, whatever order the file is in
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+weir-detected-zero     NOTICED   an hour with none of the species read as a detection
+   tests: pk_records_weir; 4 failed, 0 errors of 14  (2027-01-02T18:47:32Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+      red: test-pk_records_weir.R: a history by local day has an outage and an uncounted species unknown, never 0
+      red: test-pk_records_weir.R: each hour with fish is an event
+weir-effort            NOTICED   an hour's effort written in seconds
+   tests: pk_records_weir; 1 failed, 0 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+      red: test-pk_records_weir.R: an hour is a unit, with a row for each code, every column mapped
+weir-na-text           NOTICED   the text NA read as a value
+   tests: pk_records_weir; 0 failed, 2 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+      red: test-pk_records_weir.R: a count that is NA, empty or not in the file is not known where another code was counted
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-trim              NOTICED   cells read with the spaces around them
+   tests: pk_records_weir; 1 failed, 2 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+      red: test-pk_records_weir.R: a count that is NA, empty or not in the file is not known where another code was counted
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+      red: test-pk_records_weir.R: a file is read whatever its line ends, its mark and its empty lines, or is refused
+weir-line-empty        NOTICED   a line with nothing in it refused
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+      red: test-pk_records_weir.R: a file is read whatever its line ends, its mark and its empty lines, or is refused
+weir-row-place         NOTICED   a message's row counted without the file's empty lines
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:34Z, 2 s)
+      red: test-pk_records_weir.R: a file is read whatever its line ends, its mark and its empty lines, or is refused
+weir-file-none         NOTICED   a file that is not there said to be a bundle's
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+      red: test-pk_records_weir.R: a file is read whatever its line ends, its mark and its empty lines, or is refused
+weir-file-whose        NOTICED   a file that cannot be read said to be a bundle's
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+      red: test-pk_records_weir.R: a file is read whatever its line ends, its mark and its empty lines, or is refused
+weir-rows-none         NOTICED   a file with a header alone said to have no hour counted
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-columns           NOTICED   a file without the four columns left to an unclear error
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-date-trailing     NOTICED   a date with text after it read as the date
+   tests: pk_records_weir; 1 failed, 0 errors of 14  (2027-01-02T18:47:36Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-date-none         NOTICED   a date no calendar has let through
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-label-unknown     NOTICED   an hour label that is not known let through
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-species-none      NOTICED   a row with no species let through
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-count-whole       NOTICED   a count that is not a whole number let through
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-cell-empty        NOTICED   an empty cell said to hold the text NA
+   tests: pk_records_weir; 0 failed, 1 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-twice             NOTICED   two counts of one species in one hour, the last of them kept
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:38Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-twice-label       NOTICED   one hour by its two labels taken for two
+   tests: pk_records_weir; 2 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+      red: test-pk_records_weir.R: what would make the table wrong is refused, by the file's own row
+weir-check-seen        NOTICED   a check that found something marked as passed
+   tests: pk_records_weir; 2 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+weir-check-offset      NOTICED   the default offset said to be the one used
+   tests: pk_records_weir; 1 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+      red: test-pk_records_weir.R: the offset moves the times and not the local days
+weir-check-no-count    NOTICED   the hours counted given for those that were not
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+      red: test-pk_records_weir.R: a count that is NA, empty or not in the file is not known where another code was counted
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+weir-check-whole       NOTICED   a species missing one hour said not to be counted all season
+   tests: pk_records_weir; 5 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+weir-check-part        NOTICED   a species not counted all season said to be counted in part
+   tests: pk_records_weir; 3 failed, 0 errors of 14  (2027-01-02T18:47:40Z, 2 s)
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+weir-check-part-hours  NOTICED   seasons counted for the hours a species was not
+   tests: pk_records_weir; 1 failed, 0 errors of 14  (2027-01-02T18:47:42Z, 2 s)
+      red: test-pk_records_weir.R: each check has its row, on a file with a case of each and on one with none
+weir-check-rest        NOTICED   another year's dates given for the season's
+   tests: pk_records_weir; 1 failed, 0 errors of 14  (2027-01-02T18:47:42Z, 2 s)
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+weir-check-likely      NOTICED   all seven dates said to be meant where the file has one
+   tests: pk_records_weir; 2 failed, 1 errors of 14  (2027-01-02T18:47:42Z, 2 s)
+      red: test-pk_records_weir.R: the seven dates are left out and named, and the help's lines put them back
+      red: test-pk_records_weir.R: no other date is left out, and the seven are where the file has no other date in 2021
+
+52 of 52 mutations noticed
+
+21 of 166 tests turned red under at least one mutation; 145 under none:
+   test-pk_records_pcr_long.R: a date is YYYY-MM-DD, missing where it is missing, and one to a PCR
+   test-pk_records_pcr_long.R: a file whose columns or species are not named rightly is refused, saying why
+   test-pk_records_pcr_long.R: a PCR listed with no result was not run, and has no row
+   test-pk_records_pcr_long.R: a site left with no PCR is said, and a file with none is refused
+   test-pk_records_pcr_long.R: a species not assayed is unknown in a history, and one that was is not
+   test-pk_records_pcr_long.R: a value the table cannot hold is refused, with an example and its row
+   test-pk_records_pcr_long.R: a workbook reads as the same rows of a CSV do, whatever its cells hold
+   test-pk_records_pcr_long.R: a workbook reads the same whatever the session's decimal mark, and names its columns as it does
+   test-pk_records_pcr_long.R: an .xls workbook is read, each cell as what it is
+   test-pk_records_pcr_long.R: columns beyond the table's are kept by PCR, and are missing on a row that is no PCR
+   test-pk_records_pcr_long.R: ids are kept as the file writes them, trimmed of surrounding space alone
+   test-pk_records_pcr_long.R: one row per PCR becomes one row per PCR and species, every column mapped
+   test-pk_records_pcr_long.R: one site spelled in Latin-1 and in UTF-8 is one site, in any locale
+   test-pk_records_pcr_long.R: one species may be given by name, for a file with no column of them
+   test-pk_records_pcr_long.R: species in wells of their own are refused, and labels shared in part are said
+   test-pk_records_pcr_long.R: without readxl a workbook is refused, and says how to install it
+   test-pk_records_wi.R: a blank line in the middle of a file, which read.csv skips, stops the read
+   test-pk_records_wi.R: a blank picture of a deployment the bundle lacks is listed, under its label
+   test-pk_records_wi.R: a bundle whose files end without a newline reads as one whose files have it
+   test-pk_records_wi.R: a bundle with no deployments stops with a message that says so
+   test-pk_records_wi.R: a bundle with no images reads with an offset, its deployments moved
+   test-pk_records_wi.R: a bundle with no images, or only blanks, keeps a no-taxon row for each deployment
+   test-pk_records_wi.R: a camera whose clock reset is put back by the true time of one picture
+   test-pk_records_wi.R: a column the reader does not know is reported, not stopped on
+   test-pk_records_wi.R: a count that is not a whole number written in digits stops the read
+   test-pk_records_wi.R: a deployment a fix drops may be named in the offsets, or left out
+   test-pk_records_wi.R: a deployment may have several runs, in any order, and so may several deployments
+   test-pk_records_wi.R: a deployment whose every detection is dropped keeps its no-taxon row
+   test-pk_records_wi.R: a deployment with no place name is its own site, named by its deployment
+   test-pk_records_wi.R: a detection on a deployment's first or last second is in it
+   test-pk_records_wi.R: a dropped row that names nothing, or that only the model named, says so
+   test-pk_records_wi.R: a dropped row's time is moved to UTC as the table's is, and its gap is not
+   test-pk_records_wi.R: a file that does not read cleanly as a CSV stops the read
+   test-pk_records_wi.R: a file that is not UTF-8 text stops the read with a message that says so
+   test-pk_records_wi.R: a file whose lines end in a carriage return alone stops with a message that says so
+   test-pk_records_wi.R: a filled is_blank that is not 0 or 1 stops, whatever as.integer() makes of it
+   test-pk_records_wi.R: a fix with an empty to clears the value, as an empty field in the bundle does
+   test-pk_records_wi.R: a fixes data frame read by base read.csv(), with text of unknown encoding, reads
+   test-pk_records_wi.R: a fixes file holds the window columns, or none of them, and an empty cell is open
+   test-pk_records_wi.R: a fuzzed flag not recorded is reported, and the checks still run
+   test-pk_records_wi.R: a header that repeats a column stops the read
+   test-pk_records_wi.R: a label or place name of spaces alone is no name
+   test-pk_records_wi.R: a label with no class the reader has not seen is a taxon under its name, and reported
+   test-pk_records_wi.R: a line cut short stops the read
+   test-pk_records_wi.R: a named place with no coordinates is reported, and the spacing reads the others
+   test-pk_records_wi.R: a no-break space is trimmed as a space is
+   test-pk_records_wi.R: a NUL byte stops the read with a message that says so
+   test-pk_records_wi.R: a picture put back in its deployment is a record, and leaves the dropped table
+   test-pk_records_wi.R: a picture with no time is left alone by a shift of its deployment
+   test-pk_records_wi.R: a picture with no time leaves with the run
+   test-pk_records_wi.R: a read that drops nothing returns the table with its columns and no rows
+   test-pk_records_wi.R: a record with a field more or less than the header stops the read
+   test-pk_records_wi.R: a row dropped for two reasons is listed once, under the first
+   test-pk_records_wi.R: a run is left out before a clock is moved, on the times the camera wrote
+   test-pk_records_wi.R: a run is left out the same from a fixes file, and with the cameras' offset
+   test-pk_records_wi.R: a run leaves the pictures of another series, and those with no name
+   test-pk_records_wi.R: a run of pictures left out of a deployment reads as a bundle that never held it
+   test-pk_records_wi.R: a run that does not fit the deployment stops the read
+   test-pk_records_wi.R: a run whose names do not follow its pictures' times stops the read
+   test-pk_records_wi.R: a run's file names given as numbers stop the read, and from a file they are text
+   test-pk_records_wi.R: a shift and the cameras' offset each move a picture once
+   test-pk_records_wi.R: a shift is held to the deployment's dates as the other fixes leave them
+   test-pk_records_wi.R: a shift that does not fit the bundle stops the read
+   test-pk_records_wi.R: a split image table reads as the same bundle joined
+   test-pk_records_wi.R: a stray quote stops the read wherever it sits, and two of them cannot pair
+   test-pk_records_wi.R: a window moves its own pictures, both ends included, and no other
+   test-pk_records_wi.R: an end written at midnight is a date; a real time is kept
+   test-pk_records_wi.R: an hour past 23 does not parse
+   test-pk_records_wi.R: an image id of spaces, or the text NA, is no id
+   test-pk_records_wi.R: an image is its file where the bundle leaves its id empty
+   test-pk_records_wi.R: an image that names nothing is dropped and counted, never a detection with no taxon
+   test-pk_records_wi.R: an offset a deployment moves each deployment by its own, in whatever order given
+   test-pk_records_wi.R: an offset of 0 changes nothing but the column and the offset's checks
+   test-pk_records_wi.R: an offset that cannot be the cameras' stops the read
+   test-pk_records_wi.R: arguments are checked
+   test-pk_records_wi.R: both ends of a run are in it, and the pictures beside it are left
+   test-pk_records_wi.R: degrees-minutes-seconds resolutions are recognised from the text
+   test-pk_records_wi.R: detections only the model identified are kept, or left out before the merge
+   test-pk_records_wi.R: dropped rows are in the deployments' order, then by time, and are not merged
+   test-pk_records_wi.R: each deployment says what it detected, once a second, and nothing more
+   test-pk_records_wi.R: every check but the offset's is the same with an offset and without
+   test-pk_records_wi.R: every image of a deployment the bundle lacks is counted, blank or not
+   test-pk_records_wi.R: every test of white space alone counts a no-break space as white space
+   test-pk_records_wi.R: fixes change the deployments, drop what they name, and stop on a bundle that moved
+   test-pk_records_wi.R: flags are read in either case
+   test-pk_records_wi.R: is_blank follows the label, and a filled one must agree
+   test-pk_records_wi.R: names are in the order of their numbers, not of their text
+   test-pk_records_wi.R: names are trimmed, and a genus initial is removed and counted
+   test-pk_records_wi.R: one offset moves start, end and time to UTC, and leaves effort, count and the order
+   test-pk_records_wi.R: pictures filed under two deployments are found, and the fix clears them
+   test-pk_records_wi.R: pictures that are not one picture filed twice make no pair
+   test-pk_records_wi.R: the check of shared pictures reads a bundle with no pictures, and one with no times
+   test-pk_records_wi.R: the checks are a table of rows, one verdict each, and none stops the read
+   test-pk_records_wi.R: the coordinate checks find places that move, share a point or sit close
+   test-pk_records_wi.R: the count of one second: summed within an image, the largest across images
+   test-pk_records_wi.R: the deployments carry the bundle's event name
+   test-pk_records_wi.R: the deployments carry the offset and agree with the table
+   test-pk_records_wi.R: the deployments come back beside the records, with their place and camera
+   test-pk_records_wi.R: the effort checks find overlaps, handovers, one-date deployments and silent cameras
+   test-pk_records_wi.R: the end at midnight, the last second and the drops are decided on the camera's clock
+   test-pk_records_wi.R: the equipment and identification checks count what the bundle says
+   test-pk_records_wi.R: the example bundle reads into a detection-record table
+   test-pk_records_wi.R: the example bundle with its cameras' offset gives the first deer at 06:41 UTC, near its sun
+   test-pk_records_wi.R: the example bundle's dropped rows are its counts
+   test-pk_records_wi.R: the fixes file is read as the bundle is, and a stray quote in it stops
+   test-pk_records_wi.R: the image text is read as written: quotes, a literal NA, spaces
+   test-pk_records_wi.R: the offset's checks say whether one was given and whether it fits the longitude
+   test-pk_records_wi.R: the pictures are compared by the times the camera wrote, whatever a clock's fix moves
+   test-pk_records_wi.R: the pictures of a deployment a fix drops leave with it, and are not listed
+   test-pk_records_wi.R: the pictures of a run are not listed as dropped, one outside the dates too
+   test-pk_records_wi.R: the read stops where the table it would return would be wrong
+   test-pk_records_wi.R: the table is a detection-record table, in the table's columns and the cameras' offset
+   test-pk_records_wi.R: the time checks count rows outside their deployment's dates and times
+   test-pk_records_wi.R: three deployments that hold one picture are three pairs
+   test-pk_records_wi.R: two windows of one deployment are matched on the times as written, before any is moved
+   test-pk_records_wi.R: what has no place in a deployment is dropped, and counted
+   test-pk_records_wi.R: what the read dropped comes back beside the checks, each row with its reason
+   test-pk_records_wi.R: who identified it not recorded is not the model alone
+   test-recovery-bundle.R: the code digest moves with the code and with nothing else
+   test-recovery-bundle.R: the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer
+   test-recovery-bundle.R: the form and the range in the samples bundle are their rules' answers, and the package's rule is them
+   test-recovery-bundle.R: the interval bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the interval bundle's choice is of its own table, and the package's interval is that choice
+   test-recovery-bundle.R: the multiscale bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the multiscale bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the occupancy bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the overlap bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the overlap bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the range bundle was built from the richness estimate and its script as they are now
+   test-recovery-bundle.R: the range bundle's choice is of its own rows, and the package's rule is that choice
+   test-recovery-bundle.R: the removal bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the removal bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the removal goodness-of-fit bundle was built from the model and its script as they are now
+   test-recovery-bundle.R: the removal goodness-of-fit bundle's choice is of its own rows, and the package's statistic is it
+   test-recovery-bundle.R: the richness bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the richness bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the samples bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the shared-water bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the shared-water bundle's kinds are its facts', and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the smoothing bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the smoothing bundle's choice is of its own rows, and the package's smoothing and floor are that choice
+   test-recovery-bundle.R: the units bundle is of the two designs that visit sites again, and says what the article says
+   test-recovery-bundle.R: the units bundle was built from the richness estimate and its script as they are now
+finished 2027-01-02T18:47:43Z

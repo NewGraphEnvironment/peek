@@ -24,4 +24,5 @@
   and says every later rule in it. Round 5 was the enumeration: 333 sentences (319 listed by script from the diff,
   14 strings added by hand), 2 false, both comments; fixed, with three tests and three mutation rows added
 - The whole suite again after round 3's fixes: 774 tests, 0 failed, 4 skipped
-
+- Phase 4: at `d43baf5`, 52 of 52 mutation rows noticed and no difference against the published file; both logs
+  committed

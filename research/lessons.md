@@ -165,6 +165,10 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
   `...125` both as `...124`, so a fix took out the wrong picture with no message, and leading zeros
   are lost. A column with nothing in it reads as logical `NA`: take it as empty, not a number.
   (#162, 2026-12-29)
+- **Define the set a reader's help keeps naming, once, and write every later rule in that term.** "The
+  hours", "a season" and "the file" were each false just outside the intended case (an hour with nothing
+  counted, a date left out) through four review rounds of the weir's reader, until "a counted hour" had a
+  definition. (#193, 2027-01-02)
 
 ## The references and the reads against the two books
 
