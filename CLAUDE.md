@@ -84,8 +84,8 @@ first user is the private learning repo it was split from.
 - `research/README.md` indexes what is settled: the boundary, and the survey of every package
   peek could build on (`research/dependencies.md`, re-measured with
   `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
-  `research/recovery.md` holds what each model is measured to do on simulated surveys, and
-  where it fails. `research/records.md` holds the detection-record table.
+  `research/recovery.md` indexes what each model is measured to do on simulated surveys, and
+  where it fails, a file a model. `research/records.md` holds the detection-record table.
 
 ## Working Conventions
 
@@ -164,7 +164,7 @@ one pull request per model, so the pattern is read on one model before it is cop
   what a fit returns at 0 or 1 is where its search stopped. With covariates the check also
   reads every fitted value (`boundary_fitted`), and `predict()` holds each value it returns to
   that row's rule (`fitted_ratio()` in `R/utils.R`), so a stuck value has no interval and the
-  rest keep theirs. The rule, what it catches and what it misses are in `research/recovery.md`.
+  rest keep theirs. The rule, what it catches and what it misses are in `research/recovery_occupancy.md`.
 - **Fits take plain arrays and simulations return them**, with the truth as an attribute.
 - **Diagnostics come back with every fit.** A failed check is a row, never an error, and a
   check not run is a row that says so. A model supplies its own sample check
@@ -197,12 +197,12 @@ one pull request per model, so the pattern is read on one model before it is cop
 - **Tests are shown red, and the script counts which were not** (`data-raw/recovery_mutate.R`:
   a row restores one defect and names the tests that must notice it; the run ends by listing
   the tests no row turned red). Add a row with a test, and read that list: a test stays on it
-  only for a reason `research/recovery.md` gives. Run it after the logged run's bundle is
+  only for a reason `research/recovery_guards.md` gives. Run it after the logged run's bundle is
   committed: it first runs the whole suite at HEAD and stops unless every test passes, the
   bundle's included (peek#21). Its rows run side by side, `--workers=N` at once (4 by default,
   peek#63): at 537 rows the whole table took 2 hours 10 minutes that way on the M4 Max, against
   4 hours 29 minutes one after another, since its rows ran about 1.8 times slower side by side
-  (`research/recovery.md`, "Richness and coverage"). A guard that is not a test of `R/` (an
+  (`research/recovery_guards.md`, "Rows side by side"). A guard that is not a test of `R/` (an
   article's `stopifnot()`, a script's refusal) is shown red by hand when it
   is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
@@ -211,7 +211,7 @@ one pull request per model, so the pattern is read on one model before it is cop
   from the source tree; and a short run of the standard designs, which also runs under
   `R CMD check` and sees less. Re-run the script after any change to those files, and add a
   new file under `R/` to a model's sources. **Rebuild on the machine the bundle names**
-  (`built$machine`, the table at the head of a model's section of `research/recovery.md`,
+  (`built$machine`, the table of the logged run in a model's `research/recovery_<model>.md`,
   peek#35): `split`'s fits have no optimum, so its third decimals are the machine's, and a
   change there with the machine changed is not a change in the code. How a run is made on
   that machine from another is in #35's and #21's archives (`progress.md`): a fresh clone
@@ -275,7 +275,7 @@ one pull request per model, so the pattern is read on one model before it is cop
   `poly()`, `scale()`.
 - **A wrapped package is checked, not trusted.** `unmarked::occu()` from its default start
   stops at psi = 1 on about 1 survey in 20 of one camera design, so the fit is run from two
-  starts (`research/recovery.md`).
+  starts (`research/recovery_search.md`).
 
 **Read against two books before it is copied** (peek#18): `research/bayesian_alignment.md`
 holds every choice in this pattern against *Statistical Rethinking* and *Bayesian Data
@@ -299,8 +299,8 @@ line moved, and the next branch found the check failing on `main`.
 
 **How to apply:** start a model from occupancy's files, in this order: tests, simulator, fit,
 its diagnostic methods, its designs, its recovery test, its mutation rows, the logged run, its
-section of `research/recovery.md`, its article. The four model issues share
-`data-raw/recovery_mutate.R`, `research/recovery.md`, `_pkgdown.yml`, `DESCRIPTION` and
+`research/recovery_<model>.md` and that file's row in `research/recovery.md`, its article. The
+model issues share `data-raw/recovery_mutate.R`, `research/recovery.md`, `_pkgdown.yml`, `DESCRIPTION` and
 `NEWS.md`, so run them one after another, or merge `main` in before the pull request.
 That is the order things are written. Run the logged run before the mutation table: the
 table first runs the whole suite and stops on a failure, and the bundle tests fail after any

@@ -6,7 +6,7 @@ rows it said should change, which #93 changed, #96 and #97 are the questions thi
 #96 measured by #93 and #105 what it filed, #99 is what its review found in a sentence of the
 article, and #38 is open beside them ·
 **Produced by:** the code at this file's commit, read line by line; the logged run behind
-`research/recovery.md`'s section on this model; each passage found by a search of the two
+`research/recovery_removal.md`; each passage found by a search of the two
 books' text by page (`cred::crd_pdf_ext_txt()` on each PDF) and then read on its printed page;
 every quote, page and row held by `data-raw/bayesian_alignment_check.R`, and each number
 written to three or more decimals outside a code span held to a cell of the recovery CSVs or
@@ -19,7 +19,7 @@ The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking
 al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
 carries its citekey, the form the check reads. A principle the pattern file quotes is cited
 here by its page and not quoted again. A measured number is from removal's rows of
-`research/recovery*.csv`, the logged run of `research/recovery.md`, unless its sentence says
+`research/recovery*.csv`, the logged run of `research/recovery_removal.md`, unless its sentence says
 where else it is from.
 
 ## In brief
@@ -241,7 +241,7 @@ page; `differs by design` names where the decision is recorded.
 | `likelihood_no_prior` | `R/pk_fit_removal.R:188` | Maximum likelihood with no penalty: the mode under a flat prior (Rethinking ch. 2, p. 44). Where the catch did not fall that maximum is at a p of 0, and the number returned is where the search stopped (BDA3 ch. 16, p. 412). The tests compare the fit with an estimator that weighs the likelihood by a prior on p, Carle and Strub's in FSA, and fit nothing with it. Decided for peek: owner, 2026-11-16, #18. | differs by design |
 | `likelihood_conditional` | `R/pk_fit_removal.R:164` | The likelihood is of each site's catches given its total catch: a fish caught is caught on a given pass with a probability that depends on p and the number of passes alone. So the fish at a site, a parameter for every site, are not in it, where the book averages over a parameter the question does not ask about (BDA3 ch. 3, p. 63) and warns that one parameter a unit is not estimated consistently (BDA3 ch. 4, p. 89). Decided by question after the prototype with a parameter a site measured p high: owner, 2026-11-21, #12. | differs by design |
 | `log_scale` | `R/pk_fit_removal.R:163` | The logs of p, of its complement and of the chance of being caught on some pass are each taken from the logit directly, so a p near 0 or 1 stays finite (BDA3 ch. 10, p. 261). | aligned |
-| `one_start` | `R/pk_fit_removal.R:194` | One parameter, searched over the logit of p from -20 to 20 by `stats::optimize()`, which takes an interval and no start, to a tolerance of `1e-10`; its one answer is kept. The likelihood has at most one maximum, so the case the book runs several starts for does not arise (BDA3 ch. 13, p. 311), and any numerical method is the book's (BDA3 ch. 13, p. 312). The bounds are the fit's own. `research/recovery.md` has what a search by gradient from one start did on the floor design. | aligned |
+| `one_start` | `R/pk_fit_removal.R:194` | One parameter, searched over the logit of p from -20 to 20 by `stats::optimize()`, which takes an interval and no start, to a tolerance of `1e-10`; its one answer is kept. The likelihood has at most one maximum, so the case the book runs several starts for does not arise (BDA3 ch. 13, p. 311), and any numerical method is the book's (BDA3 ch. 13, p. 312). The bounds are the fit's own. `research/recovery_removal.md` has what a search by gradient from one start did on the floor design. | aligned |
 | `hessian_from_score` | `R/pk_fit_removal.R:196` | The curvature at the estimate is `stats::optimHess()`'s, differenced from a score that is written out, and the variance of the logit of p is its inverse where it is finite and positive; otherwise the fit has no standard error. Derivatives written out or differenced are both the book's (BDA3 ch. 13, p. 312), and the curvature at the mode is where a standard error comes from (BDA3 ch. 4, p. 84). | aligned |
 | `optimiser_not_run` | `R/pk_fit_removal.R:245` | `stats::optimize()` returns no convergence code, so the fit names the `optimiser` check as one it cannot answer, with that reason, and the row is not run: a check not run is a row that says so, by peek's own rule, and neither book treats a convergence code (the pattern's row `optimiser_code`). The search's warnings are kept and follow the reason in the row's note. Until #95 the fit wrote a code of 0 and the row passed on every fit, where on 0.130 of the two-pass design's the catch did not fall and the likelihood has no maximum inside the interval searched. | outside the books |
 | `abundance_from_p` | `R/pk_fit_removal.R:209` | Abundance at a site is its total catch over the chance that a fish is caught on some pass: the catch plus the fish missed. A quantity of the units in hand, computed in a second step from the fitted parameter (BDA3 ch. 8, p. 201), and the more robust of the two kinds where most of what could be observed was (BDA3 ch. 8, p. 202). | aligned |
@@ -297,7 +297,7 @@ the catch read before the passes).
   listed was read for this file, the ones the pattern file also cites among them.
 - Statements about the code hold at this file's commit.
 - The papers the help page cites for the model were not read for this file: what it says of
-  them is what the help page and `research/recovery.md` say.
+  them is what the help page and `research/recovery_removal.md` say.
 - No page of either book matches `removal`, `depletion`, `electrofish`, `catchab` or `closure`,
   searched over the whole text of both in any case, so a removal model is in neither.
 

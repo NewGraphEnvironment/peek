@@ -8,7 +8,7 @@ theta near 1.
   every survey, held to the fit's own, and how often each start ended more than 0.001 ahead, how
   many of the fits kept from the data's start failed no check, and the optimiser's code from zero
   where the data's start was ahead. It writes no bundle: the log is the record, and the counts
-  `research/recovery.md` ("The two starts") and `research/bayesian_alignment_multiscale.md`
+  `research/recovery_search.md` ("Multi-scale occupancy: the two starts") and `research/bayesian_alignment_multiscale.md`
   (`two_starts`) quote are its.
 - **The filename.** `yyyymmdd_i<N>_multiscale_starts_scan.txt`: the UTC date the run started,
   the issue of the branch it ran on (none on the default branch), the script, and what it counts.

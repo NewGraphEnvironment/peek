@@ -3,7 +3,7 @@
 # the rule that makes one standard are in test-recovery-occupancy.R, and the live runner is
 # run_occupancy() in helper-recovery.R. The numbers the hard cases assert are from the first run
 # of them (2026-11-15), each several Monte Carlo standard errors inside what is asserted.
-# research/recovery.md has the 2,000-replicate run.
+# research/recovery_occupancy.md has the 2,000-replicate run.
 #
 # These take about five minutes (276 s run one file after another on an M4 Max, 2026-12-25).
 # They are skipped on CRAN and run everywhere else, CI included.
@@ -169,7 +169,7 @@ test_that("the goodness-of-fit check rejects rarely where the model holds, and h
   # Visits that stop at a site's first detection, with the model true (peek#21). The check
   # gives a simulated survey the data's missing visits, which such a protocol did not fix in
   # advance, so it is not run: no sound survey is told it fails. Run, it rejected 12 of 12
-  # (research/recovery.md).
+  # (research/recovery_occupancy.md).
   expect_identical(vapply(scenarios, function(s) s$stop, logical(1)),
                    c(holds = FALSE, differs = FALSE, differs_strongly = FALSE, closure = FALSE, stops = TRUE))
   expect_identical(scenarios$stops$turnover, 0)

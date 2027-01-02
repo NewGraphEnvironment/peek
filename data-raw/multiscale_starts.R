@@ -1,5 +1,5 @@
 # Where the two starts of a multi-scale fit end apart (peek#89): a seeded scan of surveys with
-# theta near 1, the counts research/recovery.md and the alignment read quote.
+# theta near 1, the counts research/recovery_search.md and the alignment read quote.
 #
 # Usage, from the package root, with the code committed:
 #   Rscript data-raw/multiscale_starts.R 2>&1 |

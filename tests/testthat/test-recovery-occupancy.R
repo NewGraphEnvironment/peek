@@ -1,7 +1,7 @@
 # Does pk_fit_occupancy() recover the values a survey was simulated from? Each design is run
 # live, 1,000 seeded surveys, on every check. The designs and what each must show were fixed in
 # peek#3's plan (Phase 3, under planning/archive/) before these results existed.
-# research/recovery.md has the 2,000-replicate run.
+# research/recovery_occupancy.md has the 2,000-replicate run.
 #
 # This file has the designs' list, the rule and states tests and the standard designs' live
 # runs; test-recovery-occupancy-hard.R has the hard designs and the goodness-of-fit runs, apart

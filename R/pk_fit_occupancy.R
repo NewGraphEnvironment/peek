@@ -570,7 +570,7 @@ occupancy_after_detection <- function(y) {
 # Does the history look like a protocol that stops visiting a site once the species is found
 # there? TRUE when no site was visited after its first detection and at least one site had an
 # occasion left after it. That is a pattern, not the protocol: a survey that planned fewer
-# visits at some sites and has few detections can show it too (research/recovery.md).
+# visits at some sites and has few detections can show it too (research/recovery_occupancy.md).
 occupancy_stopped <- function(y) {
   after <- occupancy_after_detection(y)
   any(after) && !any(after & !is.na(y))

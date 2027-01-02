@@ -1,5 +1,6 @@
-# Rewrite the tables in research/recovery.md from the CSVs data-raw/recovery_run.R wrote, so
-# no number in a table there is typed.
+# Rewrite the tables in the recovery notes (every research/recovery*.md that holds a marker)
+# from the CSVs data-raw/recovery_run.R wrote, so no number in a marked table is typed. Every
+# table is made before any file is written, so a stop leaves every file as it was.
 #
 # Usage, from the package root, after a recovery run:
 #   Rscript data-raw/recovery_tables.R
@@ -7,7 +8,8 @@
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
 # <which> is built, list, designs, flags, gof, starts, states, penalised, penalised_boundary,
 # penalised_bootstrap, sensitivity, smoothing, interval, range or range_theirs. A marker for a
-# model with no rows stops the script. `built` is
+# model with no rows stops the script, and so does one that stands in two places, a table with
+# no end marker, and no marker at all. `built` is
 # the one table not read from a CSV: it is the commit, date and machine of the logged run, as the model's bundle records
 # them. A bundle that does not name its machine stops the script, and so does one that is not
 # of the run the six CSVs of the logged run are of (peek#35). The flags table
@@ -22,8 +24,17 @@
 # recovery_range_theirs.csv, written by data-raw/richness_range.R (peek#14), held the same way.
 # The prose is not rewritten: read it against the tables after a new run.
 
-path <- file.path("research", "recovery.md")
-doc <- readLines(path)
+marker <- "^<!-- table: [a-z_]+ [a-z_]+ -->$"
+paths <- list.files("research", pattern = "^recovery.*[.]md$", full.names = TRUE)
+docs <- lapply(stats::setNames(paths, paths), readLines)
+docs <- docs[vapply(docs, function(doc) any(grepl(marker, doc)), logical(1))]
+if (!length(docs)) stop("no table marker in research/recovery*.md")
+marked <- unlist(lapply(docs, function(doc) grep(marker, doc, value = TRUE)), use.names = FALSE)
+if (anyDuplicated(marked)) {
+  twice <- marked[duplicated(marked)][1]
+  held <- names(docs)[vapply(docs, function(doc) twice %in% doc, logical(1))]
+  stop(twice, " stands in two places: ", paste(held, collapse = " and "))
+}
 # an empty field is a value a row does not have, in a column of text as in one of numbers
 csv <- function(name) {
   utils::read.csv(
@@ -364,21 +375,27 @@ tables <- list(
   }
 )
 
-starts_at <- grep("^<!-- table: [a-z_]+ [a-z_]+ -->$", doc)
-if (!length(starts_at)) stop("no table marker in ", path)
-out <- character()
-at <- 1
-for (i in starts_at) {
-  end <- which(doc == "<!-- end table -->")
-  end <- end[end > i][1]
-  if (is.na(end)) stop("the table at line ", i, " has no end marker")
-  parts <- strsplit(sub("^<!-- table: (.*) -->$", "\\1", doc[i]), " ")[[1]]
-  if (!parts[2] %in% names(tables)) stop("unknown table '", parts[2], "' at line ", i)
-  x <- tables[[parts[2]]](parts[1])
-  if (!nrow(x)) stop("no rows for ", doc[i])
-  out <- c(out, doc[at:i], md_table(x))
-  at <- end
+rewrite <- function(path, doc) {
+  starts_at <- grep(marker, doc)
+  out <- character()
+  at <- 1
+  for (i in starts_at) {
+    end <- which(doc == "<!-- end table -->")
+    end <- end[end > i][1]
+    # an end marker past the next table's start is that table's, not this one's
+    if (is.na(end) || any(starts_at > i & starts_at < end)) {
+      stop("the table at line ", i, " of ", path, " has no end marker")
+    }
+    parts <- strsplit(sub("^<!-- table: (.*) -->$", "\\1", doc[i]), " ")[[1]]
+    if (!parts[2] %in% names(tables)) stop("unknown table '", parts[2], "' at line ", i, " of ", path)
+    x <- tables[[parts[2]]](parts[1])
+    if (!nrow(x)) stop("no rows for ", doc[i])
+    out <- c(out, doc[at:i], md_table(x))
+    at <- end
+  }
+  c(out, doc[at:length(doc)])
 }
-out <- c(out, doc[at:length(doc)])
-writeLines(out, path)
-cat("rewrote", length(starts_at), "tables in", path, "\n")
+
+rewritten <- Map(rewrite, names(docs), docs)
+for (path in names(rewritten)) writeLines(rewritten[[path]], path)
+cat("rewrote", length(marked), "tables in", length(rewritten), "files\n")

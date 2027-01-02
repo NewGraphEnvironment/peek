@@ -1,0 +1,283 @@
+# old section	block starts	status	new file	new heading	note
+What was decided/What was decided	A model is in peek once	kept	research/recovery.md	What was decided	
+What was decided/What was decided	Single-season occupancy, fitted by `unmarked::occu()` behind	condensed	research/recovery.md	What was decided	
+How a model is measured/How a model is measured	**A design** is a kind of	kept	research/recovery.md	How a model is measured	
+How a model is measured/How a model is measured	**Standard or hard is a rule	condensed	research/recovery.md	How a model is measured	
+How a model is measured/How a model is measured	**Live, on every check:** `tests/testthat/test-recovery-<model>.R` (and	kept	research/recovery.md	How a model is measured	
+How a model is measured/How a model is measured	**Logged:** `data-raw/recovery_run.R` runs 2,000 of each	condensed	research/recovery.md	How a model is measured	
+How a model is measured/How a model is measured	**Who is counted.** Every fit returned	condensed	research/recovery.md	How a model is measured	
+How a model is measured/How a model is measured	**A count, and an estimate with	kept	research/recovery.md	How a model is measured	
+How a model is measured/How a model is measured	**What the tests cannot see.** At	kept	research/recovery.md	How a model is measured	
+Occupancy/Occupancy	The logged run every table in	condensed	research/recovery_occupancy.md	Single-season occupancy on simulated surveys	
+Occupancy/Occupancy	The machine is in it because	condensed	research/recovery_occupancy.md	Single-season occupancy on simulated surveys	
+Occupancy/Occupancy	What each design is, from the	kept	research/recovery_occupancy.md	Single-season occupancy on simulated surveys	
+Occupancy/Occupancy	A design is hard when it	condensed	research/recovery_occupancy.md	Single-season occupancy on simulated surveys	
+Occupancy/Inside the range	Every quantity on every standard design	kept	research/recovery_occupancy.md	Inside the range	
+Occupancy/Outside it	**`low_p`.** Occupancy is biased +0.122 over	condensed	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	**`small` and `rare`.** Occupancy is biased	kept	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	**`closure`.** The estimate is neither of	kept	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	**`falling_p`.** One p fitted to passes	kept	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	**`split`.** Occupancy fitted against a covariate	condensed	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	**This is the one design whose	condensed	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	Fitted on both and compared fit	condensed	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	So the difference cannot be removed	condensed	research/recovery_occupancy.md	Outside it	
+Occupancy/Outside it	Which checks failed, where any did,	kept	research/recovery_occupancy.md	Outside it	
+Occupancy/The boundary, and what a fit reports there	Decided at #19's gate (owner, 2026-11-16).	condensed	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	**An estimate the boundary check flags	condensed	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	**With covariates the check reads every	kept	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	**A failed `boundary_fitted` row takes the	kept	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	The rule was the second tried.	condensed	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	So the rule kept flags 649	kept	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	**It misses a runaway level in	kept	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	**It flags a steep real slope	kept	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	**It flags a sound steep effect	kept	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The boundary, and what a fit reports there	**Produced by** three probes run for	kept	research/recovery_occupancy.md	The boundary, and what a fit reports there	
+Occupancy/The state of a site with no detection	A fit carries, at `fit$states$site`, the	kept	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**The rule**, fixed in #20's plan	kept	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**Every standard design meets it.** `long_weak`	condensed	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**Where occupancy runs high, so does	kept	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**`closure`.** The formula at the simulated	kept	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**`split`.** The value is right, almost	kept	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**Calibration adds a check, not a	condensed	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**Which sites lose their interval.** A	condensed	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**The interval was chosen on a	condensed	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/The state of a site with no detection	**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, first logged	condensed	research/recovery_occupancy.md	The state of a site with no detection	
+Occupancy/Goodness of fit	The check is the parametric bootstrap	kept	research/recovery_occupancy.md	Goodness of fit	
+Occupancy/Goodness of fit	Where the model holds, the check	kept	research/recovery_occupancy.md	Goodness of fit	
+Occupancy/Goodness of fit	**Visits that stop at a detection	condensed	research/recovery_occupancy.md	Goodness of fit	
+Occupancy/Goodness of fit	The rule that decides it reads	condensed	research/recovery_occupancy.md	Goodness of fit	
+Occupancy/Goodness of fit	**Produced by** the probes in #21's	kept	research/recovery_occupancy.md	Goodness of fit	
+Occupancy/The default start	The plan review's probe found that	condensed	research/recovery_search.md	Occupancy: the default start	
+Occupancy/The default start	`pk_fit_occupancy()` therefore fits twice, from the	condensed	research/recovery_search.md	Occupancy: the default start	
+Occupancy/The default start	unmarked 1.5.2 was the version on	kept	research/recovery_search.md	Occupancy: the default start	
+Occupancy/The search on each design's form	Until #85 `pk_fit_occupancy()` handed unmarked the	condensed	research/recovery_search.md	Occupancy: the search on each design's form	
+Occupancy/The search on each design's form	At unmarked's default stopping rule the	condensed	research/recovery_search.md	Occupancy: the search on each design's form	
+Occupancy/The search on each design's form	`x + I(x^2)` is never more	kept	research/recovery_search.md	Occupancy: the search on each design's form	
+Occupancy/The search on each design's form	it fails a check in 16	condensed	research/recovery_search.md	Occupancy: the search on each design's form	
+Occupancy/The search on each design's form	`predict()` from the two formulas agrees	kept	research/recovery_search.md	Occupancy: the search on each design's form	
+Occupancy/The search on each design's form	The logged run moved only the	condensed	research/recovery_search.md	Occupancy: the search on each design's form	
+Occupancy/The search on each design's form	Four kinds of formula are searched	condensed	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Occupancy/Each guard shown red	`data-raw/recovery_mutate.R` restores one defect at a	condensed	research/recovery_guards.md	Rows side by side	
+Occupancy/Each guard shown red	#2 added 101 rows for the	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::101 rows of peek#2
+Occupancy/Each guard shown red	#20 added 29 rows for the	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::27 of peek#20's 29 rows
+Occupancy/Each guard shown red	#35 added 4 rows for the	condensed	research/recovery_guards.md	What no row reaches	
+Occupancy/Each guard shown red	#21 added six rows for a	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::six rows of peek#21
+Occupancy/Each guard shown red	With `main` merged into #21's branch	condensed	research/recovery_guards.md	What no row reaches	
+Occupancy/Each guard shown red	#11 added 97 rows: 91 for	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::97 rows of peek#11
+Occupancy/Each guard shown red	The rows were first run by	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::found one unnoticed (`ms-state-inputs-own`)
+Occupancy/Each guard shown red	**All of them together.** #35 and	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::five rows for the multi-scale check
+Occupancy/Each guard shown red	Six of #2's rows restore a	condensed	research/recovery_guards.md	How to read a row	
+Occupancy/Each guard shown red	What it reaches is a defect	condensed	research/recovery_guards.md	How to read a row	
+Occupancy/Each guard shown red	Six review rounds went over this	condensed	research/recovery_guards.md	A guard is not finished until it has been seen red	
+Occupancy/Each guard shown red	**A guard is not finished until	condensed	research/recovery_guards.md	A guard is not finished until it has been seen red	
+Occupancy/Each guard shown red	**One design, not two.** `pk_fit_occupancy()` used	cut	research/recovery_guards.md	Occupancy: each guard shown red	CLAUDE.md::**One design.**
+Occupancy/A penalised fit	peek fits by maximum likelihood on	condensed	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**The penalty.** It is a Normal(0,	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**The three scales,** fixed before any	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**The interval** is the normal approximation	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**A fit flagged at a boundary	condensed	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**On `covariates`, `split` and `falling_p_by_pass` the	condensed	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**Two designs were added for this.**	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**Checked first.** At a penalty of	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	The share of fits each fit	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	What it shows:	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**Inside the range, every design stays	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**The boundary check stops firing.** At	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**On the three low-detection designs, every	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	No penalty brings all three within	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**Where the model is wrong, it	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**One hard design comes inside the	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	So at low detection a penalty	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	Two limits on the reading:	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	On `covariates`, `split` and `falling_p_by_pass` the	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	occuPEN's penalty is the occupancy literature's,	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	If a penalty were ever adopted,	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	every fit would move, so an	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	the tests that hold the fit	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	every standard design would have to	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/A penalised fit	**Decided (owner, 2026-11-16): peek stays maximum	kept	research/recovery_penalised.md	A penalised fit on simulated surveys	
+Occupancy/The bootstrap interval	Measured for #31: the same penalised	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	**Both of the package's starts are	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	**A resample is refitted from the	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	**The package reads the interval through	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	**A covariance `solve()` cannot invert drops	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	What it shows:	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	**On the standard designs the two	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	**On the low-detection designs the bootstrap	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	**Where the Hessian's interval covers less	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/The bootstrap interval	So the bootstrap gives a penalised	kept	research/recovery_penalised.md	The bootstrap interval	
+Occupancy/How far a weak penalty moves one survey	Measured for #33. The design means	kept	research/recovery_penalised.md	How far a weak penalty moves one survey	
+Occupancy/How far a weak penalty moves one survey	The rule was fixed at #70's	kept	research/recovery_penalised.md	How far a weak penalty moves one survey	
+Occupancy/How far a weak penalty moves one survey	What it shows:	kept	research/recovery_penalised.md	How far a weak penalty moves one survey	
+Occupancy/How far a weak penalty moves one survey	**The check adds signal, by the	kept	research/recovery_penalised.md	How far a weak penalty moves one survey	
+Occupancy/How far a weak penalty moves one survey	**On the low-detection designs a move	kept	research/recovery_penalised.md	How far a weak penalty moves one survey	
+Occupancy/How far a weak penalty moves one survey	**Where the model is wrong it	kept	research/recovery_penalised.md	How far a weak penalty moves one survey	
+Occupancy/How far a weak penalty moves one survey	Building it, a diagnostics row every	kept	research/recovery_penalised.md	How far a weak penalty moves one survey	
+Multi-scale occupancy/Multi-scale occupancy	`pk_fit_multiscale()` (#11) is for a survey	kept	research/recovery_multiscale.md	Multi-scale occupancy on simulated surveys	
+Multi-scale occupancy/Multi-scale occupancy	Decided at #11's gate (owner, 2026-11-18):	kept	research/recovery_multiscale.md	Multi-scale occupancy on simulated surveys	
+Multi-scale occupancy/The likelihood, and what it is held to	`goccu()` of unmarked 1.5.2 sums over	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	It is held three ways in	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	**A loop over sites and samples**,	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	**`goccu()` 1.5.2 at 8 samples**, on	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	**A test at 23 samples that	condensed	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	The code-check reviewers also held the	condensed	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	Fit time, on surveys of 39	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The likelihood, and what it is held to	Where both ran, the coefficients agreed	kept	research/recovery_multiscale.md	The likelihood, and what it is held to	
+Multi-scale occupancy/The designs, and the rule	The rule for a standard design	kept	research/recovery_multiscale.md	The designs, and the rule	
+Multi-scale occupancy/The designs, and the rule	#11's plan wrote it before any	condensed	research/recovery_multiscale.md	The designs, and the rule	
+Multi-scale occupancy/The designs, and the rule	The logged run every table in	condensed	research/recovery_multiscale.md	The designs, and the rule	
+Multi-scale occupancy/The designs, and the rule	The checks a fit failed, by	kept	research/recovery_multiscale.md	The designs, and the rule	
+Multi-scale occupancy/Inside the range	Every quantity on every standard design	kept	research/recovery_multiscale.md	Inside the range	
+Multi-scale occupancy/Inside the range	`stop_after_positive` runs a sample's replicates only	condensed	research/recovery_multiscale.md	Inside the range	
+Multi-scale occupancy/Outside it	**`long_weak`.** Twelve samples a site with	kept	research/recovery_multiscale.md	Outside it	
+Multi-scale occupancy/Outside it	**`one_sample`.** With one sample a site	kept	research/recovery_multiscale.md	Outside it	
+Multi-scale occupancy/Outside it	**`theta_high`.** theta is flagged at its	kept	research/recovery_multiscale.md	Outside it	
+Multi-scale occupancy/Outside it	**`low_p`.** Three replicates at p 0.15	kept	research/recovery_multiscale.md	Outside it	
+Multi-scale occupancy/The two unseen states	A fit carries the probability that	kept	research/recovery_multiscale.md	The two unseen states	
+Multi-scale occupancy/The two unseen states	Both are held on every design	kept	research/recovery_multiscale.md	The two unseen states	
+Multi-scale occupancy/The two unseen states	Every standard design meets the rule	condensed	research/recovery_multiscale.md	The two unseen states	
+Multi-scale occupancy/The two unseen states	**A state table names its parameters	kept	research/recovery_multiscale.md	The two unseen states	
+Multi-scale occupancy/Goodness of fit	The statistic counts the samples with	kept	research/recovery_multiscale.md	Goodness of fit	
+Multi-scale occupancy/Goodness of fit	**It sees replicates of a sample	kept	research/recovery_multiscale.md	Goodness of fit	
+Multi-scale occupancy/Goodness of fit	**It does not see theta that	condensed	research/recovery_multiscale.md	Goodness of fit	
+Multi-scale occupancy/Goodness of fit	**It is not run on a	condensed	research/recovery_multiscale.md	Goodness of fit	
+Multi-scale occupancy/Goodness of fit	**A rule that stops after a	condensed	research/recovery_multiscale.md	Goodness of fit	
+Multi-scale occupancy/Goodness of fit	**A count the fit expects almost	kept	research/recovery_multiscale.md	Goodness of fit	
+Multi-scale occupancy/Goodness of fit	At the size the tests run	kept	research/recovery_multiscale.md	Goodness of fit	
+Multi-scale occupancy/The two starts	The fit runs from every coefficient	kept	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	On the designs the second start	kept	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	**It matters where theta is near	condensed	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	**It used to matter on an	condensed	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	The fit now searches each design	kept	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	the fit of `x + I(x^2)`	kept	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	the two starts end within 1e-6	kept	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	19 fits fail a check, the	kept	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	`predict()` from the two formulas agrees	kept	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	A design of one column is	condensed	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	Four kinds of formula are still	condensed	research/recovery_search.md	Multi-scale occupancy: the two starts	
+Multi-scale occupancy/The two starts	Occupancy searches on the same form	cut			research/recovery_search.md::multi-scale occupancy searches on (`design_search()`, described in the last section)
+Multi-scale occupancy/The floor on site detection	The rule's floor on site detection	kept	research/recovery_multiscale_rule.md	The floor on site detection	
+Multi-scale occupancy/The floor on site detection	**The rule that chooses the floor**	kept	research/recovery_multiscale_rule.md	The floor on site detection	
+Multi-scale occupancy/The floor on site detection	The grid was measured on 2026-11-25	kept	research/recovery_multiscale_rule.md	The floor on site detection	
+Multi-scale occupancy/The floor on site detection	**Read on three samples a site	kept	research/recovery_multiscale_rule.md	The floor on site detection	
+Multi-scale occupancy/The floor on site detection	**Read on two samples a site	kept	research/recovery_multiscale_rule.md	The floor on site detection	
+Multi-scale occupancy/The floor on site detection	**What the floor costs.** `long_weak` (12	kept	research/recovery_multiscale_rule.md	The floor on site detection	
+Multi-scale occupancy/How much of a survey needs three samples	The rule asks for at least	kept	research/recovery_multiscale_rule.md	How much of a survey needs three samples	
+Multi-scale occupancy/How much of a survey needs three samples	Every cell is inside, so the	kept	research/recovery_multiscale_rule.md	How much of a survey needs three samples	
+Multi-scale occupancy/The range of occupancy	Every design has psi 0.5, and	kept	research/recovery_multiscale_rule.md	The range of occupancy	
+Multi-scale occupancy/The range of occupancy	**So at the floor of 0.93	kept	research/recovery_multiscale_rule.md	The range of occupancy	
+Multi-scale occupancy/The range of occupancy	**Not taken at #92:** the range	kept	research/recovery_multiscale_rule.md	The range of occupancy	
+Multi-scale occupancy/Above 0.5, a floor that rises with occupancy	At #109's gate (owner, 2026-12-02) the	kept	research/recovery_multiscale_rule.md	Above 0.5, a floor that rises with occupancy	
+Multi-scale occupancy/Above 0.5, a floor that rises with occupancy	**So the floor is 0.96 at	kept	research/recovery_multiscale_rule.md	Above 0.5, a floor that rises with occupancy	
+Multi-scale occupancy/Above 0.5, a floor that rises with occupancy	**The expectation it was set to.**	kept	research/recovery_multiscale_rule.md	Above 0.5, a floor that rises with occupancy	
+Multi-scale occupancy/Above 0.5, a floor that rises with occupancy	**Not taken:** a range that widens	kept	research/recovery_multiscale_rule.md	Above 0.5, a floor that rises with occupancy	
+Multi-scale occupancy/Sites that share water	The fit multiplies its likelihood over	kept	research/recovery_multiscale_rule.md	Sites that share water	
+Multi-scale occupancy/Sites that share water	**States that go together.** The lower	kept	research/recovery_multiscale_rule.md	Sites that share water	
+Multi-scale occupancy/Sites that share water	On every design the estimates do	kept	research/recovery_multiscale_rule.md	Sites that share water	
+Multi-scale occupancy/Sites that share water	**DNA carried downstream.** The states are	kept	research/recovery_multiscale_rule.md	Sites that share water	
+Multi-scale occupancy/Sites that share water	Occupancy runs high on every design,	kept	research/recovery_multiscale_rule.md	Sites that share water	
+Multi-scale occupancy/Sites that share water	**No fit in either set failed	kept	research/recovery_multiscale_rule.md	Sites that share water	
+Multi-scale occupancy/What this does not show for multi-scale occupancy	**Occupancy above 0.7, and the floors	kept	research/recovery_multiscale_rule.md	What this does not show	
+Multi-scale occupancy/What this does not show for multi-scale occupancy	**The other corners of the rule.**	kept	research/recovery_multiscale_rule.md	What this does not show	
+Multi-scale occupancy/What this does not show for multi-scale occupancy	**Sites with one sample beside sites	kept	research/recovery_multiscale_rule.md	What this does not show	
+Multi-scale occupancy/What this does not show for multi-scale occupancy	**A first measurement, kept.** `20261120_multiscale_samples_occupancy.txt` and	condensed	research/recovery_multiscale_rule.md	What this does not show	
+Multi-scale occupancy/What this does not show for multi-scale occupancy	**A stuck fitted value for theta	kept	research/recovery_multiscale.md	What this does not show	
+Multi-scale occupancy/What this does not show for multi-scale occupancy	**A species that arrives or leaves	condensed	research/recovery_multiscale.md	What this does not show	
+Removal/Removal	`pk_fit_removal()` (#12) is for catches on	kept	research/recovery_removal.md	Removal on simulated surveys	
+Removal/Removal	Decided at #12's gate (owner, 2026-11-21,	kept	research/recovery_removal.md	Removal on simulated surveys	
+Removal/The likelihood, and what it is held to	The catches of a site given	condensed	research/recovery_removal.md	The likelihood, and what it is held to	
+Removal/The likelihood, and what it is held to	It is held three ways in	kept	research/recovery_removal.md	The likelihood, and what it is held to	
+Removal/The likelihood, and what it is held to	**By hand:** the log-likelihood at the	kept	research/recovery_removal.md	The likelihood, and what it is held to	
+Removal/The likelihood, and what it is held to	**`FSA::removal()` 0.10.1 on one site:** the	kept	research/recovery_removal.md	The likelihood, and what it is held to	
+Removal/The likelihood, and what it is held to	**`unmarked::multinomPois()` 1.5.2 across sites:** p, its	kept	research/recovery_removal.md	The likelihood, and what it is held to	
+Removal/The likelihood, and what it is held to	The code-check rounds (#12's archive) held	kept	research/recovery_removal.md	The likelihood, and what it is held to	
+Removal/The designs, and the rule	The rule for a standard design	kept	research/recovery_removal.md	The designs, and the rule	
+Removal/The designs, and the rule	The logged run every table in	condensed	research/recovery_removal.md	The designs, and the rule	
+Removal/Inside the range, and outside it	For abundance, `truth` is the mean	kept	research/recovery_removal.md	Inside the range, and outside it	
+Removal/Inside the range, and outside it	**`two_pass_low_p`:** the catch summed over the	kept	research/recovery_removal.md	Inside the range, and outside it	
+Removal/Inside the range, and outside it	**`falling_p`:** p of 0.6, 0.45 and	kept	research/recovery_removal.md	Inside the range, and outside it	
+Removal/Inside the range, and outside it	**`p_differs`** (#96): half the sites at	kept	research/recovery_removal.md	Inside the range, and outside it	
+Removal/Goodness of fit	A fit has two rows, both	condensed	research/recovery_removal.md	Goodness of fit	
+Removal/Goodness of fit	`gof` holds its level where the	kept	research/recovery_removal.md	Goodness of fit	
+Removal/Goodness of fit	**How `gof_sites` was chosen.** #96's rule,	condensed	research/recovery_removal.md	Goodness of fit	
+Removal/Goodness of fit	Both candidates are eligible, under the	kept	research/recovery_removal.md	Goodness of fit	
+Removal/Each guard shown red	Removal added 50 rows: its simulator,	cut	research/recovery_guards.md	Removal: each guard shown red	data-raw/logs/recovery_run/README.md::50 rows of peek#12
+Removal/Each guard shown red	Two earlier starts of the full	condensed	research/recovery_guards.md	How to read a row	
+Activity overlap/Activity overlap	`pk_fit_overlap()` (#13) is for the times	kept	research/recovery_overlap.md	Activity overlap on simulated surveys	
+Activity overlap/Activity overlap	It is the first estimate in	condensed	research/recovery_overlap.md	Activity overlap on simulated surveys	
+Activity overlap/Activity overlap	Decided at #13's gate (owner, 2026-11-22,	kept	research/recovery_overlap.md	Activity overlap on simulated surveys	
+Activity overlap/The estimator, and what it is held to	Each species' pattern is a kernel	kept	research/recovery_overlap.md	The estimator, and what it is held to	
+Activity overlap/The estimator, and what it is held to	The density is computed as a	kept	research/recovery_overlap.md	The estimator, and what it is held to	
+Activity overlap/The estimator, and what it is held to	It is held three ways in	kept	research/recovery_overlap.md	The estimator, and what it is held to	
+Activity overlap/The estimator, and what it is held to	**By hand:** the density, the concentration,	kept	research/recovery_overlap.md	The estimator, and what it is held to	
+Activity overlap/The estimator, and what it is held to	**activity 1.3.4:** the density equals `dvmkern()`'s	kept	research/recovery_overlap.md	The estimator, and what it is held to	
+Activity overlap/The estimator, and what it is held to	**overlap 0.3.9:** the density equals `densityFit()`'s	kept	research/recovery_overlap.md	The estimator, and what it is held to	
+Activity overlap/The estimator, and what it is held to	The simulator, `pk_sim_overlap()`, draws each detection	kept	research/recovery_overlap.md	The estimator, and what it is held to	
+Activity overlap/The smoothing, and the detections floor	With the paper's c = 1	kept	research/recovery_overlap.md	The smoothing, and the detections floor	
+Activity overlap/The smoothing, and the detections floor	It chose c = 1.5 and	condensed	research/recovery_overlap.md	The smoothing, and the detections floor	
+Activity overlap/The interval	Three intervals can be read from	kept	research/recovery_overlap.md	The interval	
+Activity overlap/The interval	The moved interval is kept. A	condensed	research/recovery_overlap.md	The interval	
+Activity overlap/The designs, and the rule	The rule for a standard design	kept	research/recovery_overlap.md	The designs, and the rule	
+Activity overlap/The designs, and the rule	The logged run every table below	kept	research/recovery_overlap.md	The designs, and the rule	
+Activity overlap/Inside the range, and outside it	Every standard design meets the bar.	kept	research/recovery_overlap.md	Inside the range, and outside it	
+Activity overlap/Inside the range, and outside it	**`few`:** 25 detections of each, where	kept	research/recovery_overlap.md	Inside the range, and outside it	
+Activity overlap/Inside the range, and outside it	**`hundred` and `two_hundred`:** the pair that	kept	research/recovery_overlap.md	Inside the range, and outside it	
+Activity overlap/Inside the range, and outside it	**`sharp_peaks`:** two peaks of concentration 30,	kept	research/recovery_overlap.md	Inside the range, and outside it	
+Activity overlap/Inside the range, and outside it	**`identical`:** a true overlap of 1.	kept	research/recovery_overlap.md	Inside the range, and outside it	
+Activity overlap/Each guard shown red	Activity overlap added 76 rows: 71	cut	research/recovery_guards.md	Activity overlap: each guard shown red	data-raw/logs/recovery_run/README.md::76 rows of peek#13
+Activity overlap/Each guard shown red	The rows were run by id	cut	research/recovery_guards.md	Activity overlap: each guard shown red	overtaken: the rows it names are in the whole table since; the story is in #13's archive
+Richness and coverage/Richness and coverage	`pk_fit_richness()` (#14) is for which species	kept	research/recovery_richness.md	Richness and coverage on simulated surveys	
+Richness and coverage/Richness and coverage	Both numbers are computed by iNEXT	condensed	research/recovery_richness.md	Richness and coverage on simulated surveys	
+Richness and coverage/Richness and coverage	Decided at #14's gate (owner, 2026-11-23,	kept	research/recovery_richness.md	Richness and coverage on simulated surveys	
+Richness and coverage/The estimator, and what it is held to	Richness is `iNEXT::ChaoRichness()` on the survey's	kept	research/recovery_richness.md	The estimator, and what it is held to	
+Richness and coverage/The estimator, and what it is held to	Sample coverage is `iNEXT::estimateD()` at the	kept	research/recovery_richness.md	The estimator, and what it is held to	
+Richness and coverage/The estimator, and what it is held to	It is held two ways in	kept	research/recovery_richness.md	The estimator, and what it is held to	
+Richness and coverage/The estimator, and what it is held to	**By hand:** the estimate in each	kept	research/recovery_richness.md	The estimator, and what it is held to	
+Richness and coverage/The estimator, and what it is held to	**iNEXT 3.0.2:** the estimate, the standard	kept	research/recovery_richness.md	The estimator, and what it is held to	
+Richness and coverage/The estimator, and what it is held to	Five papers were read: Chao (1987)	condensed	research/recovery_richness.md	The estimator, and what it is held to	
+Richness and coverage/The estimator, and what it is held to	The simulator, `pk_sim_richness()`, draws which sites	kept	research/recovery_richness.md	The estimator, and what it is held to	
+Richness and coverage/What iNEXT's intervals did, and what a fit reports	A prototype came before any test	condensed	research/recovery_richness.md	What iNEXT's intervals did, and what a fit reports	
+Richness and coverage/What iNEXT's intervals did, and what a fit reports	**iNEXT's interval for richness holds the	condensed	research/recovery_richness.md	What iNEXT's intervals did, and what a fit reports	
+Richness and coverage/What iNEXT's intervals did, and what a fit reports	**The estimate is no lower bound	kept	research/recovery_richness.md	What iNEXT's intervals did, and what a fit reports	
+Richness and coverage/What iNEXT's intervals did, and what a fit reports	**iNEXT's interval for the sample coverage	kept	research/recovery_richness.md	What iNEXT's intervals did, and what a fit reports	
+Richness and coverage/What iNEXT's intervals did, and what a fit reports	The owner decided on those (2026-11-23,	kept	research/recovery_richness.md	What iNEXT's intervals did, and what a fit reports	
+Richness and coverage/What iNEXT's intervals did, and what a fit reports	That table is the second measurement	condensed	research/recovery_richness.md	What iNEXT's intervals did, and what a fit reports	
+Richness and coverage/The range	The first designs written, at 60	kept	research/recovery_richness.md	The range	
+Richness and coverage/The range	**It chose 600 to 2,000 units**	condensed	research/recovery_richness.md	The range	
+Richness and coverage/The range	The second camera spread (62 species,	kept	research/recovery_richness.md	The range	
+Richness and coverage/The range	`many_rare` is inside only at 2,000	kept	research/recovery_richness.md	The range	
+Richness and coverage/The range	Equal detection is inside from 100.	kept	research/recovery_richness.md	The range	
+Richness and coverage/The range	The run was made three times	cut			overtaken: three runs at one seed gave one result, which the paragraph above it states; the logs are in data-raw/logs/richness_range/
+Richness and coverage/The designs, and the rule	The rule for a standard design	condensed	research/recovery_richness.md	The designs, and the rule	
+Richness and coverage/The designs, and the rule	The rule first written at the	kept	research/recovery_richness.md	The designs, and the rule	
+Richness and coverage/The designs, and the rule	The logged run every table below	condensed	research/recovery_richness.md	The designs, and the rule	
+Richness and coverage/Inside the range, and outside it	**Inside.** The three standard designs meet	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	**Fewer units of the camera spread.**	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	**Many rare species.** At 60 units	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	**A longer tail.** The second camera	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	**Repeat visits.** 60 sites visited 10	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	Those count each visit as a	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	With 15 sites the pooled average	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	**Equal detection.** 30 species each in	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Inside the range, and outside it	**What the checks see.** Not the	kept	research/recovery_richness.md	Inside the range, and outside it	
+Richness and coverage/Each guard shown red	Richness added 71 rows, 70 of	cut	research/recovery_guards.md	Richness and coverage: each guard shown red	data-raw/logs/recovery_run/README.md::71 rows of peek#14
+Richness and coverage/Each guard shown red	The rows were run by id	cut	research/recovery_guards.md	Richness and coverage: each guard shown red	overtaken: the rows it names are in the whole table since; the story is in #14's archive
+Richness and coverage/Each guard shown red	With the logged run's bundles committed,	condensed	research/recovery_guards.md	How to read a row	
+Richness and coverage/Each guard shown red	After #14 merged, #63 ran the	condensed	research/recovery_guards.md	Rows side by side	
+Richness and coverage/Each guard shown red	The references record (#60, #67) added	condensed	research/recovery_guards.md	The tests no row turns red	
+Richness and coverage/Each guard shown red	#68 took the table from 537	cut	research/recovery_guards.md	Richness and coverage: each guard shown red	data-raw/logs/recovery_run/README.md::584 of 584 noticed
+Richness and coverage/Each guard shown red	With every bundle rebuilt, at `34ba4bb`	condensed	research/recovery_guards.md	How to read a row	
+Richness and coverage/Each guard shown red	#93 took the table to 693	cut	research/recovery_guards.md	Richness and coverage: each guard shown red	data-raw/logs/recovery_run/README.md::27 rows of peek#93
+Richness and coverage/Each guard shown red	Before the flip (#8), at `fb2d3ca`	condensed	research/recovery_guards.md	The tests no row turns red	
+Richness and coverage/Each guard shown red	#109 added 35 rows and re-pointed	condensed	research/recovery_guards.md	The last whole run	
+Richness and coverage/Each guard shown red	What no row reaches are the	condensed	research/recovery_guards.md	What no row reaches	
+What this does not show/What this does not show	**Real data.** Every survey here is	kept	research/recovery.md	What this does not show	
+What this does not show/What this does not show	**Depletion.** Occupancy's `falling_p` is detection that	condensed	research/recovery.md	What this does not show	
+What this does not show/What this does not show	**Bayesian fits.** None is taken. The	kept	research/recovery.md	What this does not show	
+What this does not show/What this does not show	**Richness beyond the communities tried.** The	kept	research/recovery.md	What this does not show	
+-	title	new	research/recovery.md	What each model is measured to do on simulated surveys
+-	title	new	research/recovery_guards.md	Each guard shown red
+-	title	new	research/recovery_multiscale_rule.md	What multi-scale occupancy's rule for a standard design rests on
+-	title	new	research/recovery_search.md	How the two occupancy fits search
+-	heading	new	research/recovery.md	The files
+-	heading	new	research/recovery.md	Where each old section went

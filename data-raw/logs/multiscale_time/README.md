@@ -15,7 +15,7 @@ Logs of how long `pk_fit_multiscale()` takes as the samples at a site grow, besi
 - **The filename.** `yyyymmdd_multiscale_time_goccu.txt`: the UTC date the run started, the
   script, and what peek's fit is timed beside.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
-  ran at, the versions of R and unmarked, and every time `research/recovery.md` states. They
+  ran at, the versions of R and unmarked, and every time `research/recovery_multiscale.md` states. They
   are evidence, not leftovers.
 
 Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-11-18, the first file here.

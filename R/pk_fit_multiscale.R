@@ -757,7 +757,7 @@ multiscale_after_positive <- function(y) {
 # positive? TRUE when no sample had a replicate run after its first positive and at least one
 # sample had a replicate left after it. That is a pattern, not the protocol: a survey that
 # planned fewer replicates of some samples and has few positives can show it too
-# (research/recovery.md).
+# (research/recovery_multiscale.md).
 multiscale_stopped <- function(y) {
   after <- multiscale_after_positive(y)
   any(after) && !any(after & !is.na(y))

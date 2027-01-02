@@ -88,7 +88,7 @@ to. Read as UTC and then moved by longitude, it is moved twice: on the example b
 ## The species by units matrix
 
 **Verified:** 2026-12-26 · **Issues:** #59 (#131) · **Produced by:** `pk_history_matrix()` and
-`data-raw/richness_units.R` (`recovery.md`, "Repeat visits", has its numbers).
+`data-raw/richness_units.R` (`recovery_richness.md`, "Repeat visits", has its numbers).
 
 - **A column is a site**, its visits and replicates read together by the rule a history pools
   by. The richness estimate takes units as independent, and visits to one site are not.

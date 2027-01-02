@@ -1,4 +1,4 @@
-# The article and research/recovery.md read a bundle written by data-raw/recovery_run.R. If the
+# The article and research/recovery_<model>.md read a bundle written by data-raw/recovery_run.R. If the
 # code has changed since that run, the bundle describes code that is no longer here. Two
 # checks, in R/recovery.R: a digest of the code itself, exact, compared wherever the tests run
 # from a source tree; and a short run of the standard designs and the checks

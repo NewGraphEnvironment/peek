@@ -15,7 +15,7 @@ the truth, on the standard designs, and of the one kept.
 - **The filename.** `yyyymmdd_i<N>_overlap_interval_coverage.txt`: the UTC date the run
   started, the issue of the branch it was made on, the script, and the quantity it reports.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
-  ran at, the machine, and every number `research/recovery.md` states from it. They are
+  ran at, the machine, and every number `research/recovery_overlap.md` states from it. They are
   evidence, not leftovers.
 
 Naming: `yyyymmdd_i<N>_noun_verb-detail_target.ext` from 2026-11-22, the first file here.

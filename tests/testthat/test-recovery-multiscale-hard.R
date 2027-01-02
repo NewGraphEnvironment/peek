@@ -3,7 +3,7 @@
 # and the rule that makes one standard are in test-recovery-multiscale.R, and the live runner is
 # run_multiscale() in helper-recovery.R. The numbers the hard cases assert are from the first run
 # of them (2026-11-18; `long_weak`'s from 2026-11-25), each several Monte Carlo standard errors
-# inside what is asserted. research/recovery.md has the 2,000-replicate run.
+# inside what is asserted. research/recovery_multiscale.md has the 2,000-replicate run.
 #
 # These take about five minutes (272 s run one file after another on an M4 Max, 2026-12-25).
 # They are skipped on CRAN and run everywhere else, CI included.

@@ -3,7 +3,7 @@
 # makes a design standard was written at peek#13's plan gate but for its detections floor,
 # which the smoothing run set by a rule written before that run; the designs were fixed after
 # it and before any recovery run of the package's code (under planning/archive/).
-# research/recovery.md has the 2,000-replicate run, which uses another seed.
+# research/recovery_overlap.md has the 2,000-replicate run, which uses another seed.
 #
 # This file has the standard designs' live runs; test-recovery-overlap-hard.R has the hard
 # designs', apart so that parallel test processes can take one each (peek#151). The live runner

@@ -165,7 +165,7 @@ test_that("the overlap is the same whichever species is called a; read at the de
   expect_equal(turn(y, 2.3), one, tolerance = 1e-10)
   # summed on 512 times of day, it is the same for a turn of whole steps of that grid. Any
   # other turn moves the grid against the detections and the estimate with it: on this survey,
-  # by less than 1 part in 100,000 (research/recovery.md has how far it moves on others)
+  # by less than 1 part in 100,000 (research/recovery_overlap.md has how far it moves on others)
   y <- survey(30, 45, seed = 6)
   one <- pk_fit_overlap(y$a, y$b, nboot = 0)$estimates$estimate
   expect_equal(pk_fit_overlap(y$b, y$a, nboot = 0)$estimates$estimate, one, tolerance = 1e-10)

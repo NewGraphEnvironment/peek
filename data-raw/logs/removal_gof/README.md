@@ -15,7 +15,7 @@ Logs of how often each candidate goodness-of-fit statistic for `pk_fit_removal()
 - **The filename.** `yyyymmdd_i<N>_removal_gof_choose.txt`: the UTC date the run started, the
   issue of the branch it was made on, and the script.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
-  ran at, the machine, and every number `research/recovery.md` states from it.
+  ran at, the machine, and every number `research/recovery_removal.md` states from it.
 
 Naming: `yyyymmdd_i<N>_noun_verb-detail.ext` from 2026-12-02, the first file here.
 
