@@ -50,7 +50,10 @@
 # file is read whole into that model's pool alone, and one that has a `model` column is refused there. A file
 # added this way widens what a mistyped number can pass as, so only a small one belongs: overlap's interval
 # run does, and its smoothing run, which would take the pool from 0.18 to 0.52 of the three-decimal values
-# between 0 and 1, does not.
+# between 0 and 1, does not. Richness's two files of its range run take its pool from 0.19 to 0.28 (#80), and
+# each holds a number of its file that no other cell does. What a mistyped number can pass as, by model, is the
+# share of those values its pool covers, its own files and the pattern's rows included: 0.13 (occupancy), 0.20
+# (multi-scale), 0.16 (removal), 0.18 (overlap), 0.28 (richness).
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
 # is against the books, one verdict). Every id of `choices` below has one row and every row an id, both ways; each
 # anchor must be one whole line of its file, there once, and the row's `file:line` names the first. A verdict of
@@ -72,7 +75,8 @@
 # model's export put in a file occupancy lists is asked for a row. Each setting must be owned by a row (`owners`)
 # whose text holds its value. A constant inside a function body is not a setting, and neither is one a model's
 # file sets at its top level outside its rule (overlap's smoothing, its interval, the count at which it changes
-# estimator): each is held only on the lines a row anchors, so a value on a line of it that no row anchors can
+# estimator; richness's spreads, the floors of its sample check, the oldest iNEXT it takes, what its range run
+# was given): each is held only on the lines a row anchors, so a value on a line of it that no row anchors can
 # change and the check pass, and a new one, or a line added to one, asks for no row.
 # A MODEL BESIDE THE PATTERN. The first model in `models` is the pattern's, and the others are read beside it. A
 # setting made in a file every model shares (the bar, the goodness-of-fit bootstrap's defaults, a check every
@@ -99,8 +103,8 @@
 #         would stand as the day's log of them all), or where data-raw/log_name.R finds no safe name; exits 1
 #         on any failure
 # RUN:    Rscript data-raw/bayesian_alignment_check.R [model ...]   (from the package root; every model in
-#         `models` with no argument; needs pdftotext, and pkgload and unmarked to load the package and fit one
-#         small survey a model)
+#         `models` with no argument; needs pdftotext, and pkgload, unmarked and iNEXT, 3.0.0 or later, to load
+#         the package and fit one small survey a model)
 # ---------------------------------------------------------------------------
 options(warn = 1)
 if (!file.exists("DESCRIPTION") || !dir.exists("research")) stop("run this from the package root", call. = FALSE)
@@ -120,7 +124,7 @@ near <- 200L      # characters either side of a page citation in which a quote m
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
 # reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
-models <- c("occupancy", "multiscale", "removal", "overlap")
+models <- c("occupancy", "multiscale", "removal", "overlap", "richness")
 # Each model's settings are one entry of `reviews`, between its two marker lines, written as plain assignments so
 # that a setting reads as it always did. `models` says which entries a run with no argument reads, in order, and
 # the first is the pattern's: the file the others' rows may name a choice of.
@@ -129,8 +133,8 @@ reviews <- list()
 # The pattern, read on single-season occupancy: research/bayesian_alignment.md.
 reviews$occupancy <- local({
   file <- "research/bayesian_alignment.md"
-  n_quotes <- 25L   # the quotes its file checks; change it with the file
-  n_pages <- 124L    # the page citations its file makes; change it with the file
+  n_quotes <- 27L   # the quotes its file checks; change it with the file
+  n_pages <- 141L    # the page citations its file makes; change it with the file
   # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
   # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
   # under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
@@ -156,6 +160,7 @@ reviews$occupancy <- local({
     hessian_limit         = c("R/pk_diag_convergence.R", "limit_hessian <- 1e-6"),
     se_finite             = c("R/pk_diag_convergence.R", "diagnostics_row(\"standard_errors\", se_bad, 0, se_bad == 0)"),
     checks_no_optimiser   = c("R/pk_diag_convergence.R", "if (!is.null(conv$none)) {", "not_run <- function(check) check %in% names(conv$not_run)"),
+    backend_version       = c("R/utils.R", "if (!is.null(version) && utils::packageVersion(package) < version) {"),
     sample_checks         = c("R/pk_fit_occupancy.R", "diagnostics_row(\"sites_with_detection\", detected, 1, detected >= 1),"),
     gof_statistic         = c("R/pk_fit_occupancy.R", "total <- total + sum((observed - expected)^2 / expected) + (length(i) - sum(expected))"),
     gof_simulate_plugin   = c("R/pk_fit_occupancy.R", "sim <- pk_sim_occupancy(nrow(y), ncol(y), psi = fit$fitted$psi, p = p)"),
@@ -168,6 +173,7 @@ reviews$occupancy <- local({
     diag_with_every_fit   = c("R/fit-object.R", "fit$diagnostics <- diagnostics_all(fit, nsim)"),
     bar                   = c("R/recovery.R", "recovery_bar <- c(bias = 0.02, coverage = 0.90)"),
     bar_count             = c("R/recovery.R", "recovery_bar_count <- 0.05", "off[counted] <- abs(summary$bias[counted]) / summary$truth[counted]", "limit[counted] <- count"),
+    bar_point             = c("R/recovery.R", "recovery_scales <- c(\"probability\", \"count\", \"point\")", "ok[point] <- (off <= limit)[point]", "chk::abort_chk(\"The summary has a scale the bar does not know: \", paste(unknown, collapse = \", \"), \".\")"),
     bar_mean_error        = c("R/recovery.R", "truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),"),
     bar_coverage          = c("R/recovery.R", "covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper"),
     bar_mc_error          = c("R/recovery.R", "mcse = stats::sd(by_survey) / sqrt(length(by_survey)), coverage = mean(covered), n = nrow(x),"),
@@ -177,7 +183,7 @@ reviews$occupancy <- local({
     recovery_gof_off      = c("R/recovery-occupancy.R", "pk_fit_occupancy(sim$y, psi = ~elev, p = ~ log(days), site = sim$site, visit = sim$visit, nsim = 0)"),
     recovery_no_gof       = c("R/recovery.R", "recovery_no_gof <- c(\"overlap\", \"richness\")", "statistic <- if (model %in% recovery_no_gof) {"),
     recovery_live         = c("tests/testthat/helper-recovery.R", "peek:::recovery_run(\"occupancy\", design, reps = 1000, seed = 20261115)"),
-    recovery_logged       = c("data-raw/recovery_run.R", "reps <- if (length(args) >= 2) as.integer(args[[2]]) else 2000L"),
+    recovery_logged       = c("data-raw/recovery_run.R", "reps <- if (length(args) >= 2) as.integer(args[[2]]) else 2000L", "for (p in c(\"peek\", \"unmarked\", \"iNEXT\")) cat(p, as.character(utils::packageVersion(p)), \"\\n\")", "\"; a count: |bias| / truth <=\", recovery_bar_count, \"; an estimate with no interval: |bias| alone\\n\")", "unmarked = as.character(utils::packageVersion(\"unmarked\")),", "inext = as.character(utils::packageVersion(\"iNEXT\")), r = R.version.string,"),
     recovery_false_alarm  = c("tests/testthat/test-recovery-occupancy.R", "expect_lte(flag_share(r, \"any\"), 0.05)"),
     standard_rule         = c("R/recovery-occupancy.R", "recovery_rule_occupancy <- c(sites = 60, psi_low = 0.3, psi_high = 0.7, detected = 0.8)"),
     hard_case_measured    = c("tests/testthat/test-recovery-occupancy-hard.R", "expect_gt(psi$bias, 0.05)"),
@@ -245,7 +251,7 @@ reviews$occupancy <- local({
 reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 57L    # the page citations its file makes; change it with the file
+  n_pages <- 61L    # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV: none since #68 moved the rule's floor, when
   # the two this file took from data-raw/multiscale_samples.R at the first floor went with their sentence
   numbers_other <- character()
@@ -526,6 +532,105 @@ reviews$overlap <- local({
   environment()
 })
 # end entry: overlap
+# entry: richness
+# Richness and sample coverage (#80): research/bayesian_alignment_richness.md.
+reviews$richness <- local({
+  file <- "research/bayesian_alignment_richness.md"
+  n_quotes <- 5L   # the quotes its file checks; change it with the file
+  n_pages <- 77L   # the page citations its file makes; change it with the file
+  # the run that chose the range, logged in two files with no `model` column and read whole into this pool: its
+  # table, and the smaller run of iNEXT's interval for sample coverage
+  csvs_own <- c("recovery_range.csv", "recovery_range_theirs.csv")
+  # numbers to three or more decimals that are in no recovery CSV of richness's and not in `csvs_own`: two of the
+  # four shares of intervals that hold the truth with a visit and with a site as the unit, from the bundle
+  # data-raw/richness_units.R writes (inst/vignette-data/units_richness.rds, its `cells$cover`), which is in no
+  # CSV. The other two, 0.956 and 0.905, are each some other cell of the pool by chance, which holds neither to
+  # the bundle: the review's list does (#80)
+  numbers_other <- c("0.9215", "0.775")
+  # the choices this file makes again from the pattern's, under the pattern's names: each is one of the pattern's
+  # `choices`, and every name this file shares with the pattern is listed
+  pattern <- c(
+    "interval_level", "interval_missing", "aic", "sample_checks", "sim_truth", "estimand_parameter", "standard_rule",
+    "recovery_live", "recovery_false_alarm", "hard_case_measured", "missing_visit", "visits_independent"
+  )
+  # each choice with its file and the lines of code that make it, as the pattern's are written
+  # nolint start: line_length_linter.
+  choices <- list(
+    estimator_no_model      = c("R/pk_fit_richness.R", "richness_core <- function(y, level) {"),
+    unseen_counted          = c("R/pk_fit_richness.R", "#' `(T - 1) / T * Q1^2 / (2 * Q2)`, or plus `(T - 1) / T * Q1 * (Q1 - 1) / 2` where no species"),
+    undetected_species      = c("R/pk_fit_richness.R", "incidences <- seen[seen > 0]"),
+    wrapped_package         = c("R/pk_fit_richness.R", "backend = c(package = \"iNEXT\", version = as.character(utils::packageVersion(\"iNEXT\"))),", "chao <- suppressWarnings(iNEXT::ChaoRichness(freq, datatype = \"incidence_freq\", conf = level))", "info <- iNEXT::DataInfo(freq, datatype = \"incidence_freq\")", "at <- iNEXT::estimateD(freq, q = 0, datatype = \"incidence_freq\", base = \"size\", level = ncol(y), nboot = 0)"),
+    inext_version           = c("R/pk_fit_richness.R", "richness_inext <- \"3.0.0\"", "check_backend(\"iNEXT\", richness_inext)"),
+    aic                     = c("R/pk_fit_richness.R", "vcov = NULL, loglik = NA_real_, aic = NA_real_,"),
+    convergence_none        = c("R/pk_fit_richness.R", "convergence = list(none = \"the estimate is computed from the data, with no likelihood to maximise\"),"),
+    gof_none                = c("R/pk_fit_richness.R", "\"the estimate fits no detection probability to any species, so there is no survey to simulate\"", "fit_checked(fit, nsim = 1)"),
+    interval_level          = c("R/pk_fit_richness.R", "pk_fit_richness <- function(y, level = 0.95) {"),
+    interval_from_observed  = c("R/pk_fit_richness.R", "parameter = \"richness\", estimate = chao[[2]], se = chao[[3]], lower = as.numeric(chao[[1]]), upper = chao[[5]]"),
+    interval_none_added     = c("R/pk_fit_richness.R", "#' kind, which none of the papers above gives: a normal interval about a count a little above"),
+    interval_missing        = c("R/pk_fit_richness.R", "if (!is.finite(richness$se) || !is.finite(richness$upper)) richness <- no_interval(richness)"),
+    coverage_no_interval    = c("R/pk_fit_richness.R", "data.frame(parameter = \"coverage\", estimate = at$SC[1], se = NA_real_, lower = NA_real_, upper = NA_real_)"),
+    sample_checks           = c("R/pk_fit_richness.R", "richness_floor <- c(coverage = 0.9, seen_twice = 1)", "complete <- coverage >= floor[[\"coverage\"]]"),
+    check_changed           = c("R/pk_fit_richness.R", "rests <- twice >= floor[[\"seen_twice\"]] || once < 2"),
+    lower_bound             = c("tests/testthat/test-recovery-richness.R", "expect_gt(s$bias[1], 0)"),
+    standard_rule           = c("R/recovery-richness.R", "recovery_rule_richness <- c(units_low = 600, units_high = 2000, visits = 1)"),
+    range_rule              = c("R/recovery-richness.R", "recovery_range_choose <- function(table, chooses = recovery_range_richness$chooses,", "recovery_range_richness <- list(", "spreads = recovery_spread_richness,", "chooses = \"camera\",", "sizes = c(60, 100, 150, 250, 400, 600, 1000, 2000),", "reps = 2000L,", "seed = 20261127L,", "theirs = list(sizes = c(60, 150, 600), reps = 500L, resamples = 50L, seed = 20261128L)", "ok <- table$off + 2 * table$off_mcse <= count &", "held <- rev(cumprod(rev(rows$inside))) == 1"),
+    designs_on_chosen_cells = c("R/recovery-richness.R", "six_hundred = plain(\"standard\", \"At the range's floor\", \"camera\", 600),", "thousand = plain(\"standard\", \"A thousand units\", \"camera\", 1000),", "two_thousand = plain(\"standard\", \"At the range's ceiling\", \"camera\", 2000),"),
+    spread_published        = c("R/recovery-richness.R", "recovery_spread_richness <- local({", "camera <- c(", "0.504, 0.308, 0.281, 0.280, 0.271, 0.267, 0.083, 0.074, 0.071, 0.062,", "0.028, 0.019, 0.012, 0.012, 0.009, 0.007, 0.007, 0.007, 0.007, 0.005,", "0.005, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002", "camera = camera,"),
+    spreads_reported        = c("R/recovery-richness.R", "camera_62 = c(", "0.718, 0.388, 0.319, 0.276, 0.273, 0.143, 0.096, 0.090, 0.065, 0.057,", "0.057, 0.057, 0.048, 0.038, 0.022, 0.016, 0.014, 0.012, 0.011, 0.010,", "0.009, 0.008, 0.006, 0.006, 0.006, 0.006, 0.004, 0.003, 0.003, 0.003,", "0.003, 0.003, rep(0.002, 10), rep(0.001, 20)", "many_rare = c(camera[1:10], rep(min(camera), 20)),", "even = rep(0.03, 30)"),
+    share_split             = c("R/recovery-richness.R", "pk_sim_richness(length(shares), n_site, n_visit, psi = sqrt(shares), p = sqrt(shares))"),
+    estimand_parameter      = c("R/recovery-richness.R", "parameter = \"richness\", truth = truth$richness,", "parameter = \"coverage\", truth = truth$coverage,"),
+    second_truth            = c("R/recovery-richness.R", "at_sites = sum(1 - (1 - half)^n_site)"),
+    units_not_independent   = c("R/recovery-richness.R", "repeat_visits = plain(\"hard\", \"The same sites visited again\", \"camera\", 60, visits = 10),", "repeat_few = plain(\"hard\", \"Few sites visited again\", \"camera\", 15, visits = 10),"),
+    unit_is_visit           = c("R/pk_sim_richness.R", "at_unit <- held[, rep(seq_len(n_site), each = n_visit), drop = FALSE]"),
+    hard_designs            = c("R/recovery-richness.R", "few_units = plain(\"hard\", \"Fifteen units\", \"camera\", 15),", "even = plain(\"hard\", \"Every species detected alike\", \"even\", 60)"),
+    hard_case_measured      = c("tests/testthat/test-recovery-richness.R", "expect_gt(rich$mean, at_sites)"),
+    recovery_live           = c("tests/testthat/test-recovery-richness.R", "peek:::recovery_run(\"richness\", design, reps = 1000, seed = 20261129)"),
+    recovery_false_alarm    = c("tests/testthat/test-recovery-richness.R", "expect_lt(flag_share(r, \"seen_twice\"), 0.1)"),
+    unflagged_worse         = c("tests/testthat/test-recovery-richness.R", "expect_lt(rich$bias_rest, rich$bias)"),
+    sim_truth               = c("R/pk_sim_richness.R", "attr(y, \"truth\") <- list(", "pk_sim_richness <- function(n_species, n_site, n_visit = 1, psi = 1, p) {", "richness = sum(expected > 0),", "richness_sites = sum(expected > 0 & rowSums(held) > 0),", "coverage = if (sum(expected) > 0) sum(expected[detected]) / sum(expected) else NA_real_,"),
+    sim_limits              = c("R/pk_sim_richness.R", "held <- matrix(stats::rbinom(n_species * n_site, 1L, psi), n_species, n_site)", "if (n_species * n_site * n_visit > .Machine$integer.max) {"),
+    incidence_only          = c("R/pk_fit_richness.R", "if (!all(y %in% c(0, 1))) chk::abort_chk(\"`y` must hold only 0 and 1.\")", "if (ncol(y) < 2) chk::abort_chk(\"`y` must have at least two units (columns), not \", ncol(y), \".\")"),
+    missing_visit           = c("R/pk_fit_richness.R", "if (anyNA(y)) {"),
+    visits_independent      = c("R/pk_fit_richness.R", "#' drawn at random and on its own, with one probability of detecting each species. Repeat")
+  )
+  # nolint end
+  # the words of a tripwire carried under one of the pattern's names are the pattern's. Counted over this model's
+  # files under R/, the ones every model shares among them: aic is set to NA on one line of the fit and passed on
+  # two of R/fit-object.R. The pattern's other two tripwires are not carried, so the check counts them over the
+  # three files that are richness's alone, where no line names a prior or a penalty, or c-hat
+  mentions <- list(
+    aic = c("aic", 3)
+  )
+  tiny_fit <- list(
+    richness = function(ns) {
+      set.seed(1)
+      sim <- get("pk_sim_richness", envir = ns)(20, 40, p = c(rep(0.4, 5), rep(0.03, 15)))
+      get("pk_fit_richness", envir = ns)(sim)
+    }
+  )
+  every <- list()
+  # A setting made in this model's own files is owned by a row of its file. One made in a file every model shares
+  # is owned by the pattern's row, written `pattern:<its name>` and held to the pattern's file. The four checks a
+  # richness fit comes back with and does not run are owned here, by the rows that say why: the setting that stops
+  # each is made in richness's file (the fit says it has no optimiser, and gives its own reason for no
+  # goodness-of-fit check). The shared code that reads the first, for the three convergence rows, is the
+  # pattern's row `checks_no_optimiser`; `pk_diag_gof()` reads the second, on lines no row of the pattern's
+  # anchors. The check cannot tell which owner is right: the review reads that
+  owners <- c(
+    "pk_fit_richness(level)" = "interval_level",
+    "pk_sim_richness(n_visit)" = "sim_truth", "pk_sim_richness(psi)" = "sim_truth",
+    "pk_diag_gof(nsim)" = "pattern:gof_p_value", "pk_diag_gof(alpha)" = "pattern:gof_alpha",
+    "pk_diag_boundary(distance)" = "pattern:boundary_limit",
+    "recovery_bar[bias]" = "pattern:bar", "recovery_bar[coverage]" = "pattern:bar",
+    "recovery_rule_richness[units_low]" = "standard_rule", "recovery_rule_richness[units_high]" = "standard_rule",
+    "recovery_rule_richness[visits]" = "standard_rule",
+    "check: optimiser" = "convergence_none", "check: hessian" = "convergence_none",
+    "check: standard_errors" = "convergence_none", "check: gof" = "gof_none",
+    "check: coverage" = "sample_checks", "check: seen_twice" = "sample_checks"
+  )
+  environment()
+})
+# end entry: richness
 
 # ---- which models, and which file each is read from
 args <- commandArgs(trailingOnly = TRUE)

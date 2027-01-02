@@ -1,6 +1,6 @@
 # What each branch learned: code, tests, readers, references and git
 
-**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #56, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
+**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #56, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162, #27, #177 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 [`lessons_results.md`](lessons_results.md) holds logged runs, the mutation table and CI time, rules
@@ -115,12 +115,15 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
   no warning, and two pair across lines, so balanced quotes prove nothing). `wi_csv_read()`
   (`R/records-wi.R`) cuts records where quotes balance, holds each to the field grammar and the
   header's count, adds a missing final newline, stops on every warning and requires rows read to
-  equal records. The Wildlife Insights bundles quote only where needed and end without a newline.
-  (#25, 2026-11-25)
+  equal records. (#25, 2026-11-25)
 - **One pattern for "white space alone"** (`wi_space`), so a fix reaches every test of an empty
   value. (#25, 2026-11-25)
-- **Measure the source before the gate's questions:** counts from the real bundles make vague
-  questions numbered ones, and find questions the issue did not ask. (#25, 2026-11-25)
+- **Measure the source before the gate's questions:** counts make vague ones numbered. (#25, 2026-11-25)
+- **Test a reader's `NA` rows in both histories:** one for a failed PCR turns negatives unknown in the default. (#27, 2026-12-31)
+- **Hold a rule that refuses files to a brute-force version on random files before its review:** the one
+  on species run in PCRs of their own was wrong in four review rounds, each by a file nobody had thought
+  of, and right once 1,000 random surveys agreed with a version written from the help page's words.
+  (#27, 2026-12-31)
 - **A count of a source's units is taken on the property, not a label that stands in for it:** passes
   are numbered across a visit's methods, so "a pass numbered 3" is not three passes of one method.
   (#26, 2026-11-25)
@@ -204,6 +207,19 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
 - **A rewrite of a file strands the references rows anchored in it, and CI cannot see it,** since
   `test-references.R` skips without `research/`: run it from the source tree after editing an
   anchored file. (#55, 2026-12-01)
+- **A part heading's chapter list is a copy of its part's citations:** after adding a citation to an
+  alignment file's prose, list the chapters each part cites beside the ones its heading names.
+  (#177, 2027-01-01)
+- **Keep no list of what is open in a research file or a plan's notes:** a sentence naming the open
+  issues was short four times in one review, the last of an issue filed five minutes before it was
+  written. GitHub holds the list. (#177, 2027-01-01)
+- **A review's fix cuts; it adds no sentence to explain itself:** four rounds in a row found their
+  defect inside the previous round's fix, each time in a sentence the fix had added and nobody had
+  measured. (#177, 2027-01-01)
+- **A sentence added to a paragraph makes that paragraph's older numbers yours to re-measure:** the
+  counts beside one were of a bundle since rebuilt. (#177, 2027-01-01)
+- **In a review, run the alignment check one model a call:** with no argument on an issue's branch it
+  writes over that branch's log of the day. (#177, 2027-01-01)
 
 ## Git, shell and the machines
 

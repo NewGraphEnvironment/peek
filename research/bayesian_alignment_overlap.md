@@ -4,7 +4,7 @@
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #179 is the row it
 says should change, #180 and #181 are the questions it files, #182 is a sentence of the pattern file
 that its search found short of pages, #183 keeps the passages of a sentence cut from this file, and
-#83 asks of the pattern's rows the question this read answers for its own two rules · **Produced
+#83 asked of the pattern's rows the question this read answers for its own two rules · **Produced
 by:** the code at this file's commit, read line by line and run on the cases its sentences name; the
 logged run behind `research/recovery_overlap.md`, and the two runs that chose its
 smoothing and its interval; the order of #13's commits, for what was written before what; each
@@ -160,13 +160,14 @@ says what pooling places with different patterns does; no design measures it (#1
 
 ### Which of the pattern's rows hold here?
 
-Of the pattern's 58 rows, 11 are made again in this estimate's own code and are in the table below
+Of the pattern's 60 rows, 11 are made again in this estimate's own code and are in the table below
 under their names. Fourteen are made in code every model shares and hold of an overlap fit as the
 pattern reads them: the bar and what it measures, the logged run, the rows a fit comes back with,
-and the four that say what a fit with no optimiser, no design or no check gets. Five are shared and
-have nothing to read here: the three convergence checks, which are rows not run, the boundary check,
-which gives no row, and the bar for a count. The other 28 have nothing to hold, since there is no
-likelihood, no search, no covariate and no unseen state: the Wald interval and its delta-method
+and the four that say what a fit with no optimiser, no design or no check gets. Seven are shared
+with nothing to read: the three convergence rows, not run; the boundary check, with no row; the
+bars for a count and for an estimate with no interval; and a wrapped package's version. The other
+28 have nothing to hold, since there is no likelihood, no search, no covariate and no unseen state:
+the Wald interval and its delta-method
 standard error, the two starts, the seven goodness-of-fit rows, the designs' covariates, and the
 rows on a site's state.
 
@@ -243,7 +244,8 @@ offered (`pooled_pattern`).
   bootstrap, and Rethinking has the word bootstrap once, as a figure of speech. What a search of words
   does not find it cannot rule out.
 - The verdict on a rule written before its results is this read's, reached with the pages #83 lists
-  open, and before the owner's answer to the same question for the pattern's rows.
+  open, and before the owner's answer to the same question for the pattern's rows (2027-01-01:
+  the same).
 - A page cited without a quote is checked to exist, to be in the chapter named where the page's
   running head gives one, and to be listed below; its meaning rests on this read.
 - Statements about the code hold at this file's commit. The check fails when a line a row cites

@@ -50,7 +50,9 @@ first user is the private learning repo it was split from.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
-  with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
+  with its checks as an attribute. `pk_records_pcr_long()` and `pk_records_pcr_wide()` (peek#27)
+  read eDNA PCR results, a row or a column for each PCR, from a CSV or a workbook. The rest is in
+  this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public and indexed, and the repository is public from the flip** (#8;
   the site was published from 2026-11-16, peek#3, and kept out of search engines until #8's
@@ -117,7 +119,12 @@ units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visit
 `pk_records_pool()` (peek#161): records with several taxa read as one species. All five are listed in
 `records_steps` (`R/records-columns.R`), outside every model's digest, as the readers are in
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
-files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
+files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle; and
+`pk_records_pcr_long()` and `pk_records_pcr_wide()` (peek#27) read PCR results, one reader to a file
+shape and not to a dataset, on `R/records-pcr.R`, whose `pcr_table()` any later PCR reader ends in.
+`pk_history_build(replicate = TRUE)` numbers a site's visits and a visit's replicates by position
+(owner, 2026-11-27), so a reader keeps the ids its source wrote; their labels are the array's
+attributes `visits` and `replicates`.
 `pk_records_read()` in the table shows the shape; each other reader is named in its own issue.
 
 **The detection-record table** (peek#2): its columns are written once, in
@@ -279,7 +286,8 @@ peek#38. A model's own read is a file beside the pattern's
 (`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the
 pattern file says which are read. The check (`data-raw/bayesian_alignment_check.R`, with the
 body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupancy,
-multi-scale occupancy (peek#39), removal (peek#52) and activity overlap (peek#56); a model's issue decides at its gate whether to add its own
+multi-scale occupancy (peek#39), removal (peek#52), activity overlap (peek#56) and richness and
+sample coverage (peek#80), the five built so far; a model's issue decides at its gate whether to add its own
 rows (owner, 2026-11-16), by an entry of the check's `reviews` and its name in `models`: a
 setting made in the model's own files is owned by a row of its file, one made in a file every
 model shares by the pattern's row, and a row that takes a pattern row's name is listed in the
@@ -817,7 +825,7 @@ fenced block, ready to paste. Never prefix it with `!`: here it does not run, or
   dropped flag shows before anything is written.
 - **Several commands go on one line.** A multi-line paste can run only its first line, with no
   error: join them with `&&` or a `for` loop over the list, still short enough not to wrap;
-  past that, hand one per turn.
+  past that, or for a hidden value, hand one per turn.
 
 **A file under `~/Downloads` may be unreadable by the agent process.** Probe with
 `ls ~/Downloads >/dev/null 2>&1 && echo readable || echo blocked`; Desktop and Documents are
@@ -1094,7 +1102,7 @@ Skip names that start with a dot when you list inputs with `pathlib.Path.glob()`
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
 
-*Index only: each rule's heading and first sentence. 51 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 52 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Read-back shape must match write-back shape
 A script that reads a file and writes it **back to the same path** is idempotent only if the reader accepts what the writer produces.
@@ -1164,6 +1172,9 @@ Set whole named fields, `x[names(val)] <- val`, with every element of `val` name
 
 ### A database driver's value is not a base R type — and it fails twice
 A column fetched through DBI does not arrive as the base type its SQL type suggests.
+
+### RPostgres can commit nothing and still return TRUE
+Run optional queries under a savepoint.
 
 ### A value compared as `::text` in SQL has PostgreSQL's spelling, not R's
 Write native types from R and cast once in SQL.
@@ -1372,7 +1383,7 @@ Refit a mixed count or binary model at `nAGQ = 25` before reading its AIC or slo
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 30 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -2449,16 +2460,23 @@ and each missing piece fails quietly in its own way. Verify anything structural 
 cross-references — against the built page the first time you use it. Numbered captions
 are not on the site at all: `r-packages.md`, Vignettes, says why and what `as_is` costs.
 
-## Tables in an article: a footnote goes through kableExtra on an HTML kable
+## Tables in an article: a note goes in a paragraph under the table
 
-Write a table that needs a note as `knitr::kable(x, format = "html", caption = ) |>
-kableExtra::kable_styling(full_width = FALSE) |> kableExtra::footnote(general = , general_title = "")`,
-with `kableExtra` in `Suggests`. A pandoc footnote is dropped (above), and a note long enough to
-need one does not belong in the caption. Both pieces matter: `footnote()` on a bare `kable()`
-numbers the caption twice ("Table 2: Table 3:") and writes `NA` into the table's `style`
-attribute, and adding `kable_styling()` without `format = "html"` still doubles the caption.
+A footnote, `gt`'s and `flextable`'s included, is as wide as its table, so under a wide one a phone
+reader scrolls sideways. A caption is as wide too: keep `chf_kable()`'s short, and name a wide
+`chf_lt()` table in the text above, not in `caption_text`, which a phone does not show.
 
-*10 lines of evidence for the rules above are in `conventions/pkgdown-publishing.md`.*
+Build the table with `chef::chf_kable(x, caption_text = , scroll = FALSE, row.names = FALSE)` or
+`chef::chf_lt(x)` (`chef` in `Suggests` and `Remotes`).
+
+Keep a footnote for a short mark on a table that fits a phone: `chf_kable(footnote_text = )`, or
+`knitr::kable(x, format = "html", caption = ) |> kableExtra::kable_styling(full_width = FALSE) |>
+kableExtra::footnote(general = , general_title = "")`, with `kableExtra` in `Suggests`. Both pieces
+matter: `footnote()` on a bare `kable()` numbers the caption twice ("Table 2: Table 3:") and
+writes `NA` into the table's `style` attribute, and adding `kable_styling()` without
+`format = "html"` still doubles the caption. A pandoc footnote is dropped (above).
+
+*22 lines of evidence for the rules above are in `conventions/pkgdown-publishing.md`.*
 
 # Planning Conventions
 How Claude manages structured planning for complex tasks using planning-with-files (PWF).
@@ -2827,7 +2845,7 @@ exclusions: list(
 
 ### Scaffold checklist
 
-- Right after `gh repo create`, the repo's `ecosystem.yml` row, with a tagline, in its own soul PR with soul's README re-rendered (`uv run --script scripts/ecosystem/ecosystem_registry.py render --readme README.md`), merged within 7 days, when the daily registry check starts failing a repo with no row
+- Right after `gh repo create`, the repo's `ecosystem.yml` row, with a tagline, in its own soul PR with soul's README re-rendered (`uv run --no-config --locked --script scripts/ecosystem/ecosystem_registry.py render --readme README.md`), merged within 7 days, when the daily registry check starts failing a repo with no row
 - `usethis::create_package(".")`
 - `usethis::use_mit_license("New Graph Environment Ltd.")`; `Authors@R` as in `/citation-cff`
 - `usethis::use_testthat(edition = 3)`, with one real test: git keeps no empty `tests/testthat/`, and testthat aborts on one with `No test files found.`

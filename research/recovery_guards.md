@@ -1,6 +1,6 @@
 # Each guard shown red
 
-**Verified:** 2026-12-02 (the last whole run; later rows run by id to 2026-12-30) · **Issues:** #2, #3 and each issue that added rows; #63 (rows side by side) · **Produced by:** `data-raw/recovery_mutate.R`, and `data-raw/recovery_mutate-compare.R` · **Log:** `data-raw/logs/recovery_run/*_recovery_mutate_*`, each whole run described in that folder's `README.md`
+**Verified:** 2026-12-02 (the last whole run; later rows run by id to 2027-01-01) · **Issues:** #2, #3 and each issue that added rows; #63 (rows side by side) · **Produced by:** `data-raw/recovery_mutate.R`, and `data-raw/recovery_mutate-compare.R` · **Log:** `data-raw/logs/recovery_run/*_recovery_mutate_*`, each whole run described in that folder's `README.md`
 
 `data-raw/recovery_mutate.R` restores one defect at a time in a worktree of the commit and runs
 the tests named for it, after showing that those tests pass with no defect. A row is a defect

@@ -137,9 +137,12 @@ occupancy article too, where it describes when a boundary estimate is likely (p.
 ## What the literature says of the rows outside the two books
 
 `research/bayesian_alignment.md` reads the pattern against *Statistical Rethinking* and *Bayesian
-Data Analysis*. Six of its rows have the verdict `outside the books`, and it left three topics
-to the detection literature. Each was searched for in the store and read on its page. The
-verdicts stay in that file as they are, since they are about the two books; what the
+Data Analysis*. Six of its rows had the verdict `outside the books` when this was read, and it
+left three topics to the detection literature. Each was searched for in the store and read on
+its page. Since #83 two of the six, `no_false_positive` and `bar_refuses`, are read in that file
+on pages of the books themselves, the first as `differs` and the second as `aligned`; the other
+four keep the verdict. The
+verdicts stay in that file, since they are about the two books; what the
 literature says is here, where the check that holds a paper's page can hold it. The last
 column reads the row the way that file reads a book: `aligned` where peek does what the page
 says, `differs` where it does not, `differs by design` where the difference was chosen.
@@ -160,6 +163,12 @@ Two of the nine have no source in the store. `optimiser_code` has none anywhere 
 rule that a code of 0 is not enough is peek's own, from its measurement that a fit can stop at
 an occupancy of 1 with a code of 0 (`research/recovery_search.md`). `bar_refuses` rests on Morris et al.
 (2019, p. 2096), who are in the library and not in the statistics store.
+
+One of the three topics is in the two books after all. The read of richness (#80) found that
+*Bayesian Data Analysis* sets the number of species never seen as an exercise, with a model of
+the species' rates: `research/bayesian_alignment_richness.md` reads it, in its row
+`unseen_counted`. The topic's row above stays as it is, since it says what the literature the
+estimator comes from says.
 
 ## What this does not show
 
