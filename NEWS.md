@@ -1,3 +1,12 @@
+# peek (development version)
+
+* New `pk_records_weir()` reads the hourly video counts published for the salmon weir on the Andreafsky
+  River, Alaska, and any file laid out the same way, into detection records. An hour the video feed was
+  down has no row, and a species that was not counted in an hour is unknown there, never a zero. The
+  checks that come back with it name each species and season nobody counted, and 2,520 rows with dates in
+  the wrong month, which are left out; the help page shows how to correct them
+  ([#193](https://github.com/NewGraphEnvironment/peek/issues/193)).
+
 # peek 0.12.0
 
 * `pk_history_build(replicate = TRUE)` numbers a site's visits and a visit's replicates by position, so

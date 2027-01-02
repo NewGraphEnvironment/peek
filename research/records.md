@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); several taxa as one species 2026-12-29 (#161); pictures filed twice 2026-12-29 (#162); eDNA 2026-12-31 (#27) · **Issues:** #2, #26, #25, #27, #55, #121, #126, #148, #153, #159, #161, #162 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); several taxa as one species 2026-12-29 (#161); pictures filed twice 2026-12-29 (#162); eDNA 2026-12-31 (#27); a weir's hourly counts 2027-01-02 (#193) · **Issues:** #2, #26, #25, #27, #55, #121, #126, #148, #153, #159, #161, #162, #193 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -9,10 +9,12 @@ by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R
 `pk_records_wi()` and `data-raw/records_wi_compare.R` (logs
 `data-raw/logs/records_wi_compare/20261125_i25_*`); for eDNA, the readers `pk_records_pcr_wide()`
 and `pk_records_pcr_long()` and `data-raw/records_pcr_compare.R` (log
-`data-raw/logs/records_pcr_compare/20270101_i27_*`) · **Status:** columns settled at #2's plan
+`data-raw/logs/records_pcr_compare/20270101_i27_*`); for a weir's hourly counts, the reader
+`pk_records_weir()` and `data-raw/records_weir_compare.R` (log
+`data-raw/logs/records_weir_compare/20270102_i193_*`) · **Status:** columns settled at #2's plan
 gate (owner, 2026-11-16). Electrofishing is read by `pk_records_fdis()`, Wildlife Insights
-bundles by `pk_records_wi()` and PCR results by the two `pk_records_pcr_*()`; the hourly video
-counts are on paper until their reader's issue confirms or corrects them.
+bundles by `pk_records_wi()`, PCR results by the two `pk_records_pcr_*()` and a weir's hourly video
+counts by `pk_records_weir()`.
 
 ## What a row is
 
@@ -227,18 +229,40 @@ station-dates, with 45 `NA` rows where a species was not assayed.
 
 ### Hourly video counts at a weir
 
+Read by `pk_records_weir()` (#193) from the counts published for the Andreafsky River weir, Alaska
+(ServCat 179677): a row for each date, hour and species, and no other layout.
+
 | column | from |
 |---|---|
-| `site` | the weir |
-| `visit` | the season |
-| `replicate` | the hour slot |
+| `site` | the weir, named by the caller: the file does not |
+| `visit` | the season, the year of the local date |
+| `replicate` | the hour's local start, `MM-DD HH:00`, the same name in each season |
 | `start`, `end` | the hour's bounds, moved from local time to UTC |
 | `effort`, `effort_unit` | 1, in `hour` |
 | `time` | `NA`: a count belongs to the hour, not an instant |
-| `taxon` | the species the count code names |
-| `detected`, `count` | 1 and the count where it is above zero, 0 where it is zero, `NA` where the species was not counted that season |
+| `taxon` | the count code, as written (`Chinook_Count`) |
+| `detected`, `count` | 1 and the count where it is above zero, 0 where it is zero, `NA` where the species was not counted in an hour another was |
+| `utc_offset` (beyond the table's columns) | the caller's, -8 where none is given |
 
-An hour with the video feed down has no row.
+Each rule comes from what the file holds (read 2026-12-31):
+
+- **An hour with no species counted has no row:** the feed was down. There are 116 among 5,784 hours.
+- **An `NA` is by hour, not by season.** The dataset's description says every species was counted every
+  year and that `NA` is a feed that was down. The file has 17 species and seasons `NA` in every hour others
+  were counted, and Chinook `NA` in 9 such hours of one day of 2021.
+- **Two hour labels are odd:** `2400-0059` is 00:00 of the date beside it, by its place as the first of each
+  date, and `0400-0559` is 04:00 to 04:59. The data dictionary gives both hours.
+- **The clock is an inference.** Neither the file nor its description states one. The hours are local
+  (owner, 2026-11-16), and Alaska in June and July is at UTC-8. A wrong offset moves no local day.
+- **Seven dates are left out and named, not moved** (owner, 2026-11-27): 2,520 rows dated 2021-02-21 to
+  02-27, likely 07-21 to 07-27, which follow that season's last day, 07-20, with no gap. All 168 of
+  their hours have the same four codes `NA` as the rest of 2021. Only these dates are left out: a rule by
+  distance from the season would drop a true second run from another file.
+
+Against the camera-trap tables the first-user repo makes from the same file (2027-01-02): 5,668 hours and
+85,020 rows, 11,545 of them `NA`, and the same 14,716 detections, 674,623 fish, by hour, code and count.
+With the seven dates corrected by the help page's lines it reads 5,836 hours, 14,885 detections and 676,123
+fish, with every other row as it was.
 
 ## What the columns do not hold, by design
 
