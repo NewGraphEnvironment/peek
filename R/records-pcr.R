@@ -2,7 +2,8 @@
 # workbook, its columns checked and its values read, and the results turned into the
 # detection-record table. `pk_records_pcr_long()` reads a file with a row for each PCR and
 # `pk_records_pcr_wide()` one with a row for each sample; neither knows what the other's file looks
-# like, and nothing here knows which of the two it came from.
+# like, and nothing here knows which of the two it came from. `pk_records_weir()` (peek#193) takes its
+# messages from here too: `pcr_abort()`, `pcr_count()` and `pcr_at()`.
 
 # Stop with one message, its line breaks and spaces as given.
 pcr_abort <- function(...) chk::abort_chk(..., tidy = FALSE)

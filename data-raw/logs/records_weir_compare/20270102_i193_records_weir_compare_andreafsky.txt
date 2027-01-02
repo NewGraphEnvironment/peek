@@ -1,0 +1,60 @@
+records_weir_compare 2027-01-02T18:46:22Z 
+peek at d43baf5 
+
+weir   sha256 2498c2fb34bbba0467c71e666cb08bdeb2a84605e09e6586291c32c3149d464c  andreafsky_weir_video_counts.csv
+images sha256 ba9a61060ded072c9f996108e8cfb30d4b3363bc78c7206706147ced6c6df3d6  images.csv
+
+== the file as published
+read in 1 s
+ id                
+ read_rows         
+ time_out_of_season
+ time_utc_offset   
+ effort_no_count   
+ id_not_counted    
+ id_part_counted   
+ value                                                                                                                                                                           
+ 89,280                                                                                                                                                                          
+ 2,520 rows dated 2021-02-21 to 2021-02-27; the file has its other 2021 rows from 2021-06-18 to 2021-07-20; 2021-07-21 to 2021-07-27 is likely meant                             
+ -8 hours                                                                                                                                                                        
+ 116 of 5,784 hours                                                                                                                                                              
+ 17 of 105: Round_Count 2018, 2019, 2021, 2023; UnidentifiedWF_Count 2018; LNS_Count 2018, 2019, 2021, 2023; DV_Count 2018, 2019, 2021, 2023; Burbot_Count 2018, 2019, 2021, 2023
+ 9: Chinook_Count 2021 (9)                                                                                                                                                       
+ verdict n    
+ info    89280
+ found    2520
+ info       NA
+ info      116
+ found      17
+ found       9
+
+  rows of the file                                                   89280
+  rows left out for their date                                       2520
+  hours with nothing counted, no row                                 116
+  hours, a unit each                                                 5668
+  rows                                                               85020
+  rows not counted, unknown                                          11545
+  species and seasons not counted at all                             17
+  hours others were counted and a species was not, of a season it was 9
+  those are Chinook's, 2021-07-16 09:00 to 17:59                     identical
+  detections                                                         14716
+  fish                                                               674623
+  hours listed on other dates, read without peek                     5784
+  days they are on                                                   241
+  fish on them                                                       674623
+  rows of the converted images                                       14716
+  detections against the images: hour, code and count                identical
+
+== its seven dates corrected by the help page's lines
+  rows left out for their date                                       0
+  hours with nothing counted, no row                                 116
+  hours, a unit each                                                 5836
+  rows                                                               87540
+  rows not counted, unknown                                          12217
+  detections                                                         14885
+  fish                                                               676123
+  hours put back                                                     168
+  the four codes not counted in 2021 are the ones not counted in them identical
+  every other row is as it was                                       identical
+
+== differences: none 

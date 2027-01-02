@@ -327,12 +327,13 @@ kept beside the array.
 
 ## What does it not do?
 
-- **It reads three sources so far.** `pk_records_fdis()` reads electrofishing passes from the
+- **It reads four sources so far.** `pk_records_fdis()` reads electrofishing passes from the
   files the knowledge package writes from the provincial electrofishing export.
-  `pk_records_wi()` reads a camera-trap project's Wildlife Insights download. And eDNA results, as
-  a CSV or a workbook, are read by `pk_records_pcr_long()` where the file has a row for each PCR and
-  by `pk_records_pcr_wide()` where it has a column for each. For anything else the table is the
-  starting point.
+  `pk_records_wi()` reads a camera-trap project's Wildlife Insights download. `pk_records_weir()`
+  reads the hourly video counts published for a salmon weir in Alaska, and any file laid out the same
+  way. And eDNA results, as a CSV or a workbook, are read by `pk_records_pcr_long()` where the file has
+  a row for each PCR and by `pk_records_pcr_wide()` where it has a column for each. For anything else
+  the table is the starting point.
 - **It does not know whether a site's visits are repeats of one state.** A multi-scale or an
   occupancy fit takes them to be. A station sampled for eDNA on dates months apart, or before and
   after a treatment meant to remove the species, may have changed in between, and the records look

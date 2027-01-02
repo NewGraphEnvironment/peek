@@ -35,7 +35,7 @@
 # Wildlife Insights reader drops, for a clock that reset and for pictures filed under the wrong
 # deployment (peek#126, peek#153, peek#162), the calendar's (peek#130), the species by units
 # matrix's (peek#59), the pool's of several taxa (peek#161), the Get started survey's, which is
-# held to the design it was drawn from (peek#47), and the PCR readers' (peek#27).
+# held to the design it was drawn from (peek#47), the PCR readers' (peek#27) and the weir's (peek#193).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -5531,7 +5531,8 @@ mutations <- list(
     edits = list(c(
       paste0(
         "records_readers <- c(\n  \"R/pk_records_fdis.R\", \"R/pk_records_wi.R\", \"R/records-wi.R\", ",
-        "\"R/records-wi-checks.R\", \"R/pk_records_pcr_long.R\",\n  \"R/pk_records_pcr_wide.R\", \"R/records-pcr.R\"\n)"
+        "\"R/records-wi-checks.R\", \"R/pk_records_pcr_long.R\",\n  \"R/pk_records_pcr_wide.R\", \"R/records-pcr.R\", ",
+        "\"R/pk_records_weir.R\"\n)"
       ),
       "records_readers <- character()"
     )),
@@ -9721,7 +9722,458 @@ mutations <- list(
       "marked <- identical(",
       "marked <- FALSE && identical("
     )),
-    tests = "pk_records_wi|pk_records_pcr_long"
+    tests = "pk_records_wi|pk_records_pcr_long|pk_records_weir"
+  ),
+  # ---- the reader of a weir's hourly counts (peek#193)
+  list(
+    id = "weir-offset-sign", what = "the hours moved the wrong way to UTC",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "start = each(local - utc_offset * 3600), end = each(local - utc_offset * 3600 + 3600)",
+      "start = each(local + utc_offset * 3600), end = each(local + utc_offset * 3600 + 3600)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-end", what = "an hour that ends when it begins",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "end = each(local - utc_offset * 3600 + 3600)",
+      "end = each(local - utc_offset * 3600)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-offset-range", what = "an offset no clock is set to read",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (utc_offset < records_offset_range[1] || utc_offset > records_offset_range[2]) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-offset-default", what = "the offset of another clock where none is given",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "utc_offset = -8) {",
+      "utc_offset = -9) {"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-offset-column", what = "the weir's clock left off the table, so its days are UTC's",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "utc_offset = rep(as.numeric(utc_offset), n)",
+      "utc_offset = rep(NA_real_, n)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-offset-number", what = "an offset that is not one number let through",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "  chk::chk_number(utc_offset, x_name = \"`utc_offset`\")\n",
+      ""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-survey-text", what = "a survey that is not one string let through",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "  chk::chk_string(survey, x_name = \"`survey`\")\n",
+      ""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-site-text", what = "a site that is not one string let through",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "  chk::chk_string(site, x_name = \"`site`\")\n",
+      ""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-outage", what = "an hour with the feed down kept, with no species known",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "counted <- colSums(!is.na(count)) > 0",
+      "counted <- colSums(!is.na(count)) >= 0"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-no-hour", what = "a file with no hour counted read as a table with no rows",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (!any(counted)) pcr_abort(",
+      "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-no-hour-dates", what = "a file whose only counts are on the seven dates said to hold no count",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (any(off)) paste0(\" once rows",
+      "if (FALSE) paste0(\" once rows"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-columns-other", what = "a file with a column beyond the four refused",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (length(lacks)) {",
+      "if (length(lacks) || ncol(x) > 4) {"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-species-other", what = "a species name that is not one of the published codes' kind refused",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "refuse(is.na(species)",
+      "refuse(is.na(species) | !grepl(\"_Count$\", species)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-species-left-out", what = "a species named only on the seven dates left out of the table",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "codes <- unique(d$species)",
+      "codes <- unique(d$species[!d$date %in% weir_dates_off$written])"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-absent-zero", what = "a species with no row in an hour read as none seen",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "count <- matrix(NA_real_, length(codes)",
+      "count <- matrix(0, length(codes)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-dates-kept", what = "the seven dates read as they stand",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "off <- d$date %in% weir_dates_off$written",
+      "off <- rep(FALSE, nrow(d))"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-dates-month", what = "every row of a February left out",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "off <- d$date %in% weir_dates_off$written",
+      "off <- substr(d$date, 6, 7) == \"02\""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-dates-moved", what = "the seven dates said to mean another month",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "likely = sprintf(\"2021-07-%d\", 21:27)",
+      "likely = sprintf(\"2021-06-%d\", 21:27)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-label-0400", what = "the label 0400-0559 read as its end",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "\"0400-0559\" = 4L",
+      "\"0400-0559\" = 5L"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-label-2400", what = "the label 2400-0059 read as the next day's midnight",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "\"2400-0059\" = 0L",
+      "\"2400-0059\" = 24L"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-replicate-year", what = "an hour named with its year, so no two seasons share one",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "format(local, \"%m-%d %H:00\")",
+      "format(local, \"%Y-%m-%d %H:00\")"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-season", what = "the seasons read as one visit",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "season <- format(local, \"%Y\")",
+      "season <- rep(\"all\", length(local))"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-order-hours", what = "the hours left in the file's order",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "hours <- sort(unique(kept$hour))",
+      "hours <- unique(kept$hour)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-order-codes", what = "the species put in alphabetical order",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "codes <- unique(d$species)",
+      "codes <- sort(unique(d$species))"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-detected-zero", what = "an hour with none of the species read as a detection",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "as.integer(as.vector(count) > 0)",
+      "as.integer(as.vector(count) >= 0)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-effort", what = "an hour's effort written in seconds",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "effort = rep(1, n)",
+      "effort = rep(3600, n)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-na-text", what = "the text NA read as a value",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "replace(x[[col]], x[[col]] %in% \"NA\", NA)",
+      "x[[col]]"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-trim", what = "cells read with the spaces around them",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "  x[] <- lapply(x, wi_trim)\n",
+      ""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-line-empty", what = "a line with nothing in it refused",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "  x <- x[some, , drop = FALSE]\n  row <- row[some]\n",
+      ""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-row-place", what = "a message's row counted without the file's empty lines",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "row <- attr(x, \"row\")",
+      "row <- seq_len(nrow(x))"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-file-none", what = "a file that is not there said to be a bundle's",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (!file.exists(path)) pcr_abort(",
+      "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-file-whose", what = "a file that cannot be read said to be a bundle's",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "whose = \"The file\", by_hand = TRUE",
+      "by_hand = TRUE"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-rows-none", what = "a file with a header alone said to have no hour counted",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (!any(some)) pcr_abort(",
+      "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-columns", what = "a file without the four columns left to an unclear error",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (length(lacks)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-date-trailing", what = "a date with text after it read as the date",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "is.na(day) | !grepl(\"^[0-9]{4}-[0-9]{2}-[0-9]{2}$\", date)",
+      "is.na(day)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-date-none", what = "a date no calendar has let through",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "is.na(day) | !grepl(",
+      "!grepl("
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-label-unknown", what = "an hour label that is not known let through",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "refuse(!label %in% names(weir_hours)",
+      "refuse(FALSE & !label %in% names(weir_hours)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-species-none", what = "a row with no species let through",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "refuse(is.na(species)",
+      "refuse(FALSE & is.na(species)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-count-whole", what = "a count that is not a whole number let through",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "\"^[0-9]+$\", number",
+      "\"^[0-9]\", number"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-cell-empty", what = "an empty cell said to hold the text NA",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (is.na(v[bad][1])) \"an empty cell\" else ",
+      ""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-twice", what = "two counts of one species in one hour, the last of them kept",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (any(again)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-twice-label", what = "one hour by its two labels taken for two",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "records_key(out, c(\"hour\", \"species\"))",
+      "records_key(data.frame(date, label, species), c(\"date\", \"label\", \"species\"))"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-seen", what = "a check that found something marked as passed",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (n > 0) \"found\" else \"pass\"",
+      "\"pass\""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-offset", what = "the default offset said to be the one used",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "paste(utc_offset, \"hours\")",
+      "\"-8 hours\""
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-no-count", what = "the hours counted given for those that were not",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "\"info\", sum(!counted))",
+      "\"info\", sum(counted))"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-whole", what = "a species missing one hour said not to be counted all season",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "whole <- none == rep(of, each = length(codes))",
+      "whole <- none > 0"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-part", what = "a species not counted all season said to be counted in part",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "part <- none > 0 & !whole",
+      "part <- none > 0"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-part-hours", what = "seasons counted for the hours a species was not",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "seen(sum(part)), sum(none[part]))",
+      "seen(sum(part)), sum(part))"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-rest", what = "another year's dates given for the season's",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "rest <- date[!off & substr(date, 1, 4) == \"2021\"]",
+      "rest <- date[!off]"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-check-likely", what = "all seven dates said to be meant where the file has one",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "weir_dates_off$likely[weir_dates_off$written %in% date[off]]",
+      "weir_dates_off$likely"
+    )),
+    tests = "pk_records_weir"
   )
 )
 

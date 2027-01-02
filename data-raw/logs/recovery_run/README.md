@@ -236,3 +236,8 @@ always, four tests noticed it already.
 of the PCR readers (`pcr-*`) among them, and every other row on `R/pk_history_build.R`, `wi_csv_read()`
 and the Get started survey. At `51edd94`, with 6 workers on the 16 cores of the Apple M4 Max, 139 of 139
 were noticed in 2 minutes 17 seconds.
+
+`20270102_i193_recovery_mutate_weir.txt` is 52 rows, run by id: the 50 of the weir's reader that peek#193
+added (`weir-*`), and the two it changed, `records-readers-missing` and `wi-csv-mark`. At `d43baf5`, with 6
+workers on the 16 cores of the Apple M4 Max, 52 of 52 were noticed in under a minute. Every test of the
+weir's reader turned red under at least one.
