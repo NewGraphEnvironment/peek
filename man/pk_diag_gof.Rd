@@ -57,7 +57,12 @@ that none was asked for.
 
 The check has little power to see some failures. Simulation shows that a state that
 changes between visits can pass it (see the occupancy article), so passing is not proof
-that the model's assumptions hold.
+that the model's assumptions hold. Nor does a multi-scale fit's check see DNA that is
+likelier in some sites' samples than in others' where the fit gives every site one value.
+Its statistic counts the samples with each number of positive replicates over all the sites
+together, so which site a sample came from is not in it. That was measured on surveys with
+the same number of samples at every site and of replicates in every sample, which failed the
+check no more often than surveys the model fits (see the multi-scale occupancy article).
 
 A simulated survey is given the data's own visits that were not made. So the check takes
 those as fixed before the survey began, or lost for reasons that have nothing to do with

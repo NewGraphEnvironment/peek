@@ -5,7 +5,7 @@ pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; 
 said should change, which #196 changed, #180 and #181 are the questions it files, #181 answered by
 #196, #182 is a sentence of the pattern file
 that its search found short of pages, #183 keeps the passages of a sentence cut from this file, and
-#83 asks of the pattern's rows the question this read answers for its own two rules · **Produced
+#83 asked of the pattern's rows the question this read answers for its own two rules · **Produced
 by:** the code at this file's commit, read line by line and run on the cases its sentences name; the
 logged run behind `research/recovery.md`'s section on this estimate, and the two runs that chose its
 smoothing and its interval; the order of #13's commits, for what was written before what; each
@@ -248,7 +248,8 @@ active. Nothing a fit computes changed.
   bootstrap, and Rethinking has the word bootstrap once, as a figure of speech. What a search of words
   does not find it cannot rule out.
 - The verdict on a rule written before its results is this read's, reached with the pages #83 lists
-  open, and before the owner's answer to the same question for the pattern's rows.
+  open, and before the owner's answer to the same question for the pattern's rows (2027-01-01:
+  the same).
 - A page cited without a quote is checked to exist, to be in the chapter named where the page's
   running head gives one, and to be listed below; its meaning rests on this read.
 - Statements about the code hold at this file's commit. The check fails when a line a row cites

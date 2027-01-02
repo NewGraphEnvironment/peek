@@ -16,3 +16,7 @@
   checks cannot see, every copy corrected, and the two iNEXT cases run in a hidden chunk of the article.
 - Phase 3, the records: both alignment files read again where they name the four issues, every row renumbered, the
   check's entries moved to the new sentences, and NEWS. The check passes on each of the two models.
+- Review rounds 1 and 2 (`review-round1.md`, `review-round2.md`): two findings each, all fixed. Round 2's first was in
+  round 1's guard, which read 25 of the 45 pairs its sentence covers, so the loop ends by an enumeration.
+- `origin/main` merged in with #202 (release 0.12.1): conflicts in `NEWS.md` (this branch's bullets go under a new
+  development heading) and in the header of the richness alignment file (both sides' words kept). #192 is still open.
