@@ -37,10 +37,16 @@ Words by the research check (line: 3,000 a file).
 | 2 | diff | 3 fragile, one inside a round 1 fix |
 | 3 | every new or changed sentence | 2 bugs, 9 fragile |
 | 4 | round 3's fixes | 1 fragile |
+| 5 | the merge of `main` at e41a57f (ab84a74), five files resolved by hand | none |
+
+On the tree with that merge (3be6d96, 2027-01-02): 761 tests, 0 failed, 4 skipped, for the same two
+causes; the alignment check passes on its five models, and 127 of its 127 planted defects fail as
+expected.
 
 ## Evidence
 
-`data-raw/logs/bayesian_alignment/20270101_i65_*`; `recovery_check.py` and `recovery_red.py`
+`data-raw/logs/bayesian_alignment/20270101_i65_*`, and `20270102_i65_*` after the merge of `main`,
+with its planted defects in `planted-defects_merged.txt` here; `recovery_check.py` and `recovery_red.py`
 in this directory hold the split notes to the old file and show that check red. Both read their
 paths under `planning/active/`, where they ran; copy them and the ledger back there to run them.
 
