@@ -16,15 +16,15 @@ Source:
 Irvine A (2027). *peek: Turn Detection Records into What Was There and
 How Often It Was Missed*. New Graph Environment Ltd.
 [doi:10.5281/zenodo.24726219](https://doi.org/10.5281/zenodo.24726219).
-Version 0.12.0, <https://github.com/NewGraphEnvironment/peek>.
+Version 0.12.1, <https://github.com/NewGraphEnvironment/peek>.
 
     @Manual{peek,
       title = {peek: Turn Detection Records into What Was There and How Often It Was Missed},
       author = {Allan Irvine},
       organization = {New Graph Environment Ltd.},
       year = {2027},
-      version = {0.12.0},
-      note = {Version 0.12.0},
+      version = {0.12.1},
+      note = {Version 0.12.1},
       url = {https://github.com/NewGraphEnvironment/peek},
       doi = {10.5281/zenodo.24726219},
     }

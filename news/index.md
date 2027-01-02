@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.12.1
 
 - [`?pk_diag_gof`](https://newgraphenvironment.github.io/peek/reference/pk_diag_gof.md)
   and
