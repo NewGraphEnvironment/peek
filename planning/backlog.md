@@ -314,7 +314,7 @@ moves, and #9 points here.
 | - [x] 22 | #27 | 27: the eDNA readers (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/195 | A | — | opus |
 | - [x] 23 | #47 | 28: Get started, built around what a survey missed (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/190 | B | — | opus |
 | - [ ] 24 | #28 | 29: the fish camera readers (1 issue) | open | A | — | opus |
-| - [ ] 25 | #177 | 30: two questions the reads left (2 issues) | open | C | — | fable |
+| - [x] 25 | #177 | 30: two questions the reads left (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/202 | C | — | fable |
 | - [ ] 26 | #65 | 31: the recovery notes, cut to what holds (1 issue) | open | D | — | opus then sonnet |
 | - [ ] 27 | #104 | 32: a digital PCR laboratory's results (1 issue) | open | A | 22 | opus |
 | - [x] 28 | #56 | 33: activity overlap against the two books (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/184 | C | — | fable |
@@ -885,7 +885,7 @@ Members: #28.
 
 ### 30. Two questions the reads left
 
-- [ ] Carried by move 25, #177
+- [x] Carried by move 25, #177 (merged in https://github.com/NewGraphEnvironment/peek/pull/202)
 
 **Touches:** `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `research/references.csv`, `research/references.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `R/pk_diag_gof.R`, `R/pk_fit_multiscale.R`, `man/pk_diag_gof.Rd`, `man/pk_fit_multiscale.Rd`, `NEWS.md`
 
