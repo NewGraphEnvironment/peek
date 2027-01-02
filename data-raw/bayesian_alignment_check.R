@@ -490,7 +490,7 @@ reviews$overlap <- local({
     sim_limits           = c("R/pk_sim_overlap.R", "chk::abort_chk(\"A peak is too sharp for the true overlap to be computed: lower its `kappa`.\")"),
     arithmetic           = c("R/pk_fit_overlap.R", "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)", "overlap_kappa_max <- 500", "overlap_nu_max <- 1e5", "overlap_kappa_table <- local({", "kappa <- c(0, exp(seq(log(1e-4), log(overlap_kappa_max), length.out = 600)))", "list(kappa = kappa, a = lapply(1:3, function(k) overlap_a(kappa, k)), top = overlap_a(overlap_kappa_max, 1:3))", "overlap_basis <- function(a, b, terms, n_grid = 512) {"),
     missing_visit        = c("R/pk_fit_overlap.R", "overlap_times <- function(x, x_name) {"),
-    visits_independent   = c("vignettes/overlap.Rmd", "- each detection is its own event, so a burst of pictures of one animal has been counted once;"),
+    visits_independent   = c("R/pk_fit_overlap.R", "#' - Each detection is its own event, so a burst of pictures of one animal has been counted", "#' - While it is active, a species is as likely to be detected at one hour as at another. The"),
     detection_even       = c("R/pk_fit_overlap.R", "#' Estimates the overlap of two species' activity through the day from the times of day each"),
     pooled_pattern       = c("R/pk_fit_overlap.R", "even_a <- rep(1 / n_a, n_a)")
   )
@@ -566,7 +566,7 @@ reviews$richness <- local({
     gof_none                = c("R/pk_fit_richness.R", "\"the estimate fits no detection probability to any species, so there is no survey to simulate\"", "fit_checked(fit, nsim = 1)"),
     interval_level          = c("R/pk_fit_richness.R", "pk_fit_richness <- function(y, level = 0.95) {"),
     interval_from_observed  = c("R/pk_fit_richness.R", "parameter = \"richness\", estimate = chao[[2]], se = chao[[3]], lower = as.numeric(chao[[1]]), upper = chao[[5]]"),
-    interval_none_added     = c("R/pk_fit_richness.R", "#' kind, which none of the papers above gives: a normal interval about a count a little above"),
+    interval_none_added     = c("R/pk_fit_richness.R", "#' kind, which none of the papers above gives: a normal interval about a count above the"),
     interval_missing        = c("R/pk_fit_richness.R", "if (!is.finite(richness$se) || !is.finite(richness$upper)) richness <- no_interval(richness)"),
     coverage_no_interval    = c("R/pk_fit_richness.R", "data.frame(parameter = \"coverage\", estimate = at$SC[1], se = NA_real_, lower = NA_real_, upper = NA_real_)"),
     sample_checks           = c("R/pk_fit_richness.R", "richness_floor <- c(coverage = 0.9, seen_twice = 1)", "complete <- coverage >= floor[[\"coverage\"]]"),
@@ -591,7 +591,7 @@ reviews$richness <- local({
     sim_limits              = c("R/pk_sim_richness.R", "held <- matrix(stats::rbinom(n_species * n_site, 1L, psi), n_species, n_site)", "if (n_species * n_site * n_visit > .Machine$integer.max) {"),
     incidence_only          = c("R/pk_fit_richness.R", "if (!all(y %in% c(0, 1))) chk::abort_chk(\"`y` must hold only 0 and 1.\")", "if (ncol(y) < 2) chk::abort_chk(\"`y` must have at least two units (columns), not \", ncol(y), \".\")"),
     missing_visit           = c("R/pk_fit_richness.R", "if (anyNA(y)) {"),
-    visits_independent      = c("R/pk_fit_richness.R", "#' drawn at random and on its own, with one probability of detecting each species. Repeat")
+    visits_independent      = c("R/pk_fit_richness.R", "#' It also takes the species as told apart correctly, in a community that does not change while", "#' drawn at random and on its own, with one probability of detecting each species. Repeat")
   )
   # nolint end
   # the words of a tripwire carried under one of the pattern's names are the pattern's. Counted over this model's

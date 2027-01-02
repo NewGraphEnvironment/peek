@@ -110,27 +110,27 @@ No gate in this pane: these are this session's, 2027-01-01, each a choice of mec
 
 ## Phase 3: Batch 36, the records that cite these lines
 
-- [ ] Before building: the backlog's members re-check for batch 36, as /planning-init step 4 gives it
-- [ ] `research/bayesian_alignment_overlap.md`: `visits_independent` read again, its anchor in the check's entry
+- [x] Before building: the backlog's members re-check for batch 36, as /planning-init step 4 gives it
+- [x] `research/bayesian_alignment_overlap.md`: `visits_independent` read again, its anchor in the check's entry
       moved to the help's sentence on events, with the one on the fourth assumption second, its verdict as
       decided above; then each other passage that
       names #179 or #181 (the header and its status, "Where it differs", "What should change" twice, "Below
       the floor", "Is detected the same as active?", "Which of the pattern's rows
       hold here?" on `detection_even`, `sample_checks`, `detection_even`)
-- [ ] `research/bayesian_alignment_richness.md`: the same for `visits_independent`, whose new
+- [x] `research/bayesian_alignment_richness.md`: the same for `visits_independent`, whose new
       sentence is its first anchor and the old line its second, so both stay held; and each passage that names
       #187 or #188 (header, status, "What should change" twice, the two parts on the checks and on what is
       taken as given, `interval_from_observed`, `interval_none_added` with its anchor, `sample_checks`,
       `unflagged_worse`)
-- [ ] "What should change" in each file says nothing now, and which issue changed the row, as removal's does:
+- [x] "What should change" in each file says nothing now, and which issue changed the row, as removal's does:
       the row in words, never its name in backticks, which the check reads as a row that should change
-- [ ] Renumber the rows that only moved, from the check's output, one model at a time; then read every
+- [x] Renumber the rows that only moved, from the check's output, one model at a time; then read every
       `file:line` in the two files' prose; set `n_pages` and `n_quotes` to what the check counts
-- [ ] `research/references.csv`: each row whose line was reworded is read again; the two notes that name a
+- [x] `research/references.csv`: each row whose line was reworded is read again; the two notes that name a
       line of these files (`vignettes/overlap.Rmd`, lines 251-253; `R/pk_fit_overlap.R`, line 18) still hold
-- [ ] `research/README.md`: the rows of the two files no longer say a row should change
-- [ ] `NEWS.md`: what the two help pages now say, under the development heading
-- [ ] The alignment check passes on each of the two models, run by name (which writes no log); commit
+- [x] `research/README.md`: the rows of the two files no longer say a row should change
+- [x] `NEWS.md`: what the two help pages now say, under the development heading
+- [x] The alignment check passes on each of the two models, run by name (which writes no log); commit
 
 ## Phase 4: Checks and the pull request
 
