@@ -1,24 +1,24 @@
 # Removal against the two books
 
-**Verified:** 2026-11-27; the goodness-of-fit rows, `gof_sites_statistic`, `heterogeneity_case` and the counts on 2026-12-02 (#109) · **Issues:** #52 (this read); #12 built what it reads; #18 read the
+**Verified:** 2026-11-27; the goodness-of-fit rows, `gof_sites_statistic`, `heterogeneity_case` and the counts on 2026-12-02 (#109); `gof_sites_rule` on 2027-01-02 (#198) · **Issues:** #52 (this read); #12 built what it reads; #18 read the
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #95 and #98 are the
 rows it said should change, which #93 changed, #96 and #97 are the questions this read files,
 #96 measured by #93 and #105 what it filed, #99 is what its review found in a sentence of the
 article, and #38 is open beside them ·
 **Produced by:** the code at this file's commit, read line by line; the logged run behind
 `research/recovery.md`'s section on this model; each passage found by a search of the two
-books' text by page (`cred::crd_pdf_ext_txt()` on each PDF) and then read on its printed page;
+books' text by page (`cred::crd_pdf_ext_txt()` on each PDF) and read on its printed page;
 every quote, page and row held by `data-raw/bayesian_alignment_check.R`, and each number
 written to three or more decimals outside a code span held to a cell of the recovery CSVs or
 to an exception its entry names; and two fits made for this read, of surveys typed by hand,
 which "Limits of this read" gives ·
 **Status:** read complete; the two rows it said should change were changed by #93 (#95, #98),
-and its rows were read again then.
+and its rows read again then.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et
 al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
 carries its citekey, the form the check reads. A principle the pattern file quotes is cited
-here by its page and not quoted again. A measured number is from removal's rows of
+here by its page. A measured number is from removal's rows of
 `research/recovery*.csv`, the logged run of `research/recovery.md`, unless its sentence says
 where else it is from.
 
@@ -29,9 +29,9 @@ still there, one value for every site and pass, and from it the fish each site h
 the pattern occupancy set, with three differences in kind: the likelihood is of each site's
 catches given its total catch, so it has one parameter however many sites there are; an
 abundance is computed from that parameter and a site's catch, and is not itself fitted; and
-its interval is taken on another scale than a probability's. Thirty-six choices were each tied
+its interval is taken on another scale than a probability's. Thirty-seven choices were each tied
 to the line of code that makes them: seventeen are choices of the pattern made again in this
-model's code, under the pattern's names, and nineteen are its own.
+model's code, under the pattern's names, and twenty are its own.
 
 **What stands.** The abundance is the kind of estimand BDA3 separates from a parameter, a
 quantity of the units at hand, reached in the two steps that book describes. Its standard error
@@ -254,6 +254,7 @@ page; `differs by design` names where the decision is recorded.
 | `whole_fish` | `R/pk_fit_removal.R:137` | A catch must be a whole number, 0 or more, to within `1e-8`, and is rounded to one; a survey of one site is taken, where the fit is the estimator for a single site that the help page names. | no bearing |
 | `gof_statistic` | `R/pk_fit_removal.R:285` | The `gof` row's statistic: a chi-square of the catch on each pass, summed over the sites, against the total catch shared among the passes as the fit expects. Where the likelihood has a maximum inside 0 and 1 the fit reproduces the mean pass of capture, and a quantity the fit reproduces is no test of the model (BDA3 ch. 6, p. 146), so one comparison is left at three passes and none at two. It rejects 0.045 of surveys where the model holds, 0.115 where p falls by pass and 0.180 where p differs among sites, which a statistic summed over sites cannot tell apart. By the rule #96 fixed before its run, a second statistic that keeps the sites apart was worth having, and since #109 the fit has one beside it (`gof_sites_statistic`). | differs |
 | `gof_sites_statistic` | `R/pk_fit_removal.R:295` | The `gof_sites` row's statistic: the same chi-square taken site by site, each site's catch shared among its passes as the fit expects, and summed. A measure chosen for the aspect the pooled one cannot see, capture that differs among sites, which the fit does not reproduce site by site (BDA3 ch. 6, p. 146). Chosen over a statistic on each site's mean pass by a rule written at #109's gate before its run (data-raw/removal_gof_choose.R, 1,000 surveys a scenario): the two rejected about 4% of surveys where the model holds and every one where p differs among sites, so the rule's last step took this one, which reads every pass of a site. It runs at two passes, where the catch fell, and is read on the same simulated surveys as `gof`. It gives up some of what `gof` sees where p falls by pass (BDA3 ch. 6, p. 146: a measure for each aspect, so the two are kept side by side). | aligned |
+| `gof_sites_rule` | `R/recovery-removal.R:165` | The rule that chose the statistic `gof_sites` runs, read on the share of surveys each of two candidates rejects: the chi-square taken site by site, and a statistic on each site's mean pass. A candidate is eligible where, with the model holding, it rejects at most 0.05 of surveys and 2 Monte Carlo errors of such a share, at three passes and at two. Of those, the one that rejects most where p differs among sites wins, at three passes and then at two, and one within 2 errors of the best ties with it, the error of the difference taken as if the two were measured on different surveys. A tie left goes to the chi-square, and with no candidate eligible there is no second row. The error is the one the book gives a probability estimated from simulation draws (BDA3 ch. 10, p. 267). What the rule chose, and when it was written, are `gof_sites_statistic`'s to say. | aligned |
 | `gof_not_run` | `R/pk_fit_removal.R:320` | Neither row is run where the catch did not fall or a fitted abundance is beyond the whole numbers a survey can be drawn with; at two passes `gof` is not run and `gof_sites` is. At two passes a fit whose likelihood has a maximum inside 0 and 1 matches the summed catch on each pass, and not running a statistic the fit reproduces is the book's point (BDA3 ch. 6, p. 146); it does not match each site's, so a two-pass survey keeps a check of the model since #109. | aligned |
 | `gof_reason_two_passes` | `R/pk_fit_removal.R:327` | The row of a check not run gives its reason, and since #98 the catch is read before the passes: a fit whose catch did not fall is told so at any number of passes, and a two-pass fit is told the model fits the catch on each pass exactly only where the catch fell, where a statistic the fit reproduces is no test (BDA3 ch. 6, p. 146). Until #98 the passes were read first, and 50 sites that each caught 4 and then 6 were told the fit was exact where it expected 250 and 250 against 200 and 300. Since #109 the two-pass reason is the `gof` row's alone, and the reason a catch did not fall is the fit's, stopping both rows. | aligned |
 | `gof_simulate_plugin` | `R/pk_fit_removal.R:336` | Surveys are simulated from one set of fitted values, the abundance at each site rounded to whole fish and the fitted p, 199 of them by default, each drawing its sites' totals anew where the likelihood conditions on them, where the classical test substitutes a point estimate and a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
@@ -306,4 +307,4 @@ the catch read before the passes).
 Every page cited above, as the check enumerates them.
 
 - Rethinking: 44, 56, 61, 161, 219, 365, 408, 546
-- BDA3: 63, 80, 84, 89, 90, 91, 92, 99, 115, 146, 172, 201, 202, 233, 261, 270, 311, 312, 313, 412, 450
+- BDA3: 63, 80, 84, 89, 90, 91, 92, 99, 115, 146, 172, 201, 202, 233, 261, 267, 270, 311, 312, 313, 412, 450

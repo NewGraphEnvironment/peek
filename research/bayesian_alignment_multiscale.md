@@ -1,6 +1,6 @@
 # Multi-scale occupancy against the two books
 
-**Verified:** 2026-11-26; the rule's row, the two starts and their prose on 2026-11-27 (#92); the rule's row again on 2026-12-02, for the floor above 0.5 (#109) · **Issues:** #39 (this read), on #69's branch; #11 built what it
+**Verified:** 2026-11-26; the rule's row, the two starts and their prose on 2026-11-27 (#92); the rule's row again on 2026-12-02, for the floor above 0.5 (#109); the row `rule_grids` on 2027-01-02 (#198) · **Issues:** #39 (this read), on #69's branch; #11 built what it
 reads; #18 read the pattern it copies, in `research/bayesian_alignment.md`, the pattern file
 below; #68 changed the search, the rule's floor and one design after the first read, and the
 rows it moved were read again; #88 was the row that should change, read again when #92 changed
@@ -29,8 +29,8 @@ is occupancy's or says where else it is from.
 from an occupied site holds the species' DNA (theta), and the probability that a replicate of
 such a sample shows it. It copies the pattern occupancy set, with one difference in kind: the
 likelihood and the optimiser are peek's own, where occupancy's are a wrapped package's.
-Thirty-six choices were each tied to the line of code that makes them: twenty-four are choices
-of the pattern made again in this model's code, under the pattern's names, and twelve are
+Thirty-seven choices were each tied to the line of code that makes them: twenty-four are choices
+of the pattern made again in this model's code, under the pattern's names, and thirteen are
 its own, since #93 moved the search on a form (`search_form`) to the pattern file.
 
 **What stands.** What is new here follows the books where they speak to a fit made by hand. The
@@ -227,6 +227,7 @@ page; `differs by design` names where the decision is recorded.
 | `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. The verdict is the pattern's row's, and whether it stands with the passages found since is #83. | outside the books |
 | `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
 | `standard_rule` | `R/recovery-multiscale.R:24` | A design is standard with at least 35 sites, psi from 0.3 to 0.5, theta from 0.1 to 0.9, a chance of at least 0.93 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least half the sites with three or more samples. Three parts were chosen on measurements, each by a rule written before its grid was run: the floor, first 0.8, then 0.96 (#49), now 0.93 read on three samples a site, a line chosen after both were seen; the half of the sites with three samples, kept once every weakest survey that wording admits met the bar (#88); and the range of occupancy, first 0.3 to 0.7, cut to 0.5 where surveys at 0.6 miss on the site state (#86). Above 0.5, since #109, the floor rises with occupancy, by a rule written before its grid was run: a chance of at least 0.96 at 0.6 and 0.98 at 0.7 (#102). Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and every survey of independent sites measured inside the rule meets the bar with room (sites that share water break an assumption the rule does not read); some larger surveys outside it meet too. The line the floor is read on was chosen after both were seen. | aligned |
+| `rule_grids` | `R/recovery-multiscale.R:50` | What each rule that chose a part of `standard_rule` is read on: a table of simulated kinds of survey, a cell each. A cell is inside where it meets what a standard design is held to with a margin of at least 2, the margin being how far the nearest number its verdict reads is from its line, in that number's Monte Carlo errors: a simulated number is only as exact as its count of draws allows (BDA3 ch. 10, p. 267), and these rules read that error where the bar does not. The floor: site detections of 0.84, 0.87, 0.90, 0.93 and 0.96 at 35, 40 and 60 sites with three samples a site, the lowest with every cell at it and above inside, or 0.96 where none is; the same grid with two samples is measured beside it and sets nothing. The share of sites: three samples at half the sites with two or one at the rest, at those of 0.93 and 0.96 the wording admits, nine cells, and half stands only with every one inside. The range: occupancies of 0.3 to 0.7 by tenths, with three and five samples at 0.93, each end the farthest value from 0.5 with every cell between inside. The floor above 0.5: occupancies of 0.6 and 0.7 at 0.93, 0.96 and 0.98. When each was written is `standard_rule`'s to say. | aligned |
 | `recovery_gof_off` | `R/recovery-multiscale.R:287` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
 | `recovery_live` | `tests/testthat/helper-recovery.R:8` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
 | `estimand_parameter` | `R/recovery-multiscale.R:289` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |
@@ -265,4 +266,4 @@ None. The row that should change at the first read, the rule that calls a design
 Every page cited above, as the check enumerates them.
 
 - Rethinking: 44, 56, 61, 111, 161, 169, 185, 211, 219, 376, 499, 517
-- BDA3: 84, 89, 91, 146, 172, 202, 261, 270, 311, 312, 313, 356, 412, 450, 520
+- BDA3: 84, 89, 91, 146, 172, 202, 261, 267, 270, 311, 312, 313, 356, 412, 450, 520

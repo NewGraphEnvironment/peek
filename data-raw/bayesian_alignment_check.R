@@ -147,7 +147,7 @@ reviews$occupancy <- local({
     se_delta              = c("R/utils.R", "se = se_eta * est * (1 - est),"),
     interval_coefficient  = c("R/utils.R", "data.frame(estimate = eta, se = se_eta, lower = eta - z * se_eta, upper = eta + z * se_eta)"),
     interval_level        = c("R/pk_fit_occupancy.R", "pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, level = 0.95, nsim = 199) {"),
-    interval_missing      = c("R/utils.R", "se_eta[!ok] <- NA_real_"),
+    interval_missing      = c("R/utils.R", "se_eta[!ok] <- NA_real_", "interval_cols <- c(\"se\", \"lower\", \"upper\")"),
     estimate_at_mean      = c("R/pk_fit_occupancy.R", "d_psi$x_mean <- colMeans(d_psi$x)"),
     likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE, control = control)"),
     boundary_limit        = c("R/pk_diag_boundary.R", "pk_diag_boundary <- function(fit, distance = 0.01) {"),
@@ -205,6 +205,16 @@ reviews$occupancy <- local({
     no_pooling            = c("R/utils.R", "if (any(c(\"|\", \"||\") %in% all.names(formula))) {")
   )
   # nolint end
+  # a constant the walk of constants asks no row for, by name, each `c(<file>, <constant>, <reason>)`: it holds no
+  # choice a row could give a verdict to, and the reason says what it is. The log prints each
+  constants_excused <- list(
+    c("R/recovery.R", "recovery_sources",
+      "which files are each model's, for the digest of its logged run; test-recovery-bundle.R holds every file under R/ to a list"),
+    c("R/recovery.R", "recovery_sources_none",
+      "the files under R/ that are no model's; test-recovery-bundle.R holds every file under R/ to a list"),
+    c("R/recovery-occupancy.R", "recovery_gof_sim_occupancy",
+      "a second name for the function recovery_gof_simulate, by which data-raw/recovery_run.R finds the simulator")
+  )
   # what the code does not do, by choice. A row that says nothing compares two fits cannot be held by a pattern for
   # every way of comparing them, so the check is a tripwire: it counts the lines of this model's files under R/ that
   # hold one of the row's words (any case) and holds the count the row was written against. aic is made on one line
@@ -251,7 +261,7 @@ reviews$occupancy <- local({
 reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 57L    # the page citations its file makes; change it with the file
+  n_pages <- 58L    # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV: none since #68 moved the rule's floor, when
   # the two this file took from data-raw/multiscale_samples.R at the first floor went with their sentence
   numbers_other <- character()
@@ -294,6 +304,7 @@ reviews$multiscale <- local({
     no_false_positive       = c("R/pk_sim_multiscale.R", "y <- array(stats::rbinom(prod(shape), 1L, p_arr), shape) * rep(a, n_replicate)"),
     sim_truth               = c("R/pk_sim_multiscale.R", "attr(y, \"truth\") <- list(psi = psi, theta = theta_mat, p = p_arr, z = z, a = a)"),
     standard_rule           = c("R/recovery-multiscale.R", "sites = 35, psi_low = 0.3, psi_high = 0.5, theta_low = 0.1, theta_high = 0.9, detected = 0.93,", "sample_detected = 0.8, samples = 3, resampled = 0.5", "recovery_rule_multiscale_high <- data.frame(psi = c(0.6, 0.7), detected = c(0.96, 0.98))"),
+    rule_grids              = c("R/recovery-multiscale.R", "detection = c(0.84, 0.87, 0.90, 0.93, 0.96), sites = c(35, 40, 60), samples = 3, margin = 2,", "fallback = 0.96, context = 2", "samples = 3, share = 0.5, detection = c(0.93, 0.96), sites = c(35, 40, 60), rest = c(2, 1), p = c(0.6, 0.9),", "psi = c(0.3, 0.4, 0.5, 0.6, 0.7), centre = 0.5, samples = c(3, 5), sites = c(35, 40, 60), detection = 0.93,", "psi = c(0.6, 0.7), detection = c(0.93, 0.96, 0.98), samples = c(3, 5), sites = c(35, 40, 60), margin = 2"),
     recovery_gof_off        = c("R/recovery-multiscale.R", "fit = function(sim) pk_fit_multiscale(sim, nsim = 0),"),
     recovery_live           = c("tests/testthat/helper-recovery.R", "peek:::recovery_run(\"multiscale\", design, reps = 1000, seed = 20261115)"),
     estimand_parameter      = c("R/recovery-multiscale.R", "cbind(data.frame(parameter = three, truth = c(psi, theta, p)), pick(fit$estimates))"),
@@ -305,6 +316,12 @@ reviews$multiscale <- local({
     long_weak_case          = c("R/recovery-multiscale.R", "long_weak = plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.15, 0.6),")
   )
   # nolint end
+  # a line of a constant that is a whole line of its file more than once, so that no anchor can hold it: held by
+  # its constant's name, one item to one line, each `c(<row>, <file>, <constant>, <line>)`
+  constants <- list(
+    c("rule_grids", "R/recovery-multiscale.R", "recovery_form_multiscale", "margin = 2"),
+    c("rule_grids", "R/recovery-multiscale.R", "recovery_psi_range_multiscale", "margin = 2")
+  )
   # the words of a tripwire carried under one of the pattern's names are the pattern's, and the check holds the
   # two copies equal. Counted over this model's files under R/, the ones every model shares among them: aic is
   # made on one line of the fit and passed on one, and passed on two of R/fit-object.R; no line names a prior,
@@ -351,7 +368,7 @@ reviews$multiscale <- local({
 reviews$removal <- local({
   file <- "research/bayesian_alignment_removal.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 71L   # the page citations its file makes; change it with the file
+  n_pages <- 72L   # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV of removal's: the p a prototype of peek#12 measured
   # with abundance at each site a parameter (planning/archive, issue 12, findings.md). The pool also takes the
   # pattern's rows, and a cell of occupancy's rounds to the same digits, so the check would pass it unnamed: it is
@@ -386,6 +403,7 @@ reviews$removal <- local({
     gof_not_run            = c("R/pk_fit_removal.R", "if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {"),
     gof_reason_two_passes  = c("R/pk_fit_removal.R", "return(c(gof = \"with two passes, where the catch fell, the model fits the catch on each pass exactly\"))"),
     gof_sites_statistic    = c("R/pk_fit_removal.R", "expected <- outer(rowSums(y), pi / sum(pi))", "sum(((y - expected)^2 / expected)[expected > 0])"),
+    gof_sites_rule         = c("R/recovery-removal.R", "candidates = c(\"chisq_sites\", \"mean_pass\"), level = 0.05, margin = 2, prefer = \"chisq_sites\""),
     gof_simulate_plugin    = c("R/pk_fit_removal.R", "sim <- pk_sim_removal(nrow(y), ncol(y), n_fish = round(fit$fitted$N), p = fit$fitted$p)"),
     aic                    = c("R/pk_fit_removal.R", "vcov = v, loglik = loglik, aic = -2 * loglik + 2,"),
     missing_visit          = c("R/pk_fit_removal.R", "if (anyNA(y)) {"),
