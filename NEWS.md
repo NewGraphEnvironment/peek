@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.12.1
 
 * `?pk_diag_gof` and `?pk_fit_multiscale` say what a multi-scale fit's goodness-of-fit check does
   not see: DNA that is likelier in some sites' samples than in others' where the fit gives every
