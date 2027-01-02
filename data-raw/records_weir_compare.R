@@ -8,8 +8,8 @@
 #     tee data-raw/logs/records_weir_compare/<yyyymmdd>_i193_records_weir_compare_andreafsky.txt
 #
 # The tables are the camera-trap tables the first-user repo's `andreafsky_to_wi.R` writes: a row of
-# `images.csv` for each hour and code with a count above zero. It stops on an input it cannot
-# read, and ends with an error on any difference: none has a cause it knows.
+# `images.csv` for each hour and code with a count above zero, the seven dates left out there too. It
+# stops on an input it cannot read, and ends with an error on any difference: none has a cause it knows.
 
 pkgload::load_all(quiet = TRUE)
 f <- c(weir = Sys.getenv("WEIR"), images = Sys.getenv("WEIR_IMAGES"))

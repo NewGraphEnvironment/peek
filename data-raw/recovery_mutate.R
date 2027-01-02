@@ -9825,6 +9825,33 @@ mutations <- list(
     tests = "pk_records_weir"
   ),
   list(
+    id = "weir-columns-other", what = "a file with a column beyond the four refused",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "if (length(lacks)) {",
+      "if (length(lacks) || ncol(x) > 4) {"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-species-other", what = "a species name that is not one of the published codes' kind refused",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "refuse(is.na(species)",
+      "refuse(is.na(species) | !grepl(\"_Count$\", species)"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
+    id = "weir-species-left-out", what = "a species named only on the seven dates left out of the table",
+    file = "R/pk_records_weir.R",
+    edits = list(c(
+      "codes <- unique(d$species)",
+      "codes <- unique(d$species[!d$date %in% weir_dates_off$written])"
+    )),
+    tests = "pk_records_weir"
+  ),
+  list(
     id = "weir-absent-zero", what = "a species with no row in an hour read as none seen",
     file = "R/pk_records_weir.R",
     edits = list(c(

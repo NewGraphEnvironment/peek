@@ -34,6 +34,18 @@ test_that("an hour is a unit, with a row for each code, every column mapped", {
   expect_identical(pk_records_check(x), x, ignore_attr = "checks")
 })
 
+test_that("any species name is read, and a column beyond the four is ignored", {
+  d <- weir_two()
+  x <- read_weir(d)
+  named <- d
+  named$species[named$species == "Pink_Count"] <- "pink salmon"
+  y <- read_weir(named)
+  expect_identical(y$taxon, ifelse(x$taxon == "Pink_Count", "pink salmon", x$taxon))
+  expect_identical(y$count, x$count)
+  d$Observer <- rep(c("A", "", "B"), 6)
+  expect_identical(read_weir(d), x)
+})
+
 test_that("each hour label is its hour, the two odd ones too, and the label HH00-HH59 is always read", {
   x <- read_weir(weir_rows("2020-06-30", weir_labels, list(Pink_Count = 0:23)))
   expect_identical(x$count, as.numeric(0:23))
@@ -107,6 +119,14 @@ test_that("the seven dates are left out and named, and the help's lines put them
           "2021-07-21 to 2021-07-27 is likely meant")
   )
   expect_identical(weir_check(x, "read_rows")$n, as.numeric(nrow(planted)))
+
+  # a species named on those dates alone is one the file names, so it is unknown in the hours kept
+  alone <- rbind(weir_rows("2021-02-21", "0100-0159", list(Coho_Count = 1)),
+                 weir_rows(season, "0100-0159", list(Pink_Count = 1)))
+  alone <- read_weir(alone)
+  expect_identical(alone$taxon, rep(c("Coho_Count", "Pink_Count"), 2))
+  expect_identical(alone$detected, c(NA, 1L, NA, 1L))
+  expect_identical(weir_check(alone, "id_not_counted")$value, "1 of 2: Coho_Count 2021")
 
   # an hour with the feed down on a date left out is not among the hours the checks count
   down <- rbind(weir_rows("2021-02-21", "0100-0159", list(Pink_Count = NA)),
