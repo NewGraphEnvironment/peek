@@ -73,9 +73,10 @@
 #'
 #' @section Before a history or a fit:
 #' One weir is one site, and its seasons are visits. [pk_history_units()] with `by = "visit"` makes each
-#' season a unit, and [pk_history_build()] with `visit = 1` then gives its days. A day is 1 where any hour
-#' had the species, and otherwise unknown where it was not counted in any of the day's hours that others
-#' were. A day with some hours down is read from the rest.
+#' season a unit, and [pk_history_build()] with `visit = 1` then gives its days. A day is 1 if the species
+#' was counted passing in any of its hours. If not, it is unknown if there was even one hour in which
+#' others were counted and the species was not, and 0 otherwise. Hours with the feed down say nothing, so a
+#' day with some of them is read from the rest.
 #'
 #' **Hours are not repeat looks at one unchanging state.** Fish pass a weir in a run that starts, peaks and
 #' ends, so an hour with none says little about the next, and an occupancy fit that takes hours or days as
@@ -84,7 +85,7 @@
 #'
 #' With no instant, a count gives [pk_fit_overlap()] no time of day, and [pk_events_group()] makes each
 #' hour with the species one event, whatever the number of fish. [pk_history_matrix()] refuses a species that
-#' was not counted in a unit: leave out the species or the season.
+#' is unknown in a unit, as one not counted in a season is: leave out the species or the season.
 #'
 #' @section What is refused:
 #' The read stops, naming the first case by its row in the file, on: a date not written `YYYY-MM-DD`; an

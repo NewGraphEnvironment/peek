@@ -13,3 +13,6 @@
   is (a), `pk_records_weir()`
 - Phase 1: the reader, its help and 13 tests
 - Phase 2: `data-raw/records_weir_compare.R`: no differences on the published file, as published and corrected
+- Phase 3: the documents; the public scan finds nothing the branch added. No lesson so far that is not in
+  `research/lessons.md`
+- Phase 4: 46 mutation rows (`weir-*`), a first run of them with the two rows changed: 48 of 48 noticed

@@ -108,9 +108,10 @@ Taking columns from the table, or running \code{\link[=pk_records_check]{pk_reco
 \section{Before a history or a fit}{
 
 One weir is one site, and its seasons are visits. \code{\link[=pk_history_units]{pk_history_units()}} with \code{by = "visit"} makes each
-season a unit, and \code{\link[=pk_history_build]{pk_history_build()}} with \code{visit = 1} then gives its days. A day is 1 where any hour
-had the species, and otherwise unknown where it was not counted in any of the day's hours that others
-were. A day with some hours down is read from the rest.
+season a unit, and \code{\link[=pk_history_build]{pk_history_build()}} with \code{visit = 1} then gives its days. A day is 1 if the species
+was counted passing in any of its hours. If not, it is unknown if there was even one hour in which
+others were counted and the species was not, and 0 otherwise. Hours with the feed down say nothing, so a
+day with some of them is read from the rest.
 
 \strong{Hours are not repeat looks at one unchanging state.} Fish pass a weir in a run that starts, peaks and
 ends, so an hour with none says little about the next, and an occupancy fit that takes hours or days as
@@ -119,7 +120,7 @@ those still to come.
 
 With no instant, a count gives \code{\link[=pk_fit_overlap]{pk_fit_overlap()}} no time of day, and \code{\link[=pk_events_group]{pk_events_group()}} makes each
 hour with the species one event, whatever the number of fish. \code{\link[=pk_history_matrix]{pk_history_matrix()}} refuses a species that
-was not counted in a unit: leave out the species or the season.
+is unknown in a unit, as one not counted in a season is: leave out the species or the season.
 }
 
 \section{What is refused}{

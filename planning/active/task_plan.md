@@ -100,15 +100,15 @@ Mechanism, decided in this plan (2026-12-31):
 
 ## Phase 3: what the documents say
 
-- [ ] `research/records.md`: the weir's section from "on paper" to built (`NA` is by hour, not "that season"; the labels, the offset, the seven dates, the comparison's counts) and its header
-- [ ] `research/boundary.md` (the row of three converters) and `research/public.md` (the row on readers checked against real tables)
-- [ ] `vignettes/peek.Rmd`, "What does it not do?": the sources it reads, with their count
-- [ ] `CLAUDE.md` above the conventions marker, `NEWS.md` under the development heading, `research/lessons.md` under "Readers" only where something was learned
-- [ ] `python3 data-raw/public_scan.py --only tree`
+- [x] `research/records.md`: the weir's section from "on paper" to built (`NA` is by hour, not "that season"; the labels, the offset, the seven dates, the comparison's counts) and its header
+- [x] `research/boundary.md` (the row of three converters) and `research/public.md` (the row on readers checked against real tables)
+- [x] `vignettes/peek.Rmd`, "What does it not do?": the sources it reads, with their count
+- [x] `CLAUDE.md` above the conventions marker, `NEWS.md` under the development heading, `research/lessons.md` under "Readers" only where something was learned
+- [x] `python3 data-raw/public_scan.py --only tree`
 
 ## Phase 4: guards shown red, and the whole suite
 
-- [ ] A mutation row in `data-raw/recovery_mutate.R` for each rule of the reader, each shown to find its source once
+- [x] A mutation row in `data-raw/recovery_mutate.R` for each rule of the reader, each shown to find its source once
 - [ ] Merge `origin/main` (two sibling readers edit the same lists, article line and documents), then `/code-check branch`, before the long runs
 - [ ] `data-raw/records_weir_compare.R` again after the last change to the reader, its log the one committed
 - [ ] The whole suite with `TESTTHAT_CPUS=4`; after it, never beside it, the mutation table by id for the rows added or changed, its log and README line committed
