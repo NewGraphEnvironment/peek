@@ -233,3 +233,86 @@ with the default branch that day.
   `recovery_form_multiscale` changed to 3, and multi-scale's run failed with four lines, each the
   walk's (the item holds no line of its constant; the other item's line is now in its file once;
   lines 92 and 146 cited by no row); the line restored, PASS.
+
+## Phase 3, 2027-01-02
+
+Both books were extracted once (`pdftotext -layout`, split on form feeds, the ligatures spelled
+out, a printed page the PDF's page less 10 for BDA3 and 16 for Rethinking) and each family below
+was searched over the whole text of both, its lines joined across a line-end hyphen. Every hit
+was read in its sentence; the pages named as read whole were read whole.
+
+### The families, and what each found
+
+| family | BDA3 | Rethinking |
+|---|---|---|
+| `bootstrap` (tested on BDA3 p. 96) | 93, 96, 100, 379, 548, 571; 617, 635 and 655 are the references and the index | 478 |
+| `jackkni` | 93, 96, 100, 176; 660 is the index | none |
+| `parametric bootstrap` | none | none |
+| `resampl` | 176 (the jackknife); importance resampling on the rest (266, 270 to 273, 319, 326, 330, 337, 349, 424, 436, 439 to 442, 446, 524, 528, and the references and index) | 11 (an imagined resampling of data) |
+| a refit of simulated data (`refit`, `re-fit`, a fit to simulated, replicated or fake data, `fake data`) | 270, 272, 350, 433 (fake data fitted to test a computation); 157 and 176 refit real data | 360, 367, 411 (a model fitted to simulated data); 121, 122, 217, 230, 366 refit real data |
+| `von Mises` | none | none |
+| `circular`, `directional` | 256 (circular reasoning) | 174 (of a graph), 264 (a ring of islands) |
+| a time of day (`time of day`, `hour of day`, `hour`, `clock`) | 397 (the hour as a factor); 81, 136, 137, 220, 240, 477, 570, 571 are an hour as a span | 435, 441 (morning or afternoon, an indicator); 398, 450, 525 are a span |
+| `wrapped`, `wraps round`; `activity pattern`, `diel`, `circadian` | none | none |
+| night and day (`midnight`, `dawn`, `dusk`, `sunrise`, `sunset`, `nocturnal`, `diurnal`, `night`) | 22 | 11, 34, 71, 72, 503, none a time of an event |
+| `periodic`, `seasonal` | 502, 505 to 509, 517 (an exercise on the births model); 279, 281, 300 are of a Markov chain; 613 a reference | 71, 191 (a Fourier series); 554, 575 the periodic table |
+| a day of the year (`day of the year`, `day of year`, `doy`, `day in year`, `blossom`) | 506 to 510, 517 | 114 to 122 (the blossom record: the first words are not on these pages, `doy` and "Day in year" are); 203, 378 |
+| `modulo`, `mod` | 506; 658 is the index | none |
+| `density estimat`, `kernel`, `bandwidth` | 513 to 516 and chapters 22 and 23 for the first; `bandwidth` on 535, 562, 564, 569, 570 | `density estimat` 53, 283; `kernel` 482 to 485 (a covariance kernel) |
+
+A family was tested on a page known to hold one of its words. The day-of-the-year family failed
+that test at first: Rethinking pp. 114 to 122 have "first day of blossom", `doy` and "Day in
+year", and not "day of the year", so those words were added.
+
+### #182, the row `gof_refit`
+
+Read on the printed page for the bootstrap: BDA3 p. 93 (the section's list of concepts, "and the
+jackknife and bootstrap", whose "relation to Bayesian methods" it discusses), p. 96 (the paragraph
+headed "Nonparametric methods, permutation tests, jackknife, bootstrap", read whole), p. 100
+(exercise: intervals "using the jackknife or bootstrap"), p. 379 (exercise: "bootstrapping the
+data 100 times"), p. 548 (the limit of a Dirichlet process posterior as its precision goes to 0,
+"sometimes known as the Bayesian bootstrap"), p. 571 (chapter 23's bibliographic note: "introduced
+by Rubin (1981b)"); Rethinking p. 478 ("helps bootstrap your understanding"). The words
+"parametric bootstrap" are in neither text. The row's sentence is written from these, and its
+verdict, `outside the books`, stands: no page found teaches a refit of each simulated survey for
+a statistic's reference distribution, and the row does not say the books lack one, only that
+neither has the name. Decision 8 does not arise.
+
+The copies, each read against the same pages: the pattern file's lines 68, 234 and 479 say the
+parametric bootstrap is not taught by, or not in, the two books, which holds as written and was
+left; `research/references.md`'s row is of the detection literature and was left; the overlap
+file's prose said "Rethinking has no bootstrap" where its limit said the word is there once, and
+now says the word is there only as an idiom, and its row `bootstrap` cites the page.
+
+### #183, the row `kernel_rule`
+
+Read whole: BDA3 pp. 502 to 516, chapter 21 to the end of its bibliographic note (the exercises
+run on to p. 518, read to p. 517 for the one on the births model). Read on the printed page, each
+for the words #183 gives it: Rethinking pp. 71 and 191 (a Fourier series, "periodic functions"),
+114 to 122 (the blossom record), 174 ("directional", of a graph), 203 and 378 ("each day of the
+year", a forecaster's record and a count of manuscripts), 435 and 441 (morning or afternoon, an
+indicator); BDA3 p. 397 (the hour as a factor in an analysis of variance).
+
+What the chapter has that the row did not say: periodicity as something a covariance function
+can express (p. 502); a day-of-year effect with a covariance that is periodic alone (p. 508); the
+births model's hyperparameters held at the mode of their marginal posterior, "fine in practice"
+with a twenty-year record, central composite design integration giving "visually
+indistinguishable plots" (p. 506); a density estimated by a logistic Gaussian process (p. 513),
+its example with "90% pointwise posterior intervals" and "the marginal posterior mode for the
+hyperparameters" (p. 514). The density estimates of section 21.5 are of values on the line
+(galaxy speeds, lake acidity) with a squared exponential or Matérn covariance; no page of the
+chapter puts a periodic covariance on a density. The row's verdict, `differs`, stands.
+
+**The limit on times on a circle stays as it is.** It lists the families searched and what they
+found, and says a search of words cannot rule out what it does not find. Each of its statements
+was read again on its page today (BDA3 pp. 505 and 506; Rethinking p. 114: "first day of blossom",
+86 to 124), each family it lists was searched again with the result above, and it makes no
+statement of what the books lack. What the whole reading of the chapter added is an argument
+about the row, and is in the row.
+
+### Counts
+
+The pattern file: 131 page citations (125), Rethinking 17 pages and BDA3 30; prose words 4,942.
+The overlap file: 64 citations (58), Rethinking 11 pages and BDA3 19; prose words 2,949, from
+3,000: its header and one sentence gained 14 words and five page numbers, and its last limit,
+which said a constant asks for no row, became a clause that is true of the check now.

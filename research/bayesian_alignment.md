@@ -9,7 +9,8 @@ multi-scale occupancy (`search_form`, #93), and two on 2026-12-31 for what activ
 into code every model shares (`checks_no_optimiser`, `recovery_no_gof`, #56), when two rows gained
 a sentence on a fit with no design, and two on 2027-01-01 for what richness put into it
 (`bar_point`, `backend_version`, #80), when `bar`, `bar_coverage` and `recovery_logged` each
-gained a sentence, as `interval_missing` did on 2027-01-02 (#198) · **Issues:** #18 (the review); #3
+gained a sentence, as `interval_missing` did on 2027-01-02, when `gof_refit` was read again on
+every page found (#198) · **Issues:** #18 (the review); #3
 built what it reads; #19, #20, #21 and #22 changed the six rows it found should change, and #23
 made the measurement it asked for; #38, #33 and #83 are what is open · **Produced by:** the code at
 this file's commit, read line by line; knowledge's `statistics` store as it was on 2026-11-16
@@ -387,7 +388,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `gof_statistic` | `R/pk_fit_occupancy.R:552` | One statistic, a chi-square over detection histories, where the book picks a measure for each aspect of the data that matters (BDA3 ch. 6, p. 146). It sees detection that differs among sites and not broken closure. The statistic itself is the occupancy literature's. | differs |
 | `gof_simulate_plugin` | `R/pk_fit_occupancy.R:595` | Surveys are simulated from one set of fitted values, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
 | `gof_keeps_missing` | `R/pk_fit_occupancy.R:597` | A simulated survey is given the data's missing visits, not the rule that made them, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops after a first detection the fit is sound (BDA3 ch. 18, p. 450) and the check rejected 12 of 12 sound surveys (measured for this review). The check is not run where no site was visited after its first detection and some site had an occasion left, and its row and its documentation say what it assumes (#21). The simulation does not apply the rule; whether a fit should name one is #38. | differs |
-| `gof_refit` | `R/pk_diag_gof.R:114` | Each simulated survey is refitted before its statistic is taken: the parametric bootstrap, which neither book teaches (BDA3 ch. 4, p. 96 names the bootstrap only). A simulated survey that cannot be refitted is left out, and the note counts them. | outside the books |
+| `gof_refit` | `R/pk_diag_gof.R:114` | Each simulated survey is refitted before its statistic is taken: the parametric bootstrap, a name the text of neither book holds. BDA3 names the jackknife and bootstrap among the statistical concepts whose relation to Bayesian methods it discusses (BDA3 ch. 4, p. 93); says of methods that avoid a complete probability model that there is generally no clear method for constructing an estimator to bootstrap in hypothetical replications, and that it would sooner build a probability model and check it against the data (BDA3 ch. 4, p. 96); asks for the jackknife or the bootstrap in one exercise (BDA3 ch. 4, p. 100) and for a bootstrap of the data in another (BDA3 ch. 14, p. 379); and gives the name Bayesian bootstrap to the limit of a Dirichlet process posterior (BDA3 ch. 23, p. 548), saying who introduced it (BDA3 ch. 23, p. 571). Rethinking has the word once, as an idiom (Rethinking ch. 14, p. 478). A simulated survey that cannot be refitted is left out, and the note counts them. | outside the books |
 | `gof_p_value` | `R/pk_diag_gof.R:123` | The p-value is the share of simulated surveys at least as far from their fit as the data, one for each statistic a model has (removal has two since #109, read on the same simulated surveys), from 199 by default: the book's estimate (BDA3 ch. 6, p. 146). Counting the data among them is the simulation test's convention and is not on that page. It cannot be smaller than 1 in 200; at the 39 the tests use, 1 in 40. | aligned |
 | `gof_alpha` | `R/pk_diag_gof.R:82` | `gof` passes at 0.05 or above, and only a large statistic fails. The book reads both tails, and offers 0.05 to 0.95 as a reasonable range (BDA3 ch. 6, p. 150 and BDA3 ch. 6, p. 151). peek's number is a calibrated classical test, 0.040 rejected where the model holds, not the posterior quantity the book's caution about accepting a model is written for. | differs |
 | `gof_chat` | `R/pk_diag_gof.R:125` | c-hat, the statistic over its simulated mean, is printed in the note and used for nothing. Neither book has it. | outside the books |
@@ -500,5 +501,5 @@ stand: the richness file's row `unseen_counted` has the pages.
 
 Every page cited above, as the check enumerates them.
 
-- Rethinking: 19, 42, 43, 44, 56, 61, 111, 161, 185, 214, 219, 357, 376, 408, 499, 517
-- BDA3: 84, 89, 90, 91, 92, 96, 115, 146, 150, 151, 172, 202, 267, 270, 311, 312, 313, 314, 315, 316, 317, 356, 412, 450, 520
+- Rethinking: 19, 42, 43, 44, 56, 61, 111, 161, 185, 214, 219, 357, 376, 408, 478, 499, 517
+- BDA3: 84, 89, 90, 91, 92, 93, 96, 100, 115, 146, 150, 151, 172, 202, 267, 270, 311, 312, 313, 314, 315, 316, 317, 356, 379, 412, 450, 520, 548, 571

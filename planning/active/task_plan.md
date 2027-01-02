@@ -229,41 +229,41 @@ already disagrees with another; every page #183 lists is read, not only BDA3's r
 range runs to the chapter's end; the limit on times on a circle says only what was found on
 pages read.
 
-- [ ] Before building: the backlog's members re-check for batch 39, as /planning-init step 4 gives it
-- [ ] Extract both books by page once, by the lessons file's method, and write the word
+- [x] Before building: the backlog's members re-check for batch 39, as /planning-init step 4 gives it
+- [x] Extract both books by page once, by the lessons file's method, and write the word
       families before searching: for #182 the bootstrap, the jackknife, resampling and a refit
       of simulated data; for #183 the families its body lists, and density estimation. A family
       is tested on a page known to hold one of its own words, and every hit of every family is
       read on its page, not only the pages an issue lists.
-- [ ] #182: read BDA3 pp. 93, 96, 100, 379, 548 and 571 and Rethinking p. 478 on the printed
+- [x] #182: read BDA3 pp. 93, 96, 100, 379, 548 and 571 and Rethinking p. 478 on the printed
       page. Write the sentence of the pattern's row `gof_refit` from the pages, each cited in
       the form the check reads. BDA3's 617, 635 and 655 are its references and index: they have
       no chapter and are not cited.
-- [ ] Every copy of what that row says, each read against the same pages and corrected where it
+- [x] Every copy of what that row says, each read against the same pages and corrected where it
       differs: the pattern file's lines 68, 234, 390 and 479; the overlap file's lines 117 to
       118, 195 and 244; `research/references.md` line 149 (line numbers at `cb34b47`;
       `git grep -n -i bootstrap` over those files finds them again). The overlap file says at
       line 118 that Rethinking has no bootstrap and at line 244 that it has the word once. If
       the pattern's prose near line 234 gains a page of a chapter its part heading does not
       list ("BDA3 ch. 4, 6, 8"), the heading's list follows.
-- [ ] #183: read BDA3 pp. 502 to 516 whole against overlap's row `kernel_rule`, and each other
+- [x] #183: read BDA3 pp. 502 to 516 whole against overlap's row `kernel_rule`, and each other
       page #183 lists on its printed page (Rethinking pp. 71, 114 to 122, 174, 191, 203, 378,
       435 and 441; BDA3 p. 397). Say in the row how a kernel estimate with a plug-in bandwidth
       stands against a Gaussian process with a periodic covariance, and against the book's
       density estimate by a Gaussian process, where the pages bear it.
-- [ ] The overlap file's limit on times on a circle states only what was found on pages read;
+- [x] The overlap file's limit on times on a circle states only what was found on pages read;
       if it stays as it is, `findings.md` says why. No sentence on what the two books lack is
       written that is wider than the families searched.
-- [ ] The overlap file's prose count does not rise: at or under 3,000, or, if a merge has put it
+- [x] The overlap file's prose count does not rise: at or under 3,000, or, if a merge has put it
       over, no higher than it is on the default branch. A sentence added outside the table is
       paid for by a cut, counted before and after.
-- [ ] A verdict that would change: decision 8. If that of `gof_refit` changes, the sentence of
+- [x] A verdict that would change: decision 8. If that of `gof_refit` changes, the sentence of
       `research/references.md` that counts the rows outside the books, and the rows of
       `research/references.csv` anchored in that file, follow, and
       `tests/testthat/test-references.R` is run from the source tree with `NOT_CRAN=true`.
-- [ ] The overlap file's header no longer names #182 and #183 as open; it is reworded with no
+- [x] The overlap file's header no longer names #182 and #183 as open; it is reworded with no
       word added.
-- [ ] Pins, page lists and header dates follow; the check passes one model at a time.
+- [x] Pins, page lists and header dates follow; the check passes one model at a time.
 
 ## Phase 4: The planted defects
 

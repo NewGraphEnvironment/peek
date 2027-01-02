@@ -1,9 +1,9 @@
 # Activity overlap against the two books
 
-**Verified:** 2026-12-31 · **Issues:** #56 (this read); #13 built what it reads; #18 read the
+**Verified:** 2026-12-31; `kernel_rule` and `bootstrap` on 2027-01-02 (#198) · **Issues:** #56 (this read); #13 built what it reads; #18 read the
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #179 is the row it
-says should change, #180 and #181 are the questions it files, #182 is a sentence of the pattern file
-that its search found short of pages, #183 keeps the passages of a sentence cut from this file, and
+says should change, #180 and #181 are the questions it files, #182 was a sentence of the pattern file
+that its search found short of pages and #183 the passages of a sentence cut from this file, and
 #83 asks of the pattern's rows the question this read answers for its own two rules · **Produced
 by:** the code at this file's commit, read line by line and run on the cases its sentences name; the
 logged run behind `research/recovery.md`'s section on this estimate, and the two runs that chose its
@@ -114,8 +114,8 @@ bar's numbers; that is one pattern.
 
 The interval is a bootstrap's: each species' detections drawn again, the overlap estimated from each
 draw, and the draws' quantiles moved by how far their mean sits from the estimate. BDA3 puts the
-bootstrap among the methods with no probability model (BDA3 ch. 4, p. 96). Rethinking has no
-bootstrap. A percentile interval is how Rethinking summarises samples (Rethinking ch. 3, p. 54),
+bootstrap among the methods with no probability model (BDA3 ch. 4, p. 96). Rethinking has the word
+only as an idiom. A percentile interval is how Rethinking summarises samples (Rethinking ch. 3, p. 54),
 there samples of a posterior.
 
 Three intervals were candidates, and the one kept was chosen by a rule written before any was
@@ -187,12 +187,12 @@ offered (`pooled_pattern`).
 | `gof_none` | `R/pk_fit_overlap.R:440` | `gof` comes back not run, with the estimator's own reason: a check by simulation compares the data with replicated data drawn from the model (BDA3 ch. 6, p. 145), and there is no model to draw from. The fit asks for 1 simulated survey so that the row gives this reason; asked for none, the row says none was asked for. So nothing in a fit tests what the estimate takes as given, which is the book's complaint of such methods (BDA3 ch. 4, p. 96). | differs |
 | `sample_checks` | `R/pk_fit_overlap.R:432` | `detections_a` and `detections_b` fail below 50 detections of that species, and are the only checks a fit can fail. The pattern's sample checks say where no estimate exists (BDA3 ch. 4, p. 89); these say where one rests on few detections. They pass from 50, where the estimate is held to the bar from 400: at 100 and 200 detections near the top of the range it ran 0.043 and 0.024 low with no fit flagged. Whether a row should say so is Issue #181. | differs |
 | `two_estimators` | `R/pk_fit_overlap.R:394` | The paper's estimator 1, the area under the lower density, below 50 detections of the scarcer species, and its estimator 4, read at the detections, from 50. The paper gives the direction and no count; 50 is the overlap package's. Which of two published estimators a sample size gets is a convention of the field's. | no bearing |
-| `kernel_rule` | `R/pk_fit_overlap.R:269` | Each pattern is a von Mises kernel at every detection, its concentration set from the detections by Taylor's rule on the largest of the three concentrations their first three moments give: a plug-in bandwidth, treated as known in the estimate and set again in each resample. BDA3's own pattern over a cycle is a model of counts: births by date, with a weekly pattern (BDA3 ch. 21, p. 505) and a yearly one (BDA3 ch. 21, p. 506), each given a covariance function with a periodic part. BDA3 estimates a density with a mixture model, whose bandwidths are chosen with their uncertainty, and sets it against kernel estimates (BDA3 ch. 22, p. 535). | differs |
+| `kernel_rule` | `R/pk_fit_overlap.R:269` | Each pattern is a von Mises kernel at every detection, its concentration set from the detections by Taylor's rule on the largest of the three concentrations their first three moments give: a plug-in bandwidth, treated as known in the estimate and set again in each resample. BDA3's own pattern over a cycle is a model of counts: births by date, a sum of Gaussian processes, periodicity being one thing a covariance function can express (BDA3 ch. 21, p. 502), with a weekly pattern (BDA3 ch. 21, p. 505) and a yearly one (BDA3 ch. 21, p. 506), each given a covariance function with a periodic part, and then a day-of-year effect whose covariance is periodic alone (BDA3 ch. 21, p. 508). Its hyperparameters, the length scales among them, are held at the mode of their marginal posterior, which the book calls fine with twenty years of days and found to plot the same as integrating over them (BDA3 ch. 21, p. 506): a plug-in too, and one the book checked. The chapter also estimates a density with a Gaussian process, a density on the line (BDA3 ch. 21, p. 513), its example giving pointwise posterior intervals with the hyperparameters again at their mode (BDA3 ch. 21, p. 514). BDA3 estimates a density with a mixture model as well, whose bandwidths are chosen with their uncertainty, and sets it against kernel estimates (BDA3 ch. 22, p. 535). | differs |
 | `smoothing_constant` | `R/pk_fit_overlap.R:173` | For the estimator read at the detections the kernel is 1.5 times Taylor's rule, where the paper has 1 and misses the bar at every size run; 1.25 for the other is the paper's, and only the design `few` measures it. It was set to reach the bar, on simulated surveys and no observed sample: Rethinking's warning of a model adjusted to reach a result is of one adjusted in light of the observed data (Rethinking ch. 4, p. 97), so this is on the side of that line the book recommends. What differs is what the rule chose on. BDA3 warns that lowering bias often costs variance (BDA3 ch. 4, p. 94), and the rule chose on bias, reading the spread only as the Monte Carlo error of a pair's mean; the spread itself was 2.77 points of overlap at the paper's value and 2.79 at the one chosen, at 400 detections. | differs |
 | `smoothing_rule` | `R/recovery-overlap.R:50` | The constant was chosen among four values by a rule committed before the run it reads, of 1,000 surveys a pair and size from one seed: the smallest number of detections at which some value puts the worst pair of patterns inside the bar by two Monte Carlo errors, then the value whose worst pair is nearest its truth, a tie going to the paper's side. Every value tried is in the table with its margin, and the margin is narrow. The plan changed once, from the paper's constant to a tuned one, after a prototype missed the bar, and the change is on the record: an analysis designed before its results, changed in the open (Rethinking ch. 17, p. 555), with every analysis tried described (Rethinking ch. 10, p. 319). | aligned |
 | `tuned_on_patterns` | `R/recovery-overlap.R:102` | The four standard designs are four of the smoothing run's 45 pairs of patterns, each among the 25 with a true overlap in the run's range of 0.4 to 0.8, on which alone the rule chose; of those 25, at 400 detections, two of the four are the pair furthest from its truth at 1.25 and the pair furthest at 1.5. The surveys are new and the patterns are not, where the book separates a score on the sample a fit was tuned on from a score on another, which is worse on average (Rethinking ch. 7, p. 213), and a check on fake data is formally over many true values (BDA3 ch. 10, p. 270). Only `sharp_peaks` holds a pattern the run did not. Issue #180 asks for the measurement. | differs |
 | `standard_rule` | `R/recovery-overlap.R:83` | A design is standard with at least 400 detections of each species, a true overlap from 0.4 to 0.8, and at most 2 peaks a species, none above a concentration of 5: where the estimate can work, found by simulation (Rethinking ch. 3, p. 61). The range of overlap and the limits on peaks were written at #13's gate, before the results; the 400 is the smoothing run's, by its rule (`smoothing_rule`), and is the largest number that run held. | aligned |
-| `bootstrap` | `R/pk_fit_overlap.R:403` | The standard error and the interval are from 999 resamples by default: each species' detections drawn again with replacement, apart, from R's generator, the kernel set again on each; the standard error is the standard deviation of their estimates. The bootstrap is among the methods BDA3 says avoid a probability model (BDA3 ch. 4, p. 96). Rethinking has no bootstrap. | differs |
+| `bootstrap` | `R/pk_fit_overlap.R:403` | The standard error and the interval are from 999 resamples by default: each species' detections drawn again with replacement, apart, from R's generator, the kernel set again on each; the standard error is the standard deviation of their estimates. The bootstrap is among the methods BDA3 says avoid a probability model (BDA3 ch. 4, p. 96). Rethinking has the word once, as an idiom (Rethinking ch. 14, p. 478). | differs |
 | `nboot_floor` | `R/pk_fit_overlap.R:109` | A fit refuses fewer resamples than put one in each tail of the interval asked for (40 at a level of 0.95), and with none gives the estimate with no standard error and no interval. That is where an interval can be read at all, not where it is read well: the book asks for enough draws that a quantity is estimated with reasonable accuracy, and by its measure of a share's error (BDA3 ch. 10, p. 267), said of draws from a posterior, the share in a tail is known at the floor to an error as large as the tail. A fit at the floor warns of nothing; the default of 999 is what the page would call enough. | differs |
 | `interval_level` | `R/pk_fit_overlap.R:100` | Intervals default to 0.95 and `level` is an argument: one interval at a conventional level, which the book declines to defend (Rethinking ch. 3, p. 56). As the pattern has it. | differs |
 | `interval_moved` | `R/pk_fit_overlap.R:196` | The interval is the resamples' quantiles, moved by how far their mean sits from the estimate and kept inside 0 and 1. A percentile interval is the book's summary of samples (Rethinking ch. 3, p. 54), there of a posterior and here of resampled estimates, shifted. Of three candidates it was kept on coverage alone, 0.908 to 0.930 on the standard designs, and BDA3 holds that coverage alone is not enough to judge an interval by (BDA3 ch. 4, p. 95). | differs |
@@ -249,16 +249,13 @@ offered (`pooled_pattern`).
   running head gives one, and to be listed below; its meaning rests on this read.
 - Statements about the code hold at this file's commit. The check fails when a line a row cites
   moves or changes, when `pk_fit_overlap()` or `pk_sim_overlap()` gains or changes a default, when the
-  rule for a standard design changes, or when a fit comes back with a check no row owns. It asks for
-  no row for a constant the estimator's files set at their top level, the rule for a standard design
-  apart (the smoothing, the interval kept, the count at which the estimator changes, the limits of its
-  arithmetic, what the two runs that chose them were given): for this read every line of each that
-  holds a value is a line a row cites, counted by a script kept with the review, and a new constant,
-  or a line added to one, would ask for none.
+  rule for a standard design changes, when a fit comes back with a check no row owns, or when a
+  constant the estimator's files set at their top level has a line that holds a value and no row
+  cites.
 
 ## The pages read
 
 Every page cited above, as the check enumerates them.
 
-- Rethinking: 54, 56, 61, 97, 114, 213, 319, 408, 499, 555
-- BDA3: 89, 90, 92, 94, 95, 96, 115, 145, 261, 267, 270, 301, 505, 506, 535
+- Rethinking: 54, 56, 61, 97, 114, 213, 319, 408, 478, 499, 555
+- BDA3: 89, 90, 92, 94, 95, 96, 115, 145, 261, 267, 270, 301, 502, 505, 506, 508, 513, 514, 535

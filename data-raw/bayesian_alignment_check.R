@@ -134,7 +134,7 @@ reviews <- list()
 reviews$occupancy <- local({
   file <- "research/bayesian_alignment.md"
   n_quotes <- 25L   # the quotes its file checks; change it with the file
-  n_pages <- 125L    # the page citations its file makes; change it with the file
+  n_pages <- 131L    # the page citations its file makes; change it with the file
   # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
   # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
   # under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
@@ -463,7 +463,7 @@ reviews$removal <- local({
 reviews$overlap <- local({
   file <- "research/bayesian_alignment_overlap.md"
   n_quotes <- 6L   # the quotes its file checks; change it with the file
-  n_pages <- 58L   # the page citations its file makes; change it with the file
+  n_pages <- 64L   # the page citations its file makes; change it with the file
   # the run that chose the interval, logged in a file with no `model` column and read whole into this pool
   csvs_own <- "recovery_interval.csv"
   # numbers to three or more decimals that are in no recovery CSV of overlap's and not in `csvs_own`: none. The
