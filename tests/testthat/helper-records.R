@@ -228,3 +228,46 @@ read_long <- function(x, ..., site = "pond", visit = "day", replicate = "well", 
   pk_records_pcr_long(x, survey = "ponds", site = site, visit = visit, replicate = replicate, result = result,
                       taxon = taxon, ...)
 }
+
+# The published weir file's 24 hour labels, its two odd ones as it writes them: 00:00 and 04:00.
+weir_labels <- replace(sprintf("%02d00-%02d59", 0:23, 0:23), c(1, 5), c("2400-0059", "0400-0559"))
+
+# Rows of a weir's file of hourly counts: a row for each date, hour label and code, in that order.
+# `counts` is a list named by code, of each code's counts over the hours of the dates, repeated to
+# fill them; `NA` is not counted.
+weir_rows <- function(dates, hours, counts) {
+  n <- length(dates) * length(hours)
+  data.frame(
+    Date = rep(dates, each = length(hours) * length(counts)),
+    Hour = rep(rep(hours, each = length(counts)), length(dates)),
+    species = rep(names(counts), n),
+    Count = as.vector(do.call(rbind, lapply(counts, rep_len, n))),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Two seasons of a day each, three hours a day, three codes, with a case of each kind: the feed down
+# at 04:00 in 2020, Burbot not counted in 2020, and Chinook not counted at 00:00 in 2021.
+weir_two <- function() {
+  hours <- c("2400-0059", "0400-0559", "2300-2359")
+  rbind(
+    weir_rows("2020-06-30", hours, list(Chinook_Count = c(0, NA, 1), Pink_Count = c(3, NA, 0), Burbot_Count = NA)),
+    weir_rows("2021-07-01", hours, list(Chinook_Count = c(NA, 0, 2), Pink_Count = c(2, 0, 0),
+                                        Burbot_Count = c(0, 4, 0)))
+  )
+}
+
+# The weir's reader on rows, or on a file by its path.
+read_weir <- function(x, ..., survey = "counts", site = "weir") {
+  if (!is.character(x)) x <- pcr_csv(x)
+  pk_records_weir(x, survey = survey, site = site, ...)
+}
+
+# The help page's correction of the seven dates, by its own lines: change them here and there together.
+weir_corrected <- function(file) {
+  raw <- read.csv(file, colClasses = "character", na.strings = "")
+  raw$Date <- sub("^2021-02-(2[1-7])$", "2021-07-\\1", raw$Date)
+  corrected <- tempfile(fileext = ".csv")
+  write.csv(raw, corrected, row.names = FALSE, na = "")
+  corrected
+}

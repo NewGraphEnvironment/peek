@@ -118,12 +118,12 @@ wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
 # the header. The bundles end without a newline, which is supplied before parsing; any warning
 # read.csv still raises then stops the read, with no message text matched (R translates them).
 # A byte-order mark is dropped: before a quoted header it is a stray character beside a quote, and
-# the record it starts would be refused. The PCR readers read their CSVs here too (peek#27), and say
-# in `whose` what a message is to call the file's owner. Theirs are kept `by_hand`, where an empty
-# line, and several columns with no name (what a spreadsheet saves for cells once used), hold
-# nothing and are let through; a platform's export has neither, so there each stops the read. Such a
-# file comes back with an attribute `row`: the place of each row under the header, the empty lines
-# counted, for a message that says which row is wrong.
+# the record it starts would be refused. The PCR readers (peek#27) and the weir's (peek#193) read
+# their CSVs here too, and say in `whose` what a message is to call the file's owner. Theirs are kept
+# `by_hand`, where an empty line, and several columns with no name (what a spreadsheet saves for cells
+# once used), hold nothing and are let through; a platform's export has neither, so there each stops
+# the read. Such a file comes back with an attribute `row`: the place of each row under the header,
+# the empty lines counted, for a message that says which row is wrong.
 wi_csv_read <- function(f, whose = "The bundle's", by_hand = FALSE) {
   if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
   bad <- function(why) wi_abort(whose, " ", basename(f), " could not be read: ", why, ".")

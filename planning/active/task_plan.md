@@ -6,26 +6,21 @@ repo turns it into camera-trap tables to read it, and those tables have no place
 video feed was down or a species that was not counted. This builds one reader, in the `records`
 family, from the published CSV to the detection-record table.
 
-## Open decisions
-
-1. **What is the weir reader called?** The name is what people type and find in the help, and it can be changed freely until the release; after that the old name has to be kept working beside the new one. Whichever it is, the reader takes only files laid out like the published one, so another weir's file with other columns is refused, and the help says so.
-   - (a) Recommended: `pk_records_weir()`. It says where the counts come from, in the word people who have such a file use. Someone with another weir's file may try it first and be told it does not fit.
-   - (b) `pk_records_hourly()`. It says what the file looks like, hourly counts by species, so it would still suit if it later read a counting tower's or a sonar's. Someone with a weir file may not recognise it.
-   If not answered: the reader is `pk_records_weir()`, as (a).
-
 ## Decided at the gate
 
-By the owner, in the issue body (2026-11-16, 2026-11-27):
+By the owner, in the issue body (2026-11-16, 2026-11-27; the name 2027-01-02):
 
 - The table is fixed (`research/records.md`): the hour is the `replicate`, the season the `visit`, an
   outage hour has no row, and a species not counted gets `NA` rows.
 - Times are UTC; the file's hours are local, and the reader moves them.
 - The weir gets a reader of its own. The dataset is published.
+- **The reader is `pk_records_weir()`** (decision 1, option a, answered 2027-01-02). It takes only files laid out
+  like the published one; another weir's file with other columns is refused, and the help says so.
 - The 2,520 rows dated 2021-02-21 to 02-27 are left out and named in a row of the checks: the dates,
   the count, the season they fall outside and the likely intent, 07-21 to 07-27. The help says how to
   read the row back and how to correct the dates before reading. The reader moves nothing.
 
-Mechanism, decided in this plan (2026-12-31); `pk_records_weir()` stands for whatever decision 1 says:
+Mechanism, decided in this plan (2026-12-31):
 
 - **One file, `R/pk_records_weir.R`, listed in `records_readers`,** so no model's recovery sources change
   and there is no logged run. It reads through `wi_csv_read(whose = "The file", by_hand = TRUE)`, looks for
@@ -85,23 +80,23 @@ Mechanism, decided in this plan (2026-12-31); `pk_records_weir()` stands for wha
 
 ## Phase 1: the reader, tests first
 
-- [ ] Read the owner's answer on the name; where it is (b), rename the files, tests and ids in this plan with it
-- [ ] `tests/testthat/helper-records.R`: a maker of made-up hourly rows (dates, hours, codes, counts) written to a CSV, two seasons, three codes
-- [ ] Tests of the mapping, red first: each column; the two odd hour labels; UTC across midnight; zero, count, `NA`, empty and absent rows for one code; an outage hour has no row; a code `NA` in part of a season and in all of it
-- [ ] Tests of the dates left out: the count, dates, season and likely intent in the checks; planted February rows corrected by the help's own lines (the same few lines in both, each saying so) read `identical()`, checks included, to the file written with the right dates, with the rows planted out of order; a second run in autumn and other February dates are kept; a file with no other 2021 dates
-- [ ] Tests of each check's row, `id` to `n`, on a file with a case of each and a file with none
-- [ ] Tests of the steps after: `pk_history_build()` with `visit = 1` after `pk_history_units(by = "visit")` gives local days, the 23:00 hour in its own day, and an outage day `NA`, an uncounted species `NA`, never 0; `visit = "replicate", count = TRUE` gives the counts; `pk_effort_tally()` by day gives 24 hours for a whole day; `pk_history_matrix()` stops on a code not counted in a season, and runs without it; `pk_events_group()` makes each hour with fish an event
-- [ ] Tests of what is refused, each with its message and row, and of the file itself: no rows, CRLF, a byte-order mark, no final newline, surrounding spaces, a `,,,` line and an empty line with the row number in a later message still right; `survey`, `site` and `utc_offset` of a wrong type, missing or out of range
-- [ ] `R/pk_records_weir.R`; `records_readers` and its mutation row `records-readers-missing` take it together
-- [ ] Help page: what a row is, the codes, what an `NA` means (the dataset's metadata says every species was counted every year and `NA` is only an outage; the file says otherwise), the clock, the seven dates with the correction as runnable code, and that hours of a run are not repeat looks at one closed state nor removal passes; that with no instant there are no times of day for `pk_fit_overlap()`, an event is an hour with fish and not a passage, and a code not counted in a season is left out of `pk_history_matrix()` or the season is
-- [ ] The comments that open `R/records-pcr.R` and stand above `wi_csv_read()` name the PCR readers as the only users: say this one too
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`
+- [x] Read the owner's answer on the name: (a), so nothing in this plan is renamed
+- [x] `tests/testthat/helper-records.R`: a maker of made-up hourly rows (dates, hours, codes, counts) written to a CSV, two seasons, three codes
+- [x] Tests of the mapping, red first: each column; the two odd hour labels; UTC across midnight; zero, count, `NA`, empty and absent rows for one code; an outage hour has no row; a code `NA` in part of a season and in all of it
+- [x] Tests of the dates left out: the count, dates, season and likely intent in the checks; planted February rows corrected by the help's own lines (the same few lines in both, each saying so) read `identical()`, checks included, to the file written with the right dates, with the rows planted out of order; a second run in autumn and other February dates are kept; a file with no other 2021 dates
+- [x] Tests of each check's row, `id` to `n`, on a file with a case of each and a file with none
+- [x] Tests of the steps after: `pk_history_build()` with `visit = 1` after `pk_history_units(by = "visit")` gives local days, the 23:00 hour in its own day, and an outage day `NA`, an uncounted species `NA`, never 0; `visit = "replicate", count = TRUE` gives the counts; `pk_effort_tally()` by day gives 24 hours for a whole day; `pk_history_matrix()` stops on a code not counted in a season, and runs without it; `pk_events_group()` makes each hour with fish an event
+- [x] Tests of what is refused, each with its message and row, and of the file itself: no rows, CRLF, a byte-order mark, no final newline, surrounding spaces, a `,,,` line and an empty line with the row number in a later message still right; `survey`, `site` and `utc_offset` of a wrong type, missing or out of range
+- [x] `R/pk_records_weir.R`; `records_readers` and its mutation row `records-readers-missing` take it together
+- [x] Help page: what a row is, the codes, what an `NA` means (the dataset's metadata says every species was counted every year and `NA` is only an outage; the file says otherwise), the clock, the seven dates with the correction as runnable code, and that hours of a run are not repeat looks at one closed state nor removal passes; that with no instant there are no times of day for `pk_fit_overlap()`, an event is an hour with fish and not a passage, and a code not counted in a season is left out of `pk_history_matrix()` or the season is
+- [x] The comments that open `R/records-pcr.R` and stand above `wi_csv_read()` name the PCR readers as the only users: say this one too
+- [x] `devtools::document()`, `pkgdown::check_pkgdown()`
 
 ## Phase 2: the published file, against the tables read now
 
-- [ ] `data-raw/records_weir_compare.R`, shaped as `data-raw/records_pcr_compare.R` (paths from environment variables, sha256 of each input, stops on any difference with no cause), its README and its log. It runs in seconds
-- [ ] It holds: 5,784 hours on 241 days less 116 outages are 5,668 units; 85,020 rows, 11,545 `NA`; 17 codes and seasons `NA` throughout and Chinook `NA` in 9 hours of 2021; 14,716 detections, the same set of hour, code and count as the converter's `images.csv`; 674,623 fish; 2,520 rows out of season
-- [ ] It runs the help's correction on the published file and holds the result: 5,836 units, 87,540 rows, 12,217 `NA`, 14,885 detections, 676,123 fish. The February hours have the 2021 season's four codes `NA` in all 168, which supports the intent
+- [x] `data-raw/records_weir_compare.R`, shaped as `data-raw/records_pcr_compare.R` (paths from environment variables, sha256 of each input, stops on any difference with no cause), its README and its log. It runs in seconds
+- [x] It holds: 5,784 hours on 241 days less 116 outages are 5,668 units; 85,020 rows, 11,545 `NA`; 17 codes and seasons `NA` throughout and Chinook `NA` in 9 hours of 2021; 14,716 detections, the same set of hour, code and count as the converter's `images.csv`; 674,623 fish; 2,520 rows out of season
+- [x] It runs the help's correction on the published file and holds the result: 5,836 units, 87,540 rows, 12,217 `NA`, 14,885 detections, 676,123 fish. The February hours have the 2021 season's four codes `NA` in all 168, which supports the intent
 
 ## Phase 3: what the documents say
 
