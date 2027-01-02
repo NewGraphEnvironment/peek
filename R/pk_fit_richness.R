@@ -200,9 +200,9 @@ richness_floor <- c(coverage = 0.9, seen_twice = 1)
 #
 # Richness's interval runs from the species observed to iNEXT's upper end (peek#14, decision
 # 19). Where iNEXT's estimate adds species to those observed, its own lower end is above the
-# species observed until iNEXT rounds it to 3 decimals, so it can miss a truth the survey has
-# reached; where it adds none, its lower end is at the species observed or above them, and can
-# miss that truth too. With no upper end there is no interval:
+# species observed, unless it adds so little that rounding to 3 decimals hides it, so it can
+# miss a truth the survey has reached; where it adds none, its lower end is at the species
+# observed or above them, and can miss that truth too. With no upper end there is no interval:
 # the species observed alone would read as one.
 #
 # Coverage has no interval (decision 20): iNEXT's, from `iNEXT::iNEXT()`, held a survey's own

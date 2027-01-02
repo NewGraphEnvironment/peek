@@ -688,13 +688,12 @@ stopifnot(
 )
 # the numbers the help of pk_fit_overlap() quotes under "Diagnostics", and pk_diag_sample()'s with them:
 # change those two pages with this
-low_100 <- sm$pairs[sm$pairs$in_range & sm$pairs$size == 100 & sm$pairs$smooth == sm$choice$smooth &
-                      sm$pairs$bias < -b$bar[["bias"]], ]
+low_100 <- sm$pairs[sm$pairs$size == 100 & sm$pairs$smooth == sm$choice$smooth & sm$pairs$bias < -b$bar[["bias"]], ]
 stopifnot(
   identical(pct(hundred$truth, 1), "79.4%"), identical(pct(two_hundred$truth, 1), "79.4%"),
   identical(pct(hundred$mean, 1), "75.1%"), identical(pct(two_hundred$mean, 1), "77.0%"),
   flag("hundred") == 0, flag("two_hundred") == 0, rule[["detections"]] == 400, switch_at == 50,
-  # at 100, more pairs than that one averaged over 2 percentage points low, none of a true overlap under about 65%
+  # at 100, of every pair simulated, more than that one averaged over 2 percentage points low, none of a true overlap under about 65%
   bar_pts == 2, nrow(low_100) > 2, round(100 * min(low_100$truth)) == 65
 )
 ```
