@@ -118,7 +118,7 @@ Mechanism, decided in this plan (2026-12-31):
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: the mapping by made-up rows with known answers and by the published file,
 detection for detection, against the tables made from it without peek; the dates left out by a planted
