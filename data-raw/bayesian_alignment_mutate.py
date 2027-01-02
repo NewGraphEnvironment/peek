@@ -33,7 +33,11 @@ those passes a path that is not there. The cases of a model beside the pattern n
 research file, as it stands in the tree the case runs in: every such model has a run of its own file and of each
 of its two pins, and the first of them has the cases of what the check asks of any model beside the pattern;
 the five cases of a file of a model's own run (`csvs_own`) are planted in overlap's entry, the first to name one, and not again in
-richness's, which names two. A setting is changed inside the entry
+richness's, which names two. The cases of the walk of constants plant in the package's code (a constant added
+to a model's file, a line held by its constant's name changed, an opening line that wraps its values in a
+function, three top-level expressions the walk cannot read, and a constant added to a shared file on a run of a
+model beside the pattern, which must pass) and in an entry's settings (an anchor of a constant's line taken out,
+and each item of `constants` and of `constants_excused` that the walk refuses). A setting is changed inside the entry
 of the model it is that model's, between the entry's two marker lines, and must be there once: a string that is
 in two models' entries cannot be changed in the wrong one. The copy is of the script as it stands; the body, the
 page reader and the package's code are the working tree's, except in the `code` cases, where they are HEAD's.
@@ -406,6 +410,39 @@ def main():
     theirs("a model's own run taken out of its entry", "is in no recovery CSV",
            named_file, "csvs_own <- character()", model=own)
 
+    # --- the walk of constants (#198): the entry's side. An anchor of a constant's line taken out of its row, and
+    # each item of `constants` the walk refuses, planted beside the two good items of multi-scale's entry
+    grids = "R/recovery-multiscale.R"
+    theirs("an anchor of a constant's line taken out of its row", "cited by no row",
+           ", \"psi = c(0.6, 0.7), detection = c(0.93, 0.96, 0.98), samples = c(3, 5), sites = c(35, 40, 60), "
+           "margin = 2\")", ")")
+    held = "  constants <- list(\n"
+    for label, expect, item in [
+            ("a held line for a row that is no choice", "which is not a choice",
+             ("old_choice", grids, "recovery_form_multiscale", "margin = 2")),
+            ("a held line in a file that is not its row's", "whose file is",
+             ("rule_grids", "R/pk_fit_multiscale.R", "recovery_form_multiscale", "margin = 2")),
+            ("a held line of a constant the file does not set", "`constants` names",
+             ("rule_grids", grids, "recovery_no_such", "margin = 2")),
+            ("a held line that is no line of its constant", "no line of it that holds a value",
+             ("rule_grids", grids, "recovery_form_multiscale", "margin = 3")),
+            ("a held line that is in its file once", "once, which an anchor holds",
+             ("rule_grids", grids, "recovery_floor_multiscale", "fallback = 0.96, context = 2")),
+            ("more held lines than the constant has", "items for a line that",
+             ("rule_grids", grids, "recovery_form_multiscale", "margin = 2"))]:
+        theirs(label, expect, held, held + "    c(" + ", ".join(f"\"{x}\"" for x in item) + "),\n")
+    # and each item of `constants_excused` it refuses, in the pattern's entry, where the three excuses are
+    excused = "  constants_excused <- list(\n"
+    run("an excuse for a constant the file does not set", "`constants_excused` names",
+        scr=setting(excused, excused + "    c(\"R/recovery.R\", \"recovery_no_such\", \"a reason\"),\n"),
+        where="script")
+    run("an excuse with no reason", "gives no reason",
+        scr=setting("\"a second name for the function recovery_gof_simulate, by which data-raw/recovery_run.R finds "
+                    "the simulator\"", "\"\""), where="script")
+    run("an excuse for a constant a row cites", "and a row cites a line of it",
+        scr=setting(excused, excused + "    c(\"R/recovery.R\", \"recovery_bar\", \"a reason\"),\n"),
+        where="script")
+
     # --- what should change
     run("a should change that names no issue", "names no issue", sub(aic, aic.replace(" Issue #99.", "")))
     run("a should change that cites another issue only in passing", "names no issue",
@@ -446,7 +483,9 @@ def main():
         diag_text + "\npk_diag_text <- eval(parse(text = \"function(fit, limit = 0.3) limit\"))\n")
     open(ns_path, "w", encoding="utf-8").write(ns_text + "export(pk_diag_text)\n")
     try:
-        run("an occupancy export built from text, with a default", "no row owns it", cwd=WT, where="code")
+        # the export is a top-level `name <- value` whose value is not a `function`: the walk asks a row of its line
+        run("an occupancy export built from text, with a default", ("no row owns it", "cited by no row"), cwd=WT,
+            where="code")
     finally:
         open(diag_r, "w", encoding="utf-8").write(diag_text)
         open(ns_path, "w", encoding="utf-8").write(ns_text)
@@ -487,13 +526,15 @@ def main():
          "      diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian)\n    },\n",
          "      diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian)\n    },\n"
          "    diagnostics_row(paste0(\"sepa\", \"ration\"), 0, 0, TRUE),\n")
-    # the rule is redefined at the end of its file, so its anchored line stands; its four owners then own nothing
+    # the rule is redefined at the end of its file, so its anchored line stands; its four owners then own nothing,
+    # and the second rule is a constant whose line no row cites
     code("a recovery rule with an element that has no name", ("has an element with no name",
-                                                              "which the code no longer has"),
+                                                              "which the code no longer has", "cited by no row"),
          "R/recovery-occupancy.R", None, "\nrecovery_rule_occupancy <- c(100, 0.5)\n")
-    # the rule's line is an anchor, so renaming it is seen three ways: no rule, no anchor, and owners of nothing
+    # the rule's line is an anchor, so renaming it is seen four ways: no rule, no anchor, owners of nothing, and a
+    # constant's line that no row cites
     code("a model whose recovery rule is not named for it",
-         ("has no `recovery_rule_occupancy`", "0 times, not once", "which the code no longer has"),
+         ("has no `recovery_rule_occupancy`", "0 times, not once", "which the code no longer has", "cited by no row"),
          "R/recovery-occupancy.R", "recovery_rule_occupancy <- c(", "recovery_rule_occ <- c(")
     # two guards see it: the flags cannot be read, and so a check only the logged run shows (one a fit has with
     # covariates, which the small fit lacks) has an owner and no setting
@@ -501,11 +542,38 @@ def main():
          ("has no `model` or no `check` column", "which the code no longer has"),
          "research/recovery_flags.csv", "\"model\",", "\"mod\",")
     # the package's own list of a model's files no longer names the model: nothing is then the model's, so its
-    # tripwires count no line and its exports' defaults are settings no longer
+    # tripwires count no line, its exports' defaults are settings no longer, and the walk of constants has no file
     code("a model the package's list of sources does not name",
          ("which the package's `recovery_sources` does not list", "lines of this model's code match",
-          "which the code no longer has"),
+          "which the code no longer has", "the walk of constants read no file"),
          "R/recovery.R", "recovery_sources <- list(\n  occupancy = c(", "recovery_sources <- list(\n  occupancy_x = c(")
+    # --- the walk of constants (#198): what a model's files set at their top level
+    code("a constant added to a model's file", "cited by no row", "R/recovery-occupancy.R",
+         None, "\nrecovery_new_floor <- 0.5\n")
+    # `margin = 2` is a whole line of multi-scale's file twice, so each is held by its constant's name. Changed
+    # in one constant, its item holds no line of it, the other's line is now in the file once, and both lines
+    # are cited by no row: every line is the walk's
+    code("a line held by its constant's name, changed",
+         ("no line of it that holds a value", "once, which an anchor holds", "cited by no row"),
+         "R/recovery-multiscale.R", "rest = c(2, 1), p = c(0.6, 0.9),\n  margin = 2\n",
+         "rest = c(2, 1), p = c(0.6, 0.9),\n  margin = 3\n",
+         model=second, md_at=os.path.join(WT, "research", "bayesian_alignment_multiscale.md"))
+    # a line that only opens is passed, so one that wraps its values in another function must not count as one
+    code("an opening line that wraps its values in a function", "cited by no row", "R/recovery-multiscale.R",
+         "recovery_floor_multiscale <- list(\n  detection = c(0.84, 0.87, 0.90, 0.93, 0.96), sites = c(35, 40, 60), "
+         "samples = 3, margin = 2,\n  fallback = 0.96, context = 2\n)\n",
+         "recovery_floor_multiscale <- rev(list(\n  detection = c(0.84, 0.87, 0.90, 0.93, 0.96), "
+         "sites = c(35, 40, 60), samples = 3, margin = 2,\n  fallback = 0.96, context = 2\n))\n",
+         model=second, md_at=os.path.join(WT, "research", "bayesian_alignment_multiscale.md"))
+    # three ways to make a constant that the walk does not read as one: each is refused
+    for label, line in [("a constant made with =", "recovery_new_floor = 0.5"),
+                        ("a constant made with assign()", "assign(\"recovery_new_floor\", 0.5)"),
+                        ("an element of a constant set again", "recovery_rule_occupancy[[\"sites\"]] <- 60")]:
+        code(label, "cannot read a top-level expression", "R/recovery-occupancy.R", None, "\n" + line + "\n")
+    # a file every model shares is walked on the pattern's run alone, so a model beside it must pass
+    code("a constant added to a shared file, on a run of a model beside the pattern", None, "R/utils.R",
+         None, "\nrecovery_new_floor <- 0.5\n",
+         model=second, md_at=os.path.join(WT, "research", "bayesian_alignment_multiscale.md"))
     code("code that will not load", at_least="the package could not be loaded", path="R/utils.R",
          old=None, new="\nbroken <- function( {\n")
 

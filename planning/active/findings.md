@@ -316,3 +316,13 @@ The pattern file: 131 page citations (125), Rethinking 17 pages and BDA3 30; pro
 The overlap file: 64 citations (58), Rethinking 11 pages and BDA3 19; prose words 2,949, from
 3,000: its header and one sentence gained 14 words and five page numbers, and its last limit,
 which said a constant asks for no row, became a clause that is true of the check now.
+
+## Phase 4, 2027-01-02
+
+**Expected, written before the run.** The baseline is 134 runs, 127 defects, 70 failures the check
+can report (66 `bad()` calls and 4 reasons a quote fails), 68 seen red. The walk added 12 `bad()`
+calls, and this phase adds 17 runs, 16 of them defects and one that must stay clean (a constant
+added to a shared file, on a run of a model beside the pattern). So: **151 runs, 143 defects, 82
+failures the check can report (78 `bad()` calls and 4 reasons), 80 seen red,** the two not seen
+the ones `UNREACHED` names already. Five existing cases gain the walk's text: three that plant a
+top-level constant, and the two that leave the walk no file to read.
