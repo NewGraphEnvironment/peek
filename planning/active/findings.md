@@ -344,3 +344,32 @@ top-level constant, and the two that leave the walk no file to read.
 - **`lintr` on the check's two files,** by file, linter and line, on `origin/main` (`73ab066`) and
   on the branch: one lint on `origin/main` (a line of the header over 120 characters, which this
   branch rewrapped) and none on the branch.
+
+## Phase 6, the merge of the default branch, 2027-01-02
+
+Move 25's pull request (#202) merged into the default branch while Phases 1 to 5 were built
+(`e41a57f`, with v0.12.1), so it was merged in (`938737b`). #65's (#192) was still open.
+
+- **Five files conflicted,** the three the plan expected and two more: the check's pins (the
+  pattern's and multi-scale's), `research/README.md` (the multi-scale and removal rows), the
+  pattern file (its header, four goodness-of-fit rows and its lists of pages), multi-scale's file
+  (its header, the rows at `standard_rule` and its lists of pages) and the overlap file's header.
+  Each was resolved by taking the default branch's text and making this branch's change to it
+  again, by a script that stops unless each text it changes is there once; the three
+  goodness-of-fit rows beside `gof_refit` were held equal to this branch's but for their line
+  numbers before the default branch's were taken.
+- **After it,** each model PASS, one a call: the pattern 60 rows, 27 quotes and 147 citations (141
+  on the default branch, and the six `gof_refit` gained); multi-scale 37 rows and 62 citations (61
+  and one); removal 37 and 72; overlap 33 and 64; richness 36 and 77. `gof_refit` is at
+  `R/pk_diag_gof.R:119`, the line the default branch's renumbering gave it. The counting script
+  prints the table of Phase 1 again but for the lines this branch gave a row.
+- **The new rows against what move 25 wrote of the same rules.** Multi-scale's `standard_rule` now
+  ends on Rethinking p. 555 for a rule written before its results; `rule_grids` says when nothing
+  was written and points there. The pattern's count of rows is 60 on both sides. No verdict of a
+  row this branch wrote or changed moved in the merge.
+- **Prose words after the merge,** beside the default branch's: the pattern 5,445 (5,423),
+  multi-scale 2,855 (2,848), removal 3,220 (3,221), overlap 2,952 (3,003), richness 2,971 (3,002).
+- **A bug of this branch's in the planted-defects runner, found by its first whole run:** a loop
+  variable of the new cases took the name of the list item a later case reads, and the run stopped
+  there with an error. Its ten entry cases had each failed as expected by then. Renamed, in the commit
+  `git log -1 -- data-raw/bayesian_alignment_mutate.py` names.
