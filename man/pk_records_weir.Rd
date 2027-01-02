@@ -23,7 +23,7 @@ after the table's own and the attribute \code{checks} described above.
 }
 \description{
 Reads a file of the fish counted in each hour of video at a salmon weir, and returns the
-detection-record table: one survey unit per hour. An hour the video feed was down has no row, and
+detection-record table: one survey unit per hour counted. An hour the video feed was down has no row, and
 a species that was not counted in an hour is unknown there, so neither is read as no fish. The
 checks worth reading before the counts are used come back with it.
 }

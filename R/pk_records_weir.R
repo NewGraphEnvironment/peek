@@ -1,7 +1,7 @@
 #' Read a weir's hourly video counts into detection records
 #'
 #' Reads a file of the fish counted in each hour of video at a salmon weir, and returns the
-#' detection-record table: one survey unit per hour. An hour the video feed was down has no row, and
+#' detection-record table: one survey unit per hour counted. An hour the video feed was down has no row, and
 #' a species that was not counted in an hour is unknown there, so neither is read as no fish. The
 #' checks worth reading before the counts are used come back with it.
 #'
@@ -286,7 +286,8 @@ weir_checks <- function(d, off, utc_offset, counted, count, codes, season) {
       if (any(whole)) paste0(sum(whole), " of ", length(whole), ": ", named(whole, year)) else "none",
       seen(sum(whole)), sum(whole))
   hours <- matrix(paste0(year, " (", wi_f0(none), ")"), length(codes), length(years))
-  add("id_part_counted", "identifications", "hours others were counted and a species was not, in a season it was counted in",
+  add("id_part_counted", "identifications",
+      "hours others were counted and a species was not, in a season it was counted in",
       if (any(part)) paste0(wi_f0(sum(none[part])), ": ", named(part, hours)) else "none",
       seen(sum(part)), sum(none[part]))
   do.call(rbind, rows)
