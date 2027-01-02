@@ -27,8 +27,8 @@
 #' @section What an `NA` in the published file means:
 #' The dataset's own description says that every species was counted every year, and that `NA` marks an
 #' hour the video feed was down. The file says more than that. In some hours every species is `NA`,
-#' which fits. But some species are `NA` in all of a season's counted hours, and one in nine counted hours
-#' of a single day. Those species were not counted then, and a 0 would say that none passed. The checks
+#' which fits. But some species are `NA` in all of a season's counted hours, and Chinook is `NA`
+#' in nine counted hours of a single day. Those species were not counted then, and a 0 would say that none passed. The checks
 #' `id_not_counted` and `id_part_counted` name them.
 #'
 #' The file's names are codes, which its data dictionary explains: `Chinook_Count`, `Chum_Count`,

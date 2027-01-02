@@ -53,8 +53,8 @@ empty or has no row for it. Rows are by hour, then by species in the order the f
 
 The dataset's own description says that every species was counted every year, and that \code{NA} marks an
 hour the video feed was down. The file says more than that. In some hours every species is \code{NA},
-which fits. But some species are \code{NA} in all of a season's counted hours, and one in nine counted hours
-of a single day. Those species were not counted then, and a 0 would say that none passed. The checks
+which fits. But some species are \code{NA} in all of a season's counted hours, and Chinook is \code{NA}
+in nine counted hours of a single day. Those species were not counted then, and a 0 would say that none passed. The checks
 \code{id_not_counted} and \code{id_part_counted} name them.
 
 The file's names are codes, which its data dictionary explains: \code{Chinook_Count}, \code{Chum_Count},
