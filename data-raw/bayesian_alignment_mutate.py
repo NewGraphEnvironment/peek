@@ -417,7 +417,7 @@ def main():
            ", \"psi = c(0.6, 0.7), detection = c(0.93, 0.96, 0.98), samples = c(3, 5), sites = c(35, 40, 60), "
            "margin = 2\")", ")")
     held = "  constants <- list(\n"
-    for label, expect, item in [
+    for label, expect, parts in [
             ("a held line for a row that is no choice", "which is not a choice",
              ("old_choice", grids, "recovery_form_multiscale", "margin = 2")),
             ("a held line in a file that is not its row's", "whose file is",
@@ -430,7 +430,7 @@ def main():
              ("rule_grids", grids, "recovery_floor_multiscale", "fallback = 0.96, context = 2")),
             ("more held lines than the constant has", "items for a line that",
              ("rule_grids", grids, "recovery_form_multiscale", "margin = 2"))]:
-        theirs(label, expect, held, held + "    c(" + ", ".join(f"\"{x}\"" for x in item) + "),\n")
+        theirs(label, expect, held, held + "    c(" + ", ".join(f"\"{x}\"" for x in parts) + "),\n")
     # and each item of `constants_excused` it refuses, in the pattern's entry, where the three excuses are
     excused = "  constants_excused <- list(\n"
     run("an excuse for a constant the file does not set", "`constants_excused` names",
