@@ -20,3 +20,6 @@
   round 1's guard, which read 25 of the 45 pairs its sentence covers, so the loop ends by an enumeration.
 - `origin/main` merged in with #202 (release 0.12.1): conflicts in `NEWS.md` (this branch's bullets go under a new
   development heading) and in the header of the richness alignment file (both sides' words kept). #192 is still open.
+- Review round 3 (`review-round3.md`) walked the 124 sentences and chunks the branch wrote or changed, taken by script
+  from the diff: 123 hold, and one help sentence cited the article for a number it did not print, which it now prints.
+  The suite on the merged tree before that edit: 761 tests, none failed, 4 skipped.

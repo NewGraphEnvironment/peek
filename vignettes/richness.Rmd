@@ -841,7 +841,8 @@ with room to spare.
 `r number_words[sum(spreads$many_rare > min(spreads$many_rare))]` most detected species are
 joined by `r sum(spreads$many_rare == min(spreads$many_rare))` that are each detected in one
 unit in `r round(1 / min(spreads$many_rare))`. At `r units_of("many_rare")` units the estimate averages `r sp(rare$mean)` species of
-`r rare$truth`, and the interval holds the truth in `r pct(rare$coverage)` of surveys. The
+`r rare$truth`, and the interval holds the truth in `r pct(rare$coverage)` of surveys. The fits
+that pass both checks average `r sp(rare$truth + rare$bias_rest)`, further from the truth. The
 estimated sample coverage is `r pct(row("many_rare", cov)$mean, 1)`, and it is right: the ten
 common species make nearly every detection. A high sample coverage says most detections
 belong to species already found. It does not say most species were found. At
